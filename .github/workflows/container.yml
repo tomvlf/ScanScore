@@ -47,8 +47,8 @@ jobs:
           set -euo pipefail
           docker run --rm \
             -v /var/run/docker.sock:/var/run/docker.sock \
-            aquasec/trivy@sha256:8f6bb947dbc528902e11f2f5be52f7b519f6a39d5d148f41166f2040499768fb # 0.76.2 image \
-            --skip-version-check \
+            aquasec/trivy@sha256:8f6bb947dbc528902e11f2f5be52f7b519f6a39d5d148f41166f2040499768fb \
+            image --skip-version-check \
             --scanners vuln \
             --severity HIGH,CRITICAL \
             --ignore-unfixed \
@@ -58,8 +58,8 @@ jobs:
           docker run --rm \
             -v /var/run/docker.sock:/var/run/docker.sock \
             -v "$PWD:/workspace" \
-            aquasec/trivy@sha256:8f6bb947dbc528902e11f2f5be52f7b519f6a39d5d148f41166f2040499768fb # 0.76.2 image \
-            --skip-version-check \
+            aquasec/trivy@sha256:8f6bb947dbc528902e11f2f5be52f7b519f6a39d5d148f41166f2040499768fb \
+            image --skip-version-check \
             --scanners vuln \
             --severity HIGH,CRITICAL \
             --ignore-unfixed \
