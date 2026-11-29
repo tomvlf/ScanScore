@@ -1,5 +1,6 @@
 'use strict';
-const test=require('node:test'),assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('node:fs'),{EventEmitter}=require('node:events');
+const test=require('node:test'),assert=require('node:assert/strict'),{EventEmitter}=require('node:events');
+const {application:buildApp}=require('./helper-app.js');
 
 const IMAGE='11111111-1111-4111-8111-111111111111',QUIZ='33333333-3333-4333-8333-333333333333';
 
@@ -30,20 +31,8 @@ function application(missingDisplayMode=false){
  };
  class Pool{on(){}async connect(){return client}}
  class WebSocketServer extends EventEmitter{constructor(){super();this.clients=new Set()}}
- const context=vm.createContext({
-  require(name){
-   if(name==='pg')return {Pool};
-   if(name==='ws')return {WebSocketServer};
-   if(name==='http')return {createServer(){const server=new EventEmitter();server.listen=()=>{};return server}};
-   if(name.startsWith('.'))return require(require('node:path').resolve(process.cwd(),name));
-   return require(name);
-  },
-  __dirname:process.cwd(),Buffer,URL,
-  process:{env:{DATABASE_URL:'postgresql://test.invalid/test',SECRET_PEPPER:'test-only-pepper',QR_ENCRYPTION_KEY:Buffer.alloc(32).toString('base64'),ALLOWED_ORIGINS:'https://quiz.example.test'},stdout:{write(){}}},
-  setInterval(){return {unref(){}}}
- });
- vm.runInContext(fs.readFileSync('server.js','utf8'),context);
- return {context,stored,quizzes,games,gameQuestions,roomUpdates,languageUpdates};
+ const built=buildApp({env:{ALLOWED_ORIGINS:'https://quiz.example.test'},Pool,WebSocketServer});
+ return {context:built.context,stored,quizzes,games,gameQuestions,roomUpdates,languageUpdates};
 }
 
 function request(body){
@@ -107,7 +96,7 @@ test('display mode still works when the database column is not installed yet',as
  await app.context.act(socket,{type:'display.mode',mode:'question'});
  assert.equal(messages.length,0);
  assert.equal(app.roomUpdates.length,0);
- assert.equal(vm.runInContext('displayModes.get("room-id")',app.context),'question');
+ assert.equal(app.context.displayModes.get('room-id'),'question');
 });
 
 test('display language is a room setting controlled by the quizmaster',async()=>{

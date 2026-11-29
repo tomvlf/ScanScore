@@ -1,9 +1,9 @@
 'use strict';
-const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm'),{EventEmitter}=require('node:events');
-const source=fs.readFileSync('server.js','utf8');
+const test=require('node:test'),assert=require('node:assert/strict'),{EventEmitter}=require('node:events');
+const {application:buildApp}=require('./helper-app.js');
 
 function application({production=false,trustProxyHops=0}={}){
- const rooms=new Map(),sessions=new Map(),tickets=new Map(),attempts=new Map();let handle;
+ const rooms=new Map(),sessions=new Map(),tickets=new Map(),attempts=new Map();
  const client={
   async query(sql,values=[]){
    if(sql.startsWith('INSERT INTO rooms')){
@@ -71,21 +71,11 @@ function application({production=false,trustProxyHops=0}={}){
  };
  class Pool{on(){}async connect(){return client}}
  class WebSocketServer extends EventEmitter{constructor(){super();this.clients=new Set()}}
- const context=vm.createContext({
-  require(name){
-   if(name==='pg')return {Pool};
-   if(name==='ws')return {WebSocketServer};
-   if(name==='http')return {createServer(listener){handle=listener;const server=new EventEmitter();server.listen=()=>{};return server}};
-   if(name.startsWith('.'))return require(require('node:path').resolve(process.cwd(),name));
-   return require(name);
-  },
-  __dirname:process.cwd(),Buffer,
-  process:{env:{DATABASE_URL:'postgresql://test.invalid/test',SECRET_PEPPER:'test-only-pepper',QR_ENCRYPTION_KEY:Buffer.alloc(32).toString('base64'),NODE_ENV:production?'production':'test',TRUST_PROXY_HOPS:String(trustProxyHops)},stdout:{write(){}}},
-  setInterval(){return {unref(){}}}
- });
- vm.runInContext(source,context);
+ const built=buildApp({env:{NODE_ENV:production?'production':'test',TRUST_PROXY_HOPS:String(trustProxyHops)},Pool,WebSocketServer});
+ const context=built.context,handle=built.handle,wss=built.wss;
  return {
   context,
+  wss,
   client,
   sessions,
   tickets,
@@ -110,7 +100,7 @@ function application({production=false,trustProxyHops=0}={}){
   async authenticate(message,cookie){
    const messages=[],socket={clientIp:'test-client',send(data){messages.push(JSON.parse(data))},close(code){this.closed=code}};
    await context.auth(socket,{type:'auth',...message},{socket:{remoteAddress:'test-client'},headers:{cookie}});
-   vm.runInContext('wss',context).clients.add(socket);
+   wss.clients.add(socket);
    return {socket,message:messages[0]};
   },
   act(socket,message){return context.act(socket,message)}
