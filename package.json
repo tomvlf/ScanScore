@@ -6,9 +6,12 @@
     "start": "node server.js",
     "test": "npm run test:unit",
     "check": "node --check server.js && node --check lib/*.js && node --check public/*.js && node --check test/*.js",
+    "lint": "prettier --check \"server.js\" \"lib/**/*.js\" \"public/**/*.{js,css,html,webmanifest}\" \"test/**/*.js\"",
+    "format": "prettier --write \"server.js\" \"lib/**/*.js\" \"public/**/*.{js,css,html,webmanifest}\" \"test/**/*.js\"",
     "preflight": "sh scripts/preflight.sh",
     "repo:check": "sh scripts/repository-check.sh",
     "test:unit": "node --test test/*.test.js",
+    "test:watch": "node --test --watch test/*.test.js",
     "test:e2e": "docker compose --profile test run --rm functional-test",
     "test:privileges": "docker compose --profile test run --rm privilege-test",
     "test:all": "npm run check && npm run test:unit && npm run test:e2e && npm run test:privileges"
@@ -22,5 +25,8 @@
     "node": ">=22"
   },
   "description": "Server-authoritative QR score app for physical games",
-  "license": "MIT"
+  "license": "MIT",
+  "devDependencies": {
+    "prettier": "^3.10.1"
+  }
 }

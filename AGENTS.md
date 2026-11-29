@@ -15,6 +15,8 @@ docs are Dutch (nl-BE) — do not translate them.
 ```bash
 npm ci                  # install dependencies
 npm run check           # syntax-check all JS (server.js, lib/, public/, test/)
+npm run lint            # prettier --check (JS/CSS/HTML; config in .prettierrc.json)
+npm run format          # prettier --write, same scope
 npm test                # unit tests (node --test test/*.test.js, no Docker needed)
 npm run test:watch      # same, in watch mode while iterating
 npm run repo:check      # ci + repository hygiene checks
@@ -30,11 +32,14 @@ need a generated `.env` first (`scripts/generate-secrets.sh`, then `preflight`).
 
 - `server.js` — thin composition root: builds the app via `lib/app.js` and listens.
 - `lib/` — server modules. `lib/app.js` exports `createApp(deps)` (the test seam);
-  `lib/config.js` env parsing, `lib/security.js` headers/rate-limits/hashing,
-  `lib/store.js` DB access and state, `lib/httpApi.js` REST + static routes,
-  `lib/ws.js` WebSocket auth/actions, `lib/util.js` pure helpers.
+  `lib/config.js` env parsing, `lib/constants.js` shared limits,
+  `lib/security.js` headers/rate-limits/hashing, `lib/store.js` DB access and
+  state, `lib/httpApi.js` REST + static routes, `lib/ws.js` WebSocket
+  auth/actions, `lib/util.js` pure helpers.
 - `public/` — vanilla JS/CSS/HTML PWA (host screen, public scoreboard). Shared
-  helpers live in `public/scores.js`, which every page loads first.
+  helpers (`scoreEscape`, `formatPoints`, `scoreAvatarClass`, `scoreInitials`,
+  rendering) live in `public/scores.js`, which every page loads first — reuse
+  them instead of redefining local copies.
 - `postgres-init/` — fresh-database schema + security setup.
 - `scripts/schema-upgrades/` — idempotent `NNN-name.sql` migrations for existing
   volumes, applied by the one-shot `schema-upgrade` compose service.

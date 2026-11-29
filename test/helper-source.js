@@ -9,7 +9,14 @@ const path = require('node:path');
 const root = path.join(__dirname, '..');
 
 function serverSource() {
-  const files = ['server.js', ...fs.readdirSync(path.join(root, 'lib')).filter(f => f.endsWith('.js')).sort().map(f => path.join('lib', f))];
+  const files = [
+    'server.js',
+    ...fs
+      .readdirSync(path.join(root, 'lib'))
+      .filter(f => f.endsWith('.js'))
+      .sort()
+      .map(f => path.join('lib', f))
+  ];
   return files.map(f => fs.readFileSync(path.join(root, f), 'utf8')).join('\n');
 }
 

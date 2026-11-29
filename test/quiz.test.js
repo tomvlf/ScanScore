@@ -1,5 +1,6 @@
 'use strict';
-const test = require('node:test'), assert = require('node:assert/strict');
+const test = require('node:test'),
+  assert = require('node:assert/strict');
 const { imageMime, validUuid } = require('../lib/util.js');
 
 test('image uploads are accepted only for real JPEG, PNG and WebP bytes', () => {

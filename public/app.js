@@ -5,9 +5,16 @@
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 
-let ws, state, scanner, pairScanner, lastScan = '', lastAt = 0, lastQuestionId;
+let ws,
+  state,
+  scanner,
+  pairScanner,
+  lastScan = '',
+  lastAt = 0,
+  lastQuestionId;
 let cameraTask = Promise.resolve();
-let draftQuiz = null, quizSaving = false;
+let draftQuiz = null,
+  quizSaving = false;
 
 /* ---------- Small helpers ---------- */
 
@@ -22,10 +29,6 @@ function send(message) {
 
 function wsUrl() {
   return `${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/ws`;
-}
-
-function esc(value) {
-  return String(value).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 }
 
 function icon(name) {
@@ -51,17 +54,7 @@ function status(text, online = false) {
 function feedback(kind, title, text) {
   const element = $('#feedback');
   element.className = `feedback ${kind}`;
-  element.innerHTML = `<b>${kind === 'success' ? '✓' : kind === 'error' ? '!' : '◎'}</b><div><strong>${esc(title)}</strong><p>${esc(text)}</p></div>`;
-}
-
-function avatarClass(name) {
-  let hash = 0;
-  for (const character of String(name)) hash = (hash * 31 + character.charCodeAt(0)) >>> 0;
-  return `av${hash % 6}`;
-}
-
-function initials(name) {
-  return String(name).trim().split(/\s+/).slice(0, 2).map(part => part[0]).join('').toUpperCase() || '?';
+  element.innerHTML = `<b>${kind === 'success' ? '✓' : kind === 'error' ? '!' : '◎'}</b><div><strong>${scoreEscape(title)}</strong><p>${scoreEscape(text)}</p></div>`;
 }
 
 function displayUrl() {
@@ -78,7 +71,7 @@ function confetti() {
     spark.style.left = `${44 + Math.random() * 12}%`;
     spark.style.top = `${38 + Math.random() * 10}%`;
     spark.style.background = colors[i % colors.length];
-    spark.style.setProperty('--x', `${(Math.random() - .5) * 420}px`);
+    spark.style.setProperty('--x', `${(Math.random() - 0.5) * 420}px`);
     spark.style.setProperty('--y', `${60 + Math.random() * 320}px`);
     spark.style.animationDelay = `${Math.random() * 90}ms`;
     box.append(spark);
@@ -86,7 +79,10 @@ function confetti() {
   }
 }
 
-$('#questionImage').onerror = () => { $('#questionMedia').classList.add('hidden'); $('#currentQuestion').classList.add('no-media'); };
+$('#questionImage').onerror = () => {
+  $('#questionMedia').classList.add('hidden');
+  $('#currentQuestion').classList.add('no-media');
+};
 
 /* ---------- Navigation ---------- */
 
@@ -108,7 +104,7 @@ function page(name) {
   });
 }
 
-$$('[data-page]').forEach(element => element.onclick = () => page(element.dataset.page));
+$$('[data-page]').forEach(element => (element.onclick = () => page(element.dataset.page)));
 
 $$('[data-display-mode]').forEach(button => {
   button.onclick = () => {
@@ -154,7 +150,11 @@ function render() {
 
   if (lastQuestionId !== question?.id) {
     if (lastQuestionId && editable) {
-      feedback('ready', `Vraag ${game.question}`, scanner ? 'Scan de eerste winnaar.' : 'Start de camera en scan een winnaar.');
+      feedback(
+        'ready',
+        `Vraag ${game.question}`,
+        scanner ? 'Scan de eerste winnaar.' : 'Start de camera en scan een winnaar.'
+      );
     }
     lastQuestionId = question?.id;
     lastScan = '';
@@ -164,7 +164,11 @@ function render() {
   const lastQuestion = !!(game?.questionCount && game.question >= game.questionCount);
   $('#play').classList.toggle('is-playing', editable);
   $('#playActions').classList.toggle('hidden', !editable);
-  $('#nextHint').textContent = winners.length ? `${winners.length} ${winners.length === 1 ? 'winnaar' : 'winnaars'} gescand` : lastQuestion ? 'Laatste vraag' : 'Klaar met scannen?';
+  $('#nextHint').textContent = winners.length
+    ? `${winners.length} ${winners.length === 1 ? 'winnaar' : 'winnaars'} gescand`
+    : lastQuestion
+      ? 'Laatste vraag'
+      : 'Klaar met scannen?';
   if ($('#nextLabel')) $('#nextLabel').textContent = lastQuestion ? 'Quiz afronden' : 'Volgende vraag';
   if ($('#nextSub')) {
     $('#nextSub').textContent = lastQuestion
@@ -188,10 +192,15 @@ function render() {
   const languagePrimary = game?.languagePrimary || 'Nederlands';
   const languageSecondary = game?.languageSecondary || 'English';
   const hasAlt = !!(game?.questions || []).some(question => question.promptAlt);
-  const displayLanguage = ['primary', 'secondary', 'both'].includes(state.displayLanguage) ? state.displayLanguage : 'primary';
+  const displayLanguage = ['primary', 'secondary', 'both'].includes(state.displayLanguage)
+    ? state.displayLanguage
+    : 'primary';
   const effectiveLanguage = hasAlt ? displayLanguage : 'primary';
   $('#displayLanguageGroup').classList.toggle('hidden', !hasAlt);
-  for (const [id, label] of [['displayLanguagePrimary', languagePrimary], ['displayLanguageSecondary', languageSecondary]]) {
+  for (const [id, label] of [
+    ['displayLanguagePrimary', languagePrimary],
+    ['displayLanguageSecondary', languageSecondary]
+  ]) {
     $('#' + id).textContent = label;
     $('#' + id).title = label;
   }
@@ -200,19 +209,31 @@ function render() {
     button.classList.toggle('active', active);
     button.setAttribute?.('aria-pressed', active ? 'true' : 'false');
   });
-  const languageLabel = effectiveLanguage === 'both' ? 'beide talen' : effectiveLanguage === 'secondary' ? languageSecondary : languagePrimary;
-  $('#displaySwitchNote').textContent = displayMode === 'question'
-    ? `Het grote scherm toont de actieve vraag met afbeelding · ${languageLabel}.`
-    : `Het grote scherm toont het klassement · ${languageLabel}.`;
+  const languageLabel =
+    effectiveLanguage === 'both'
+      ? 'beide talen'
+      : effectiveLanguage === 'secondary'
+        ? languageSecondary
+        : languagePrimary;
+  $('#displaySwitchNote').textContent =
+    displayMode === 'question'
+      ? `Het grote scherm toont de actieve vraag met afbeelding · ${languageLabel}.`
+      : `Het grote scherm toont het klassement · ${languageLabel}.`;
   $('#playTitle').textContent = game ? `${editable ? '' : 'Gestopt spel · '}Vraag ${game.question}` : 'Nog geen spel';
   const quizPrefix = game?.quizTitle ? `Quiz “${game.quizTitle}” · ` : '';
   $('#gameStatus').textContent = game
-    ? (game.legacy ? 'Historische scores uit de vorige versie.' : game.endedAt ? 'Dit spel is gestopt. De scores blijven bewaard.' : `${quizPrefix}Scan alle winnaars en ga daarna naar de volgende vraag.`)
+    ? game.legacy
+      ? 'Historische scores uit de vorige versie.'
+      : game.endedAt
+        ? 'Dit spel is gestopt. De scores blijven bewaard.'
+        : `${quizPrefix}Scan alle winnaars en ga daarna naar de volgende vraag.`
     : 'Voeg spelers toe en start een spel.';
-  $('#questionSelect').innerHTML = (game?.questions || []).map(q => {
-    const prompt = q.prompt ? ' · ' + q.prompt.slice(0, 48) : '';
-    return `<option value="${q.id}">${esc((q.label || 'Vraag ' + q.ordinal) + prompt)}</option>`;
-  }).join('');
+  $('#questionSelect').innerHTML = (game?.questions || [])
+    .map(q => {
+      const prompt = q.prompt ? ' · ' + q.prompt.slice(0, 48) : '';
+      return `<option value="${q.id}">${scoreEscape((q.label || 'Vraag ' + q.ordinal) + prompt)}</option>`;
+    })
+    .join('');
   $('#questionSelect').value = question?.id || '';
   $('#questionSelect').disabled = !editable;
   $('#previous').disabled = !editable || game.question === 1;
@@ -222,48 +243,67 @@ function render() {
   $('#undo').disabled = !editable || !winners.length;
 
   if ($('#potValue')) $('#potValue').textContent = question?.points ? formatPoints(question.points) : '—';
-  if ($('#shareValue')) $('#shareValue').textContent = winners.length && question?.points ? formatPoints(question.points / winners.length) : '—';
+  if ($('#shareValue'))
+    $('#shareValue').textContent =
+      winners.length && question?.points ? formatPoints(question.points / winners.length) : '—';
   $('#poolInfo').textContent = question?.points
     ? `${formatPoints(question.points)} punten · ${winners.length} ${winners.length === 1 ? 'winnaar' : 'winnaars'} · ${formatPoints(winners.length ? question.points / winners.length : 0)} per winnaar`
     : '';
 
   $('#winnerCount').textContent = winners.length;
   $('#winners').innerHTML = winners.length
-    ? winners.map((winner, index) => {
-        const player = state.players.find(candidate => candidate.id === winner.playerId);
-        const name = player?.name || 'Onbekende speler';
-        return `<li>
+    ? winners
+        .map((winner, index) => {
+          const player = state.players.find(candidate => candidate.id === winner.playerId);
+          const name = player?.name || 'Onbekende speler';
+          return `<li>
           <span class="rank">${index + 1}</span>
-          <span class="avatar ${avatarClass(name)}" aria-hidden="true">${esc(initials(name))}</span>
-          <span class="winner-name">${esc(name)}</span>
+          <span class="avatar ${scoreAvatarClass(name)}" aria-hidden="true">${scoreEscape(scoreInitials(name))}</span>
+          <span class="winner-name">${scoreEscape(name)}</span>
           <b class="winner-points">${formatPoints(winner.points)}</b>
-          ${editable ? `<button class="remove-winner" type="button" data-remove-winner="${winner.playerId}" aria-label="${esc(name)} uit deze vraag verwijderen" title="Verwijder uit deze vraag">${icon('trash')}</button>` : '<span></span>'}
+          ${editable ? `<button class="remove-winner" type="button" data-remove-winner="${winner.playerId}" aria-label="${scoreEscape(name)} uit deze vraag verwijderen" title="Verwijder uit deze vraag">${icon('trash')}</button>` : '<span></span>'}
         </li>`;
-      }).join('')
+        })
+        .join('')
     : `<li class="empty"><span class="icon-tile">${icon('qr')}</span><strong>Nog geen winnaars</strong><small>Scan een gekoppelde QR-code tijdens het spel.</small></li>`;
 
   const players = state.players.filter(player => !player.deleted);
   $('#playerCount').textContent = `${players.length} ${players.length === 1 ? 'deelnemer' : 'deelnemers'}`;
   $('#playerCards').innerHTML = players.length
-    ? players.map(player => `<article class="playercard">
+    ? players
+        .map(
+          player => `<article class="playercard">
         <div class="playercard-main">
-          <span class="avatar ${avatarClass(player.name)}" aria-hidden="true">${esc(initials(player.name))}</span>
-          <div class="playercard-copy"><h3>${esc(player.name)}</h3><p>${player.kind === 'team' ? 'Ploeg' : 'Persoon'}</p></div>
+          <span class="avatar ${scoreAvatarClass(player.name)}" aria-hidden="true">${scoreEscape(scoreInitials(player.name))}</span>
+          <div class="playercard-copy"><h3>${scoreEscape(player.name)}</h3><p>${player.kind === 'team' ? 'Ploeg' : 'Persoon'}</p></div>
           <span class="scoreline"><b>${formatPoints(player.score)}</b><small>pt</small></span>
         </div>
         <div class="playercard-foot">
           <span class="kind-tag linked">${icon('check')}QR gekoppeld</span>
-          <button class="remove-player" type="button" data-remove-player="${player.id}" aria-label="${esc(player.name)} uit de ruimte verwijderen">${icon('trash')}Verwijderen</button>
+          <button class="remove-player" type="button" data-remove-player="${player.id}" aria-label="${scoreEscape(player.name)} uit de ruimte verwijderen">${icon('trash')}Verwijderen</button>
         </div>
-      </article>`).join('')
+      </article>`
+        )
+        .join('')
     : `<div class="empty-state"><span class="icon-tile">${icon('users')}</span><strong>Nog geen deelnemers</strong><small>Voeg hierboven een persoon of ploeg toe en koppel de QR-kaart.</small></div>`;
 
   const selected = $('#gameHistory').value;
-  $('#gameHistory').innerHTML = state.games.map((entry, index) => {
-    const date = new Date(entry.startedAt).toLocaleString('nl-BE', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
-    const name = entry.legacy ? 'Oude scores' : entry.quizTitle ? entry.quizTitle : `Spel ${state.games.length - index}`;
-    return `<option value="${entry.id}">${esc(name)} · ${esc(date)}${entry.endedAt ? ' (gestopt)' : ' (actief)'}</option>`;
-  }).join('');
+  $('#gameHistory').innerHTML = state.games
+    .map((entry, index) => {
+      const date = new Date(entry.startedAt).toLocaleString('nl-BE', {
+        day: '2-digit',
+        month: 'short',
+        hour: '2-digit',
+        minute: '2-digit'
+      });
+      const name = entry.legacy
+        ? 'Oude scores'
+        : entry.quizTitle
+          ? entry.quizTitle
+          : `Spel ${state.games.length - index}`;
+      return `<option value="${entry.id}">${scoreEscape(name)} · ${scoreEscape(date)}${entry.endedAt ? ' (gestopt)' : ' (actief)'}</option>`;
+    })
+    .join('');
   $('#gameHistory').value = state.games.some(entry => entry.id === selected) ? selected : game?.id || '';
   $('#viewGame').disabled = !state.games.length;
 
@@ -276,7 +316,8 @@ function render() {
   for (const id of ['display', 'displayTop', 'displayMore']) $('#' + id).href = '/scoreboard.html';
   $('#roomTitle').textContent = state.title || 'Live spelstudio';
 
-  if (scanner && !editable) cameraAction(stopCameras).catch(error => feedback('error', 'Camera kon niet stoppen', cameraError(error)));
+  if (scanner && !editable)
+    cameraAction(stopCameras).catch(error => feedback('error', 'Camera kon niet stoppen', cameraError(error)));
 }
 
 function renderQuizPicker() {
@@ -284,9 +325,14 @@ function renderQuizPicker() {
   if (!select) return;
   const previous = select.value;
   const quizzes = state?.quizzes || [];
-  select.innerHTML = '<option value="">Snel spel zonder quiz</option>' + quizzes.map(quiz =>
-    `<option value="${quiz.id}">${esc(quiz.title)} · ${quiz.questions.length} ${quiz.questions.length === 1 ? 'vraag' : 'vragen'}</option>`
-  ).join('');
+  select.innerHTML =
+    '<option value="">Snel spel zonder quiz</option>' +
+    quizzes
+      .map(
+        quiz =>
+          `<option value="${quiz.id}">${scoreEscape(quiz.title)} · ${quiz.questions.length} ${quiz.questions.length === 1 ? 'vraag' : 'vragen'}</option>`
+      )
+      .join('');
   select.value = quizzes.some(quiz => quiz.id === previous) ? previous : '';
   updateGameFormMode();
 }
@@ -304,7 +350,8 @@ function updateGameFormMode() {
   $('#startGameLabel').textContent = quiz ? 'Quiz starten' : 'Spel starten';
   if (quiz) {
     const total = quiz.questions.reduce((sum, question) => sum + question.points, 0);
-    $('#quizHint').textContent = `${quiz.questions.length} ${quiz.questions.length === 1 ? 'vraag' : 'vragen'} · ${formatPoints(total)} punten in totaal. De punten per vraag komen uit de quiz.`;
+    $('#quizHint').textContent =
+      `${quiz.questions.length} ${quiz.questions.length === 1 ? 'vraag' : 'vragen'} · ${formatPoints(total)} punten in totaal. De punten per vraag komen uit de quiz.`;
   } else {
     $('#quizHint').textContent = (state?.quizzes || []).length
       ? 'Kies een quiz, of laat dit leeg voor een snel spel zonder voorbereide vragen.'
@@ -321,9 +368,16 @@ function renderCurrentQuestion(game, question) {
   const hasImage = !!question.imageId;
   box.classList.toggle('no-media', !hasImage);
   $('#questionMedia').classList.toggle('hidden', !hasImage);
-  $('#questionLabel').textContent = `Vraag ${question.ordinal}${game.questionCount ? ` van ${game.questionCount}` : ''}`;
+  $('#questionLabel').textContent =
+    `Vraag ${question.ordinal}${game.questionCount ? ` van ${game.questionCount}` : ''}`;
   $('#questionPrompt').textContent = question.prompt || '';
-  $('#questionMeta').textContent = [game.quizTitle, `${formatPoints(question.points)} punten`, game.endedAt ? 'gestopt' : ''].filter(Boolean).join(' · ');
+  $('#questionMeta').textContent = [
+    game.quizTitle,
+    `${formatPoints(question.points)} punten`,
+    game.endedAt ? 'gestopt' : ''
+  ]
+    .filter(Boolean)
+    .join(' · ');
   if (hasImage) {
     $('#questionMedia').classList.remove('hidden');
     const image = $('#questionImage');
@@ -340,19 +394,25 @@ function renderQuizList() {
   if (!box) return;
   const quizzes = state?.quizzes || [];
   box.innerHTML = quizzes.length
-    ? quizzes.map(quiz => {
-        const questions = quiz.questions || [];
-        const total = questions.reduce((sum, question) => sum + question.points, 0);
-        const thumbs = questions.slice(0, 4).map(question => {
-          const src = question.thumbUrl || question.imageUrl;
-          return src ? `<img src="${esc(src)}" alt="" loading="lazy" decoding="async">` : '';
-        }).join('');
-        const extra = questions.length > 4 ? `<span class="more-thumb">+${questions.length - 4}</span>` : '';
-        const updated = quiz.updatedAt ? new Date(quiz.updatedAt).toLocaleDateString('nl-BE', { day: '2-digit', month: 'short' }) : '';
-        return `<article class="quiz-card">
+    ? quizzes
+        .map(quiz => {
+          const questions = quiz.questions || [];
+          const total = questions.reduce((sum, question) => sum + question.points, 0);
+          const thumbs = questions
+            .slice(0, 4)
+            .map(question => {
+              const src = question.thumbUrl || question.imageUrl;
+              return src ? `<img src="${scoreEscape(src)}" alt="" loading="lazy" decoding="async">` : '';
+            })
+            .join('');
+          const extra = questions.length > 4 ? `<span class="more-thumb">+${questions.length - 4}</span>` : '';
+          const updated = quiz.updatedAt
+            ? new Date(quiz.updatedAt).toLocaleDateString('nl-BE', { day: '2-digit', month: 'short' })
+            : '';
+          return `<article class="quiz-card">
           <div class="quiz-card-head">
-            <div><h2>${esc(quiz.title)}</h2><p class="quiz-card-meta">${questions.length} ${questions.length === 1 ? 'vraag' : 'vragen'} · ${formatPoints(total)} punten · ${esc(quiz.languagePrimary || 'Nederlands')} + ${esc(quiz.languageSecondary || 'English')}${updated ? ` · ${esc(updated)}` : ''}</p></div>
-            <div class="quiz-card-tools"><button class="icon-button danger" type="button" data-delete-quiz="${quiz.id}" aria-label="${esc(quiz.title)} verwijderen" title="Quiz verwijderen">${icon('trash')}</button></div>
+            <div><h2>${scoreEscape(quiz.title)}</h2><p class="quiz-card-meta">${questions.length} ${questions.length === 1 ? 'vraag' : 'vragen'} · ${formatPoints(total)} punten · ${scoreEscape(quiz.languagePrimary || 'Nederlands')} + ${scoreEscape(quiz.languageSecondary || 'English')}${updated ? ` · ${scoreEscape(updated)}` : ''}</p></div>
+            <div class="quiz-card-tools"><button class="icon-button danger" type="button" data-delete-quiz="${quiz.id}" aria-label="${scoreEscape(quiz.title)} verwijderen" title="Quiz verwijderen">${icon('trash')}</button></div>
           </div>
           <div class="quiz-thumbs">${thumbs}${extra}</div>
           <div class="quiz-actions">
@@ -360,7 +420,8 @@ function renderQuizList() {
             <button type="button" data-edit-quiz="${quiz.id}">${icon('list')}Bewerken</button>
           </div>
         </article>`;
-      }).join('')
+        })
+        .join('')
     : `<div class="empty-state"><span class="icon-tile">${icon('list')}</span><strong>Nog geen quizzen</strong><small>Bouw je eerste quiz met vragen, afbeeldingen en punten per vraag.</small><button class="primary" type="button" data-new-quiz>${icon('plus')}Nieuwe quiz</button></div>`;
 }
 
@@ -369,7 +430,13 @@ function blankQuizQuestion(points = 50) {
 }
 
 function newQuizEditor() {
-  draftQuiz = { id: null, title: '', languagePrimary: 'Nederlands', languageSecondary: 'English', questions: [blankQuizQuestion()] };
+  draftQuiz = {
+    id: null,
+    title: '',
+    languagePrimary: 'Nederlands',
+    languageSecondary: 'English',
+    questions: [blankQuizQuestion()]
+  };
   showQuizEditor();
 }
 
@@ -402,7 +469,8 @@ function showQuizEditor() {
   $('#quizLanguagePrimary').value = draftQuiz.languagePrimary;
   $('#quizLanguageSecondary').value = draftQuiz.languageSecondary;
   $('#quizEditorTitle').textContent = draftQuiz.id ? 'Quiz bewerken' : 'Nieuwe quiz';
-  $('#quizStatus').textContent = 'Elke vraag heeft een tekst in de eerste taal, een afbeelding en punten nodig; de tweede taal is optioneel.';
+  $('#quizStatus').textContent =
+    'Elke vraag heeft een tekst in de eerste taal, een afbeelding en punten nodig; de tweede taal is optioneel.';
   $('#quizEditor').classList.remove('hidden');
   $('#quizList').classList.add('hidden');
   $('#newQuiz').classList.add('hidden');
@@ -421,18 +489,20 @@ function closeQuizEditor() {
 
 function renderQuizEditor() {
   if (!draftQuiz) return;
-  $('#quizQuestions').innerHTML = draftQuiz.questions.map((question, index) => {
-    const imageUrl = question.thumbUrl || question.imageUrl || (question.imageId ? `/api/images/${question.imageId}?thumb=1` : null);
-    return `<article class="editor-question" data-question-row="${index}">
+  $('#quizQuestions').innerHTML = draftQuiz.questions
+    .map((question, index) => {
+      const imageUrl =
+        question.thumbUrl || question.imageUrl || (question.imageId ? `/api/images/${question.imageId}?thumb=1` : null);
+      return `<article class="editor-question" data-question-row="${index}">
       <span class="editor-number">Vraag ${index + 1}</span>
       <label class="image-drop ${imageUrl ? 'has-image' : ''}" data-image-drop="${index}">
-        ${imageUrl ? `<img src="${esc(imageUrl)}" alt="Afbeelding voor vraag ${index + 1}" loading="lazy" decoding="async">` : `${icon('image')}<strong>Afbeelding</strong><small>JPG, PNG of WebP<br>max. 5 MB</small>`}
+        ${imageUrl ? `<img src="${scoreEscape(imageUrl)}" alt="Afbeelding voor vraag ${index + 1}" loading="lazy" decoding="async">` : `${icon('image')}<strong>Afbeelding</strong><small>JPG, PNG of WebP<br>max. 5 MB</small>`}
         <span class="drop-overlay">${imageUrl ? 'Afbeelding vervangen' : 'Afbeelding kiezen'}</span>
         <input type="file" accept="image/jpeg,image/png,image/webp" data-image-input="${index}" aria-label="Afbeelding voor vraag ${index + 1} kiezen">
       </label>
       <div class="editor-fields">
-        <label class="field"><span>Vraag (${esc(draftQuiz.languagePrimary || 'hoofdtaal')})</span><textarea data-prompt="${index}" maxlength="500" placeholder="Bijv. Welke film won de Oscar voor beste film in 2024?">${esc(question.prompt)}</textarea></label>
-        <label class="field"><span>Vraag (${esc(draftQuiz.languageSecondary || 'tweede taal')}, optioneel)</span><textarea data-prompt-alt="${index}" maxlength="500" placeholder="Optional translation">${esc(question.promptAlt || '')}</textarea></label>
+        <label class="field"><span>Vraag (${scoreEscape(draftQuiz.languagePrimary || 'hoofdtaal')})</span><textarea data-prompt="${index}" maxlength="500" placeholder="Bijv. Welke film won de Oscar voor beste film in 2024?">${scoreEscape(question.prompt)}</textarea></label>
+        <label class="field"><span>Vraag (${scoreEscape(draftQuiz.languageSecondary || 'tweede taal')}, optioneel)</span><textarea data-prompt-alt="${index}" maxlength="500" placeholder="Optional translation">${scoreEscape(question.promptAlt || '')}</textarea></label>
       </div>
       <div class="editor-side">
         <label class="field"><span>Punten</span><input data-points="${index}" type="number" min="1" max="1000000" step="1" value="${question.points}"></label>
@@ -443,7 +513,8 @@ function renderQuizEditor() {
         </div>
       </div>
     </article>`;
-  }).join('');
+    })
+    .join('');
 }
 
 function readQuizInputs() {
@@ -469,7 +540,12 @@ async function saveQuiz() {
     $('#quizTitleInput').focus();
     return;
   }
-  if (!draftQuiz.languagePrimary || !draftQuiz.languageSecondary || draftQuiz.languagePrimary.length > 40 || draftQuiz.languageSecondary.length > 40) {
+  if (
+    !draftQuiz.languagePrimary ||
+    !draftQuiz.languageSecondary ||
+    draftQuiz.languagePrimary.length > 40 ||
+    draftQuiz.languageSecondary.length > 40
+  ) {
     $('#quizStatus').textContent = 'Geef beide talen een naam van maximaal 40 tekens.';
     $('#quizLanguagePrimary').focus();
     return;
@@ -520,13 +596,14 @@ async function saveQuiz() {
     });
     const data = await response.json().catch(() => ({}));
     if (!response.ok) {
-      const message = response.status === 409
-        ? 'Er bestaat al een quiz met deze titel.'
-        : data.error === 'invalid_image'
-          ? 'Een afbeelding is niet meer beschikbaar. Upload ze opnieuw.'
-          : response.status === 401
-            ? 'Je sessie is verlopen. Meld je opnieuw aan.'
-            : 'De quiz kon niet worden opgeslagen. Controleer de velden.';
+      const message =
+        response.status === 409
+          ? 'Er bestaat al een quiz met deze titel.'
+          : data.error === 'invalid_image'
+            ? 'Een afbeelding is niet meer beschikbaar. Upload ze opnieuw.'
+            : response.status === 401
+              ? 'Je sessie is verlopen. Meld je opnieuw aan.'
+              : 'De quiz kon niet worden opgeslagen. Controleer de velden.';
       throw Error(message);
     }
     toast(draftQuiz.id ? 'Quiz bijgewerkt.' : 'Quiz aangemaakt.');
@@ -543,7 +620,14 @@ async function saveQuiz() {
 async function deleteQuiz(id) {
   const quiz = (state?.quizzes || []).find(entry => entry.id === id);
   if (!quiz) return;
-  if (!(await ask('Quiz verwijderen?', `“${quiz.title}” verdwijnt uit de lijst. Lopende en eerdere sessies blijven werken.`, 'Verwijderen'))) return;
+  if (
+    !(await ask(
+      'Quiz verwijderen?',
+      `“${quiz.title}” verdwijnt uit de lijst. Lopende en eerdere sessies blijven werken.`,
+      'Verwijderen'
+    ))
+  )
+    return;
   try {
     const response = await fetch(`/api/quizzes/${encodeURIComponent(id)}`, { method: 'DELETE' });
     if (!response.ok) throw Error('De quiz kon niet worden verwijderd.');
@@ -580,10 +664,14 @@ function makeQuizThumbnail(file) {
         canvas.width = Math.max(1, Math.round(image.naturalWidth * scale));
         canvas.height = Math.max(1, Math.round(image.naturalHeight * scale));
         canvas.getContext('2d').drawImage(image, 0, 0, canvas.width, canvas.height);
-        canvas.toBlob(blob => {
-          URL.revokeObjectURL(url);
-          resolve(blob);
-        }, 'image/jpeg', .82);
+        canvas.toBlob(
+          blob => {
+            URL.revokeObjectURL(url);
+            resolve(blob);
+          },
+          'image/jpeg',
+          0.82
+        );
       } catch {
         URL.revokeObjectURL(url);
         resolve(null);
@@ -623,7 +711,11 @@ async function uploadQuizImage(index, file) {
     });
     const data = await response.json().catch(() => ({}));
     if (!response.ok) {
-      throw Error(response.status === 401 ? 'Je sessie is verlopen. Meld je opnieuw aan.' : 'De afbeelding kon niet worden geüpload.');
+      throw Error(
+        response.status === 401
+          ? 'Je sessie is verlopen. Meld je opnieuw aan.'
+          : 'De afbeelding kon niet worden geüpload.'
+      );
     }
     question.imageId = data.id;
     question.imageUrl = `/api/images/${data.id}`;
@@ -748,7 +840,7 @@ async function connect(name = $('#roomName').value.trim(), password = $('#secret
     $('#secret').value = '';
     status('Verbinden…');
     ws?.close();
-    const socket = ws = new WebSocket(wsUrl());
+    const socket = (ws = new WebSocket(wsUrl()));
 
     socket.onopen = () => socket.send(JSON.stringify(roomSession.authentication('host', socketTicket)));
 
@@ -763,42 +855,55 @@ async function connect(name = $('#roomName').value.trim(), password = $('#secret
         $('#logout').classList.remove('hidden');
         status('Live', true);
         render();
-        feedback('ready', canScore() ? 'Klaar om winnaars te scannen' : 'Start eerst een spel', canScore() ? 'Start de camera en scan een persoonlijke QR-code.' : 'Spelers kun je op elk moment toevoegen.');
+        feedback(
+          'ready',
+          canScore() ? 'Klaar om winnaars te scannen' : 'Start eerst een spel',
+          canScore() ? 'Start de camera en scan een persoonlijke QR-code.' : 'Spelers kun je op elk moment toevoegen.'
+        );
       } else if (message.type === 'state') {
         if (message.state.revision < state.revision) return;
         state = message.state;
         render();
       } else if (message.type === 'scan.result') {
         if (message.ok) {
-          feedback('success', message.name, `${formatPoints(message.points)} punten elk · ${message.winnerCount} ${message.winnerCount === 1 ? 'winnaar' : 'winnaars'}.`);
+          feedback(
+            'success',
+            message.name,
+            `${formatPoints(message.points)} punten elk · ${message.winnerCount} ${message.winnerCount === 1 ? 'winnaar' : 'winnaars'}.`
+          );
           navigator.vibrate?.([55, 35, 80]);
           confetti();
         } else {
-          feedback('error', 'Niet toegevoegd', {
-            duplicate: 'Deze speler is al winnaar van deze vraag.',
-            unknown: 'Deze QR-code is nog niet gekoppeld aan een speler.'
-          }[message.code] || 'De scan kon niet verwerkt worden.');
+          feedback(
+            'error',
+            'Niet toegevoegd',
+            {
+              duplicate: 'Deze speler is al winnaar van deze vraag.',
+              unknown: 'Deze QR-code is nog niet gekoppeld aan een speler.'
+            }[message.code] || 'De scan kon niet verwerkt worden.'
+          );
           navigator.vibrate?.(180);
         }
       } else if (message.type === 'error') {
-        const text = {
-          input: 'Controleer je invoer.',
-          duplicate_qr: 'Deze QR-code is al gekoppeld aan een speler.',
-          game_running: 'Er loopt al een spel in deze ruimte.',
-          no_active_game: 'Dit spel loopt niet meer. Open het actieve spel of start een nieuw spel.',
-          stale_question: 'De vraag is gewijzigd. Controleer de huidige vraag en scan opnieuw.',
-          question_limit: 'Het maximum van 10.000 vragen is bereikt.',
-          duplicate_request: 'Deze scan is al verwerkt.',
-          question: 'Die vraag hoort niet bij dit spel.',
-          quiz: 'Deze quiz bestaat niet meer.',
-          quiz_empty: 'Deze quiz heeft nog geen vragen.',
-          quiz_finished: 'Dit was de laatste vraag. Rond de quiz af.',
-          duplicate_quiz: 'Er bestaat al een quiz met deze titel.',
-          invalid_image: 'De afbeelding kon niet worden gebruikt. Upload ze opnieuw.',
-          mode: 'Kies een geldige weergave voor het publieke scherm.',
-          request_failed: 'De actie kon niet worden verwerkt. Probeer opnieuw.',
-          nothing: 'Er is geen scan om ongedaan te maken.'
-        }[message.reason] || 'Actie geweigerd. Vernieuw de pagina en probeer opnieuw.';
+        const text =
+          {
+            input: 'Controleer je invoer.',
+            duplicate_qr: 'Deze QR-code is al gekoppeld aan een speler.',
+            game_running: 'Er loopt al een spel in deze ruimte.',
+            no_active_game: 'Dit spel loopt niet meer. Open het actieve spel of start een nieuw spel.',
+            stale_question: 'De vraag is gewijzigd. Controleer de huidige vraag en scan opnieuw.',
+            question_limit: 'Het maximum van 10.000 vragen is bereikt.',
+            duplicate_request: 'Deze scan is al verwerkt.',
+            question: 'Die vraag hoort niet bij dit spel.',
+            quiz: 'Deze quiz bestaat niet meer.',
+            quiz_empty: 'Deze quiz heeft nog geen vragen.',
+            quiz_finished: 'Dit was de laatste vraag. Rond de quiz af.',
+            duplicate_quiz: 'Er bestaat al een quiz met deze titel.',
+            invalid_image: 'De afbeelding kon niet worden gebruikt. Upload ze opnieuw.',
+            mode: 'Kies een geldige weergave voor het publieke scherm.',
+            request_failed: 'De actie kon niet worden verwerkt. Probeer opnieuw.',
+            nothing: 'Er is geen scan om ongedaan te maken.'
+          }[message.reason] || 'Actie geweigerd. Vernieuw de pagina en probeer opnieuw.';
         toast(text);
         feedback('error', 'Actie niet uitgevoerd', text);
         $('#pairStatus').textContent = text;
@@ -808,14 +913,19 @@ async function connect(name = $('#roomName').value.trim(), password = $('#secret
     socket.onclose = event => {
       if (ws !== socket) return;
       status(event.code === 4401 ? 'Aanmelding verlopen' : event.code === 4403 ? 'Aanmelding mislukt' : 'Offline');
-      if (scanner || pairScanner) cameraAction(stopCameras).catch(error => feedback('error', 'Camera kon niet stoppen', cameraError(error)));
+      if (scanner || pairScanner)
+        cameraAction(stopCameras).catch(error => feedback('error', 'Camera kon niet stoppen', cameraError(error)));
       if (event.code === 4403 || event.code === 4401) {
         state = null;
         $('#login').classList.remove('hidden');
         $('#app').classList.add('hidden');
         $('#mobileNav').classList.add('hidden');
         $('#logout').classList.add('hidden');
-        loginMessage(event.code === 4401 ? 'Je aanmelding is verlopen. Meld je opnieuw aan.' : 'Je aanmelding kon niet worden bevestigd. Probeer opnieuw.');
+        loginMessage(
+          event.code === 4401
+            ? 'Je aanmelding is verlopen. Meld je opnieuw aan.'
+            : 'Je aanmelding kon niet worden bevestigd. Probeer opnieuw.'
+        );
       } else if (!state) {
         loginMessage('Verbinding verbroken. Probeer opnieuw aan te melden.');
       } else {
@@ -865,7 +975,8 @@ $('#create').onclick = async () => {
       body: JSON.stringify({ roomName: name, hostSecret: password })
     });
     if (response.status === 409) {
-      const message = 'Deze ruimtenaam bestaat al. Kies een andere naam of klik op Aanmelden met het bestaande wachtwoord.';
+      const message =
+        'Deze ruimtenaam bestaat al. Kies een andere naam of klik op Aanmelden met het bestaande wachtwoord.';
       loginMessage(message);
       toast(message);
       $('#roomName').focus();
@@ -873,17 +984,18 @@ $('#create').onclick = async () => {
     }
     const data = await response.json();
     if (!response.ok) {
-      const message = response.status === 429
-        ? 'Te veel ruimtecreatiepogingen. Wacht 15 seconden of meld je aan als de ruimte al bestaat.'
-        : response.status === 503
-          ? 'De server of database is nog niet gereed. Probeer over enkele ogenblikken opnieuw.'
-        : response.status === 403
-          ? 'Aanmelding geweigerd door de originbeveiliging. Controleer of je het juiste HTTPS-adres gebruikt.'
-        : data.error === 'invalid_input'
-        ? 'Vul een ruimtenaam van maximaal 80 tekens en een wachtwoord of wachtzin van minstens 16 tekens in.'
-        : data.error === 'weak_password'
-          ? 'Kies een onvoorspelbare wachtzin: geen cijferreeksen, herhaling of de ruimtenaam. Gebruik minstens 16 tekens met letters en cijfers of symbolen.'
-        : 'Ruimte kon niet worden aangemaakt. Probeer het later opnieuw.';
+      const message =
+        response.status === 429
+          ? 'Te veel ruimtecreatiepogingen. Wacht 15 seconden of meld je aan als de ruimte al bestaat.'
+          : response.status === 503
+            ? 'De server of database is nog niet gereed. Probeer over enkele ogenblikken opnieuw.'
+            : response.status === 403
+              ? 'Aanmelding geweigerd door de originbeveiliging. Controleer of je het juiste HTTPS-adres gebruikt.'
+              : data.error === 'invalid_input'
+                ? 'Vul een ruimtenaam van maximaal 80 tekens en een wachtwoord of wachtzin van minstens 16 tekens in.'
+                : data.error === 'weak_password'
+                  ? 'Kies een onvoorspelbare wachtzin: geen cijferreeksen, herhaling of de ruimtenaam. Gebruik minstens 16 tekens met letters en cijfers of symbolen.'
+                  : 'Ruimte kon niet worden aangemaakt. Probeer het later opnieuw.';
       loginMessage(message);
       toast(message);
       return;
@@ -919,7 +1031,14 @@ $('#passwordForm').onsubmit = async event => {
 };
 
 $('#logoutAll').onclick = async () => {
-  if (!await ask('Alle sessies afmelden?', 'Alle bedienings- en scoreschermen worden onmiddellijk uitgelogd.', 'Afmelden')) return;
+  if (
+    !(await ask(
+      'Alle sessies afmelden?',
+      'Alle bedienings- en scoreschermen worden onmiddellijk uitgelogd.',
+      'Afmelden'
+    ))
+  )
+    return;
   try {
     await roomSession.logoutAll();
     location.href = '/';
@@ -938,7 +1057,8 @@ $('#gameForm').onsubmit = event => {
     if (send({ type: 'game.start', quizId })) toast('Quiz gestart.');
     return;
   }
-  if (send({ type: 'game.start', pointsPerQuestion: Number($('#pointsPerQuestion').value) })) $('#pointsPerQuestion').value = '';
+  if (send({ type: 'game.start', pointsPerQuestion: Number($('#pointsPerQuestion').value) }))
+    $('#pointsPerQuestion').value = '';
 };
 
 $('#quizSelect').onchange = updateGameFormMode;
@@ -951,12 +1071,26 @@ $$('[data-points]').forEach(button => {
 });
 
 $('#stopGame').onclick = async () => {
-  if (await ask('Spel stoppen?', 'De scores blijven bewaard, maar daarna zijn geen correcties meer mogelijk.', 'Spel stoppen')) gameAction('game.stop');
+  if (
+    await ask(
+      'Spel stoppen?',
+      'De scores blijven bewaard, maar daarna zijn geen correcties meer mogelijk.',
+      'Spel stoppen'
+    )
+  )
+    gameAction('game.stop');
 };
 
 $('#next').onclick = async () => {
   if (state?.game?.questionCount && state.game.question >= state.game.questionCount) {
-    if (await ask('Quiz afronden?', 'Alle vragen zijn gespeeld. De scores blijven bewaard in de spelhistoriek.', 'Quiz afronden')) gameAction('game.stop');
+    if (
+      await ask(
+        'Quiz afronden?',
+        'Alle vragen zijn gespeeld. De scores blijven bewaard in de spelhistoriek.',
+        'Quiz afronden'
+      )
+    )
+      gameAction('game.stop');
     return;
   }
   gameAction('question.next');
@@ -980,7 +1114,13 @@ $('#playerCards').onclick = async event => {
   if (!button) return;
   const player = state?.players.find(candidate => candidate.id === button.dataset.removePlayer);
   const name = player?.name || 'Deze speler';
-  if (await ask('Speler verwijderen?', `${name} verdwijnt uit de deelnemerslijst. Behaalde punten blijven in de spelhistoriek bewaard.`, 'Verwijderen')) {
+  if (
+    await ask(
+      'Speler verwijderen?',
+      `${name} verdwijnt uit de deelnemerslijst. Behaalde punten blijven in de spelhistoriek bewaard.`,
+      'Verwijderen'
+    )
+  ) {
     send({ type: 'player.remove', playerId: button.dataset.removePlayer });
   }
 };
@@ -997,7 +1137,10 @@ $('#returnToGame').onclick = () => send({ type: 'game.select', gameId: null });
 $('#copyDisplay').onclick = () => {
   const url = displayUrl();
   if (navigator.clipboard?.writeText) {
-    navigator.clipboard.writeText(url).then(() => toast('Link naar het scorebord gekopieerd.')).catch(() => toast(url));
+    navigator.clipboard
+      .writeText(url)
+      .then(() => toast('Link naar het scorebord gekopieerd.'))
+      .catch(() => toast(url));
   } else {
     toast(url);
   }
@@ -1019,12 +1162,18 @@ function cameraAction(action) {
 function cameraError(error) {
   const reason = String(error?.name || '') + ' ' + String(error?.message || error);
   if (reason.includes('https_required')) return 'Open ScoreScan via HTTPS om de camera te gebruiken.';
-  if (reason.includes('camera_unsupported')) return 'Deze browser ondersteunt geen cameratoegang. Open ScoreScan in Chrome of Safari.';
-  if (reason.includes('scanner_unavailable')) return 'De QR-scanner kon niet laden. Vernieuw de pagina en probeer opnieuw.';
-  if (reason.includes('connection_closed')) return 'Verbinding verbroken. Meld je opnieuw aan voordat je een speler toevoegt.';
-  if (reason.includes('camera_video_failed')) return 'De camera geeft geen beeld. Sluit andere camera-apps en vernieuw deze pagina.';
-  if (/NotAllowed|SecurityError|Permission denied/i.test(reason)) return 'Cameratoegang is geblokkeerd. Sta de camera toe in de site-instellingen van je browser.';
-  if (/NotReadable|TrackStart|Could not start video source|in use/i.test(reason)) return 'De camera is bezet. Sluit andere camera-apps of browsertabbladen en probeer opnieuw.';
+  if (reason.includes('camera_unsupported'))
+    return 'Deze browser ondersteunt geen cameratoegang. Open ScoreScan in Chrome of Safari.';
+  if (reason.includes('scanner_unavailable'))
+    return 'De QR-scanner kon niet laden. Vernieuw de pagina en probeer opnieuw.';
+  if (reason.includes('connection_closed'))
+    return 'Verbinding verbroken. Meld je opnieuw aan voordat je een speler toevoegt.';
+  if (reason.includes('camera_video_failed'))
+    return 'De camera geeft geen beeld. Sluit andere camera-apps en vernieuw deze pagina.';
+  if (/NotAllowed|SecurityError|Permission denied/i.test(reason))
+    return 'Cameratoegang is geblokkeerd. Sta de camera toe in de site-instellingen van je browser.';
+  if (/NotReadable|TrackStart|Could not start video source|in use/i.test(reason))
+    return 'De camera is bezet. Sluit andere camera-apps of browsertabbladen en probeer opnieuw.';
   if (/NotFound|DevicesNotFound/i.test(reason)) return 'Geen camera gevonden op dit apparaat.';
   return 'Camera kon niet starten. Controleer de cameratoegang en probeer opnieuw.';
 }
@@ -1098,7 +1247,7 @@ $('#start').onclick = async () => {
           fps: 15,
           aspectRatio: 1,
           qrbox: (width, height) => {
-            const size = Math.min(240, Math.floor(Math.min(width, height) * .8));
+            const size = Math.min(240, Math.floor(Math.min(width, height) * 0.8));
             return { width: size, height: size };
           }
         },
@@ -1124,7 +1273,8 @@ $('#start').onclick = async () => {
   }
 };
 
-$('#stop').onclick = () => cameraAction(stopCameras).catch(error => feedback('error', 'Camera kon niet stoppen', cameraError(error)));
+$('#stop').onclick = () =>
+  cameraAction(stopCameras).catch(error => feedback('error', 'Camera kon niet stoppen', cameraError(error)));
 
 $('#pair').onclick = async () => {
   const name = $('#playerName').value.trim();
@@ -1155,7 +1305,9 @@ $('#pair').onclick = async () => {
             $('#playerName').value = '';
             $('#pairStatus').textContent = 'QR-code gescand en verzonden.';
             toast('QR-code verzonden. Controleer de deelnemerslijst.');
-          }).catch(error => { $('#pairStatus').textContent = cameraError(error); });
+          }).catch(error => {
+            $('#pairStatus').textContent = cameraError(error);
+          });
         },
         () => {}
       );
@@ -1173,9 +1325,14 @@ $('#pair').onclick = async () => {
 
 /* ---------- Boot ---------- */
 
-roomSession.restore('host').then(session => {
-  if (session) {
-    $('#roomName').value = session.roomName;
-    return connect(undefined, undefined, session);
-  }
-}).catch(error => loginMessage('Aanmelding herstellen mislukt. Controleer je verbinding en probeer opnieuw. ' + error.message));
+roomSession
+  .restore('host')
+  .then(session => {
+    if (session) {
+      $('#roomName').value = session.roomName;
+      return connect(undefined, undefined, session);
+    }
+  })
+  .catch(error =>
+    loginMessage('Aanmelding herstellen mislukt. Controleer je verbinding en probeer opnieuw. ' + error.message)
+  );

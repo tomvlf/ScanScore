@@ -7,7 +7,10 @@ function formatPoints(points) {
 }
 
 function scoreEscape(value) {
-  return String(value).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  return String(value).replace(
+    /[&<>"']/g,
+    c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]
+  );
 }
 
 function scoreAvatarClass(name) {
@@ -17,7 +20,15 @@ function scoreAvatarClass(name) {
 }
 
 function scoreInitials(name) {
-  return String(name).trim().split(/\s+/).slice(0, 2).map(part => part[0]).join('').toUpperCase() || '?';
+  return (
+    String(name)
+      .trim()
+      .split(/\s+/)
+      .slice(0, 2)
+      .map(part => part[0])
+      .join('')
+      .toUpperCase() || '?'
+  );
 }
 
 function rankedPlayers(state) {
@@ -46,9 +57,10 @@ function renderPodium(state, container) {
     return;
   }
   const leader = Math.max(1, ...state.players.map(player => player.score));
-  container.innerHTML = players.map((player, index) => {
-    const percent = player.score > 0 ? Math.round((player.score / leader) * 100) : 0;
-    return `<article class="podium-card place-${index + 1}">
+  container.innerHTML = players
+    .map((player, index) => {
+      const percent = player.score > 0 ? Math.round((player.score / leader) * 100) : 0;
+      return `<article class="podium-card place-${index + 1}">
       <span class="podium-medal" aria-hidden="true">${index + 1}</span>
       <span class="avatar podium-avatar ${scoreAvatarClass(player.name)}" aria-hidden="true">${scoreEscape(scoreInitials(player.name))}</span>
       <span class="podium-name">${playerLabel(player)}</span>
@@ -56,7 +68,8 @@ function renderPodium(state, container) {
       <span class="podium-sub">${index === 0 ? 'Koploper' : index === 1 ? 'Tweede plaats' : 'Derde plaats'}</span>
       <span class="podium-bar" aria-hidden="true"><i data-percent="${percent}"></i></span>
     </article>`;
-  }).join('');
+    })
+    .join('');
   setMeters(container, '.podium-bar i');
 }
 
@@ -68,17 +81,20 @@ function renderScores(state, view, list, table, from = 0) {
   table.classList.toggle('hidden', view !== 'questions');
 
   const visible = players.slice(from);
-  list.innerHTML = visible.map((player, index) => {
-    const rank = from + index + 1;
-    const percent = player.score > 0 ? Math.round((player.score / leader) * 100) : 0;
-    return `<li>
+  list.innerHTML =
+    visible
+      .map((player, index) => {
+        const rank = from + index + 1;
+        const percent = player.score > 0 ? Math.round((player.score / leader) * 100) : 0;
+        return `<li>
       <span class="rank" aria-label="${rank}e plaats">${rank}</span>
       <span class="avatar ${scoreAvatarClass(player.name)}" aria-hidden="true">${scoreEscape(scoreInitials(player.name))}</span>
       <span class="score-name">${playerLabel(player)}</span>
       <span class="score-meter" aria-hidden="true"><i data-percent="${percent}"></i></span>
       <b class="scorepoints">${formatPoints(player.score)}</b>
     </li>`;
-  }).join('') || '<li class="empty">Nog geen deelnemers</li>';
+      })
+      .join('') || '<li class="empty">Nog geen deelnemers</li>';
   setMeters(list, '.score-meter i');
 
   const questions = state.game?.questions || [];

@@ -54,14 +54,19 @@ function render(next) {
   if (!players.length) $('#podium').classList.add('hidden');
 
   const selected = $('#gameHistory').value;
-  $('#gameHistory').innerHTML = '<option value="">Actief / meest recente spel volgen</option>' + next.games.map((entry, index) => {
-    const number = next.games.length - index;
-    const name = entry.legacy ? 'Oude scores' : entry.quizTitle ? entry.quizTitle : `Spel ${number}`;
-    return `<option value="${entry.id}">${scoreEscape(name)}${entry.endedAt ? ' (gestopt)' : ' (actief)'}</option>`;
-  }).join('');
+  $('#gameHistory').innerHTML =
+    '<option value="">Actief / meest recente spel volgen</option>' +
+    next.games
+      .map((entry, index) => {
+        const number = next.games.length - index;
+        const name = entry.legacy ? 'Oude scores' : entry.quizTitle ? entry.quizTitle : `Spel ${number}`;
+        return `<option value="${entry.id}">${scoreEscape(name)}${entry.endedAt ? ' (gestopt)' : ' (actief)'}</option>`;
+      })
+      .join('');
   $('#gameHistory').value = next.games.some(entry => entry.id === selected) ? selected : '';
 
-  $('#updated').textContent = `Bijgewerkt om ${new Date().toLocaleTimeString('nl-BE', { hour: '2-digit', minute: '2-digit' })}`;
+  $('#updated').textContent =
+    `Bijgewerkt om ${new Date().toLocaleTimeString('nl-BE', { hour: '2-digit', minute: '2-digit' })}`;
   $('#footerInfo').textContent = game
     ? `${players.length} ${players.length === 1 ? 'deelnemer' : 'deelnemers'} · ${game.questions?.length || 0} ${game.questions?.length === 1 ? 'vraag' : 'vragen'} · breukdelen worden pas voor weergave afgerond.`
     : 'Breukdelen worden pas voor weergave afgerond op twee decimalen.';
@@ -77,11 +82,14 @@ function renderQuestionStage(next, game, question) {
   stage.classList.toggle('empty', !hasQuestion);
   stage.classList.toggle('no-media', !hasImage);
   const questionNumber = question?.ordinal || game?.question || 0;
-  $('#stageEyebrow').textContent = game ? `${game.quizTitle ? `${game.quizTitle} · ` : ''}Vraag ${questionNumber}${game.questionCount ? ` van ${game.questionCount}` : ''}` : 'Huidige vraag';
+  $('#stageEyebrow').textContent = game
+    ? `${game.quizTitle ? `${game.quizTitle} · ` : ''}Vraag ${questionNumber}${game.questionCount ? ` van ${game.questionCount}` : ''}`
+    : 'Huidige vraag';
   $('#stageMedia').classList.toggle('hidden', !hasImage);
   if (hasImage) {
     $('#stageMedia').classList.remove('hidden');
-    const image = $('#stageImage'), backdrop = $('#stageBackdrop');
+    const image = $('#stageImage'),
+      backdrop = $('#stageBackdrop');
     const src = question.imageUrl || `/api/images/${question.imageId}`;
     if (!image.getAttribute || image.getAttribute('src') !== src) {
       image.src = src;
@@ -93,7 +101,8 @@ function renderQuestionStage(next, game, question) {
     const language = next.displayLanguage || 'primary';
     const primary = question.prompt || '';
     const alt = question.promptAlt || '';
-    let main = primary, sub = '';
+    let main = primary,
+      sub = '';
     if (language === 'secondary' && alt) main = alt;
     else if (language === 'both' && alt) sub = alt;
     if (!main) main = alt;
@@ -103,7 +112,9 @@ function renderQuestionStage(next, game, question) {
     stage.classList.toggle('has-alt', !!sub);
     $('#stageMeta').textContent = `${formatPoints(question.points)} punten`;
   } else {
-    $('#stagePrompt').textContent = game ? 'Deze sessie heeft nog geen vraag om te tonen.' : 'Er is nog geen spel gestart.';
+    $('#stagePrompt').textContent = game
+      ? 'Deze sessie heeft nog geen vraag om te tonen.'
+      : 'Er is nog geen spel gestart.';
     $('#stagePromptAlt').classList.add('hidden');
     stage.classList.remove('has-alt');
     $('#stageMeta').textContent = '';
@@ -140,12 +151,16 @@ async function connect(resume = false) {
     $('#authMessage').textContent = '';
     $('#authMessage').classList.add('hidden');
     ws?.close();
-    const socket = ws = new WebSocket(`${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/ws`);
+    const socket = (ws = new WebSocket(`${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/ws`));
     socket.onopen = () => socket.send(JSON.stringify(roomSession.authentication('display', socketTicket)));
     socket.onmessage = event => {
       if (ws !== socket) return;
       const message = JSON.parse(event.data);
-      if ((message.type === 'auth.ok' || message.type === 'state') && (!state || message.state.revision >= state.revision)) render(message.state);
+      if (
+        (message.type === 'auth.ok' || message.type === 'state') &&
+        (!state || message.state.revision >= state.revision)
+      )
+        render(message.state);
     };
     socket.onclose = event => {
       if (ws !== socket) return;
@@ -157,9 +172,12 @@ async function connect(resume = false) {
       document.body?.classList.remove('display-question');
       state = null;
       $('#authMessage').classList.remove('hidden');
-      $('#authMessage').textContent = event.code === 4401
-        ? 'Je aanmelding is verlopen. Meld je opnieuw aan.'
-        : event.code === 4403 ? 'Je aanmelding kon niet worden bevestigd. Probeer opnieuw.' : 'Geen verbinding. Probeer opnieuw.';
+      $('#authMessage').textContent =
+        event.code === 4401
+          ? 'Je aanmelding is verlopen. Meld je opnieuw aan.'
+          : event.code === 4403
+            ? 'Je aanmelding kon niet worden bevestigd. Probeer opnieuw.'
+            : 'Geen verbinding. Probeer opnieuw.';
     };
   } catch (error) {
     $('#authMessage').classList.remove('hidden');
@@ -172,12 +190,16 @@ $('#auth').onsubmit = event => {
   return connect();
 };
 
-roomSession.restore('display').then(session => {
-  if (session) {
-    $('#roomName').value = session.roomName;
-    return connect(session);
-  }
-}).catch(error => {
-  $('#authMessage').classList.remove('hidden');
-  $('#authMessage').textContent = 'Aanmelding herstellen mislukt. Controleer je verbinding en probeer opnieuw. ' + error.message;
-});
+roomSession
+  .restore('display')
+  .then(session => {
+    if (session) {
+      $('#roomName').value = session.roomName;
+      return connect(session);
+    }
+  })
+  .catch(error => {
+    $('#authMessage').classList.remove('hidden');
+    $('#authMessage').textContent =
+      'Aanmelding herstellen mislukt. Controleer je verbinding en probeer opnieuw. ' + error.message;
+  });

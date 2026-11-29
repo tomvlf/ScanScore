@@ -20,9 +20,14 @@ function baseEnv(overrides = {}) {
 
 function application({ env = {}, Pool, WebSocketServer, rootDir = process.cwd() } = {}) {
   let handle;
-  const FakeWebSocketServer = WebSocketServer || class extends EventEmitter {
-    constructor() { super(); this.clients = new Set(); }
-  };
+  const FakeWebSocketServer =
+    WebSocketServer ||
+    class extends EventEmitter {
+      constructor() {
+        super();
+        this.clients = new Set();
+      }
+    };
   const app = createApp({
     env: baseEnv(env),
     Pool,
