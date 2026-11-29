@@ -218,7 +218,7 @@ Open je publieke ScoreScan-adres en doorloop deze controle:
 
 1. Open **Quizzen** en kies **Nieuwe quiz**.
 2. Geef de quiz een titel en naam voor beide talen, bijvoorbeeld **Nederlands** en **English**.
-3. Voeg per vraag een tekst in de eerste taal, optioneel een vertaling in de tweede taal, een afbeelding en een puntenwaarde toe.
+3. Voeg per vraag een tekst in de eerste taal, een puntenwaarde en optioneel een vertaling in de tweede taal en een afbeelding toe.
 4. Afbeeldingen mogen JPG, PNG of WebP zijn en maximaal 5 MB groot. De afbeelding wordt in de database bewaard en meegestuurd in back-ups.
 5. Voeg vragen toe, verplaats ze met de pijlen of verwijder ze. Kies **Quiz opslaan**.
 6. Een quiz blijft bewerkbaar en is opnieuw te spelen. Een gestarte sessie houdt een snapshot van de vraagteksten, afbeelding en punten, zodat spelhistoriek nooit verandert.

@@ -106,6 +106,36 @@ function page(name) {
 
 $$('[data-page]').forEach(element => (element.onclick = () => page(element.dataset.page)));
 
+/* Login: explicit choice between creating a room and signing in to one. */
+$$('[data-auth-mode]').forEach(button => {
+  button.onclick = () => {
+    const create = button.dataset.authMode === 'create';
+    $$('[data-auth-mode]').forEach(other => {
+      const on = other === button;
+      other.classList.toggle('on', on);
+      other.setAttribute?.('aria-selected', on ? 'true' : 'false');
+    });
+    $('#create').classList.toggle('primary', create);
+    $('#create').classList.toggle('secondary', !create);
+    $('#connect').classList.toggle('primary', !create);
+    $('#connect').classList.toggle('secondary', create);
+    $('#authHelp').innerHTML = create
+      ? '<strong>Voor het eerst?</strong> Kies "Nieuwe ruimte": je kiest een naam en wachtwoord en bent meteen aangemeld. Bestaat de naam al? Meld je aan met het wachtwoord van die ruimte.'
+      : '<strong>Bestaande ruimte?</strong> Vul de ruimtenaam en het wachtwoord van de ruimte in en klik op <strong>Aanmelden</strong>.';
+  };
+});
+
+/* Add-player dialog: explicit camera handoff, closed via the X button. */
+$('#openPlayerDialog').onclick = () => {
+  $('#playerDialog').showModal?.();
+  $('#playerName').focus?.();
+};
+$('#closePlayerDialog').onclick = () => $('#playerDialog').close?.();
+$('#playerDialog').addEventListener?.('close', () => {
+  if (pairScanner) cameraAction(stopCameras).catch(() => {});
+});
+$('#playerSearch').oninput = () => renderPlayers($('#playerSearch').value || '');
+
 $$('[data-display-mode]').forEach(button => {
   button.onclick = () => {
     if (!state || state.displayMode === button.dataset.displayMode) return;
@@ -180,6 +210,20 @@ function render() {
   $('#gameForm').classList.toggle('hidden', !!state.activeGameId);
   $('#gameControls').classList.toggle('hidden', !game);
   $('#returnToGame').classList.toggle('hidden', !state.activeGameId || editable);
+  $('#liveBanner').classList.toggle('hidden', !state.activeGameId || editable);
+  $('#liveBannerText').textContent = game
+    ? `Live spel${game.quizTitle ? `: ${game.quizTitle}` : ''} · vraag ${game.question}${game.questionCount ? ` van ${game.questionCount}` : ''}`
+    : 'Er loopt een spel in deze ruimte.';
+  const stepper = $('#questionStepper');
+  if (stepper) {
+    stepper.innerHTML = (game?.questions || [])
+      .map(q => {
+        const cls = game && q.ordinal < game.question ? ' done' : q.ordinal === game?.question ? ' now' : '';
+        return `<button type="button" class="step${cls}" data-step="${q.id}" aria-label="Vraag ${q.ordinal}"${q.ordinal === game?.question ? ' aria-current="step"' : ''}${editable ? '' : ' disabled'}>${q.ordinal}</button>`;
+      })
+      .join('');
+  }
+  $('#gameBar').classList.toggle('hidden', !game);
   $('.play-meta').classList.toggle('hidden', !game);
   $('#reader').classList.toggle('hidden', !editable);
   const displayMode = state.displayMode === 'question' ? 'question' : 'scores';
@@ -267,25 +311,7 @@ function render() {
         .join('')
     : `<li class="empty"><span class="icon-tile">${icon('qr')}</span><strong>Nog geen winnaars</strong><small>Scan een gekoppelde QR-code tijdens het spel.</small></li>`;
 
-  const players = state.players.filter(player => !player.deleted);
-  $('#playerCount').textContent = `${players.length} ${players.length === 1 ? 'deelnemer' : 'deelnemers'}`;
-  $('#playerCards').innerHTML = players.length
-    ? players
-        .map(
-          player => `<article class="playercard">
-        <div class="playercard-main">
-          <span class="avatar ${scoreAvatarClass(player.name)}" aria-hidden="true">${scoreEscape(scoreInitials(player.name))}</span>
-          <div class="playercard-copy"><h3>${scoreEscape(player.name)}</h3><p>${player.kind === 'team' ? 'Ploeg' : 'Persoon'}</p></div>
-          <span class="scoreline"><b>${formatPoints(player.score)}</b><small>pt</small></span>
-        </div>
-        <div class="playercard-foot">
-          <span class="kind-tag linked">${icon('check')}QR gekoppeld</span>
-          <button class="remove-player" type="button" data-remove-player="${player.id}" aria-label="${scoreEscape(player.name)} uit de ruimte verwijderen">${icon('trash')}Verwijderen</button>
-        </div>
-      </article>`
-        )
-        .join('')
-    : `<div class="empty-state"><span class="icon-tile">${icon('users')}</span><strong>Nog geen deelnemers</strong><small>Voeg hierboven een persoon of ploeg toe en koppel de QR-kaart.</small></div>`;
+  renderPlayers($('#playerSearch')?.value || '');
 
   const selected = $('#gameHistory').value;
   $('#gameHistory').innerHTML = state.games
@@ -318,6 +344,34 @@ function render() {
 
   if (scanner && !editable)
     cameraAction(stopCameras).catch(error => feedback('error', 'Camera kon niet stoppen', cameraError(error)));
+}
+
+function renderPlayers(query = '') {
+  const players = (state?.players || []).filter(player => !player.deleted);
+  $('#playerCount').textContent = `${players.length} ${players.length === 1 ? 'deelnemer' : 'deelnemers'}`;
+  const needle = String(query || '')
+    .trim()
+    .toLowerCase();
+  const visible = needle ? players.filter(player => player.name.toLowerCase().includes(needle)) : players;
+  $('#playerCards').innerHTML = visible.length
+    ? visible
+        .map(
+          player => `<article class="playercard">
+        <div class="playercard-main">
+          <span class="avatar ${scoreAvatarClass(player.name)}" aria-hidden="true">${scoreEscape(scoreInitials(player.name))}</span>
+          <div class="playercard-copy"><h3>${scoreEscape(player.name)}</h3><p>${player.kind === 'team' ? 'Ploeg' : 'Persoon'}</p></div>
+          <span class="scoreline"><b>${formatPoints(player.score)}</b><small>pt</small></span>
+        </div>
+        <div class="playercard-foot">
+          <span class="kind-tag linked">${icon('check')}QR gekoppeld</span>
+          <button class="remove-player" type="button" data-remove-player="${player.id}" aria-label="${scoreEscape(player.name)} uit de ruimte verwijderen">${icon('trash')}Verwijderen</button>
+        </div>
+      </article>`
+        )
+        .join('')
+    : players.length
+      ? `<div class="empty-state"><span class="icon-tile">${icon('search')}</span><strong>Geen deelnemers gevonden</strong><small>Pas je zoekopdracht aan.</small></div>`
+      : `<div class="empty-state"><span class="icon-tile">${icon('users')}</span><strong>Nog geen deelnemers</strong><small>Klik op "Nieuwe deelnemer" om een persoon of ploeg toe te voegen en de QR-kaart te koppelen.</small></div>`;
 }
 
 function renderQuizPicker() {
@@ -470,10 +524,9 @@ function showQuizEditor() {
   $('#quizLanguageSecondary').value = draftQuiz.languageSecondary;
   $('#quizEditorTitle').textContent = draftQuiz.id ? 'Quiz bewerken' : 'Nieuwe quiz';
   $('#quizStatus').textContent =
-    'Elke vraag heeft een tekst in de eerste taal, een afbeelding en punten nodig; de tweede taal is optioneel.';
+    'Elke vraag heeft een tekst in de eerste taal en een puntenaantal nodig; de vertaling en afbeelding zijn optioneel.';
   $('#quizEditor').classList.remove('hidden');
-  $('#quizList').classList.add('hidden');
-  $('#newQuiz').classList.add('hidden');
+  $('#quizDirty').classList.add('hidden');
   renderQuizEditor();
   $('#quizTitleInput').focus();
 }
@@ -481,8 +534,7 @@ function showQuizEditor() {
 function closeQuizEditor() {
   draftQuiz = null;
   $('#quizEditor').classList.add('hidden');
-  $('#quizList').classList.remove('hidden');
-  $('#newQuiz').classList.remove('hidden');
+  $('#quizDirty').classList.add('hidden');
   $('#quizStatus').textContent = '';
   renderQuizList();
 }
@@ -496,7 +548,7 @@ function renderQuizEditor() {
       return `<article class="editor-question" data-question-row="${index}">
       <span class="editor-number">Vraag ${index + 1}</span>
       <label class="image-drop ${imageUrl ? 'has-image' : ''}" data-image-drop="${index}">
-        ${imageUrl ? `<img src="${scoreEscape(imageUrl)}" alt="Afbeelding voor vraag ${index + 1}" loading="lazy" decoding="async">` : `${icon('image')}<strong>Afbeelding</strong><small>JPG, PNG of WebP<br>max. 5 MB</small>`}
+        ${imageUrl ? `<img src="${scoreEscape(imageUrl)}" alt="Afbeelding voor vraag ${index + 1}" loading="lazy" decoding="async">` : `${icon('image')}<strong>Afbeelding</strong><small>optioneel · JPG, PNG of WebP<br>max. 5 MB</small>`}
         <span class="drop-overlay">${imageUrl ? 'Afbeelding vervangen' : 'Afbeelding kiezen'}</span>
         <input type="file" accept="image/jpeg,image/png,image/webp" data-image-input="${index}" aria-label="Afbeelding voor vraag ${index + 1} kiezen">
       </label>
@@ -532,45 +584,33 @@ function readQuizInputs() {
   }
 }
 
+function markQuizDirty() {
+  if (draftQuiz) $('#quizDirty').classList.remove('hidden');
+}
+
 async function saveQuiz() {
   if (!draftQuiz || quizSaving) return;
   readQuizInputs();
-  if (!draftQuiz.title) {
-    $('#quizStatus').textContent = 'Geef de quiz eerst een titel.';
-    $('#quizTitleInput').focus();
-    return;
-  }
+  const errors = [];
+  if (!draftQuiz.title) errors.push('Geef de quiz eerst een titel.');
   if (
     !draftQuiz.languagePrimary ||
     !draftQuiz.languageSecondary ||
     draftQuiz.languagePrimary.length > 40 ||
     draftQuiz.languageSecondary.length > 40
-  ) {
-    $('#quizStatus').textContent = 'Geef beide talen een naam van maximaal 40 tekens.';
-    $('#quizLanguagePrimary').focus();
-    return;
-  }
-  if (!draftQuiz.questions.length) {
-    $('#quizStatus').textContent = 'Voeg minstens één vraag toe.';
-    return;
-  }
-  for (let i = 0; i < draftQuiz.questions.length; i++) {
-    const question = draftQuiz.questions[i];
-    if (!question.prompt.trim()) {
-      $('#quizStatus').textContent = `Vul de tekst van vraag ${i + 1} in.`;
-      return;
-    }
-    if (!Number.isInteger(question.points) || question.points < 1 || question.points > 1000000) {
-      $('#quizStatus').textContent = `Geef vraag ${i + 1} een geldig puntenaantal.`;
-      return;
-    }
-    if (!question.imageId) {
-      $('#quizStatus').textContent = `Kies een afbeelding voor vraag ${i + 1}.`;
-      return;
-    }
-  }
-  if ($('[data-image-drop].uploading')) {
-    $('#quizStatus').textContent = 'Wacht tot de afbeeldingen klaar zijn met uploaden.';
+  )
+    errors.push('Geef beide talen een naam van maximaal 40 tekens.');
+  if (!draftQuiz.questions.length) errors.push('Voeg minstens één vraag toe.');
+  draftQuiz.questions.forEach((question, i) => {
+    if (!question.prompt.trim()) errors.push(`Vraag ${i + 1}: vul de tekst in.`);
+    if (!Number.isInteger(question.points) || question.points < 1 || question.points > 1000000)
+      errors.push(`Vraag ${i + 1}: geef een geldig puntenaantal (1–1.000.000).`);
+  });
+  if ($('[data-image-drop].uploading')) errors.push('Wacht tot de afbeeldingen klaar zijn met uploaden.');
+  if (errors.length) {
+    $('#quizStatus').innerHTML = errors.map(error => scoreEscape(error)).join('<br>');
+    if (!draftQuiz.title) $('#quizTitleInput').focus();
+    else if (errors.some(error => error.startsWith('Geef beide talen'))) $('#quizLanguagePrimary').focus();
     return;
   }
   quizSaving = true;
@@ -762,6 +802,8 @@ $('#quizList').onclick = event => {
   if (remove) return deleteQuiz(remove.dataset.deleteQuiz);
   if (event.target.closest('[data-new-quiz]')) return newQuizEditor();
 };
+for (const id of ['quizTitleInput', 'quizLanguagePrimary', 'quizLanguageSecondary'])
+  $('#' + id).oninput = markQuizDirty;
 $('#quizQuestions').oninput = event => {
   const row = event.target.closest('[data-question-row]');
   if (!row || !draftQuiz) return;
@@ -770,6 +812,7 @@ $('#quizQuestions').oninput = event => {
   if (event.target.matches('[data-prompt]')) question.prompt = event.target.value;
   if (event.target.matches('[data-prompt-alt]')) question.promptAlt = event.target.value;
   if (event.target.matches('[data-points]')) question.points = Number(event.target.value);
+  markQuizDirty();
 };
 $('#quizQuestions').onchange = event => {
   const input = event.target.closest('[data-image-input]');
@@ -777,6 +820,7 @@ $('#quizQuestions').onchange = event => {
 };
 $('#quizQuestions').onclick = event => {
   if (!draftQuiz) return;
+  markQuizDirty();
   const row = event.target.closest('[data-question-row]');
   if (!row) return;
   const index = Number(row.dataset.questionRow);
@@ -1102,6 +1146,13 @@ $('#previous').onclick = () => {
 };
 
 $('#questionSelect').onchange = () => gameAction('question.select', { targetQuestionId: $('#questionSelect').value });
+$('#questionStepper').onclick = event => {
+  const button = event.target.closest?.('[data-step]');
+  if (button && canScore()) gameAction('question.select', { targetQuestionId: button.dataset.step });
+};
+$('#gameHistory').onchange = () => {
+  if (ws?.readyState === 1) send({ type: 'game.select', gameId: $('#gameHistory').value || null });
+};
 $('#undo').onclick = () => gameAction('award.undo');
 
 $('#winners').onclick = event => {

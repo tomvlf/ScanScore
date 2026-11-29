@@ -138,7 +138,7 @@ CREATE TABLE quiz_questions(
  prompt_alt varchar(500) CHECK(prompt_alt IS NULL OR length(btrim(prompt_alt)) BETWEEN 1 AND 500),
  layout varchar(12) NOT NULL DEFAULT 'stacked' CHECK(layout IN ('stacked','split','overlay','text')),
  points integer NOT NULL CHECK(points BETWEEN 1 AND 1000000),
- image_id uuid NOT NULL REFERENCES quiz_images(id) ON DELETE RESTRICT,
+ image_id uuid REFERENCES quiz_images(id) ON DELETE RESTRICT,
  UNIQUE(quiz_id,ordinal)
 );
 

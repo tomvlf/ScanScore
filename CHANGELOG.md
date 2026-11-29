@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- UX-revamp "Quiznight poster": warm papier/inkt ontwerp voor de spelstudio met vermiljoen accent en harde randen; het publieke scherm is een warm donkere stage met amber spotlight en goud voor de koploper.
+- Aanmeldscherm met expliciete keuze tussen "Nieuwe ruimte" en "Aanmelden".
+- Spelbediening als live console: vraags stepper, sticky "Volgende vraag", live-spel banner op alle pagina's.
+- Deelnemers: doorzoekbare roster en "Nieuwe deelnemer" in een dialoog met expliciete camera-overdracht.
+- Quizbouwer: split-weergave (lijst + bewerker) op desktop, overlay op mobiel; alle validatiefouten in één overzicht; niet-opgeslagen-wijzigingen indicator.
+- Scores: spelkeuze staat direct op de Scores-pagina.
+- Meer: gegroepeerde kaarten voor publiek scherm, sessie en wachtwoord.
+- Quizafbeeldingen zijn nu optioneel per vraag (schema-upgrade `005-optional-quiz-images.sql` maakt `quiz_questions.image_id` nullable).
 - De image bevat nu `scripts/schema-upgrades/`, zodat een `schema-upgrade`-service die de app-image gebruikt bestaande databases kan bijwerken (o.a. kolom `layout`).
 - Beveiligingshardening fase 1: strikte statische-bestandscontrole, `__Host-`-sessiecookie in productie, aparte limiet voor afbeeldinglezen, verlopen sessies krijgen geen WebSocket-updates meer, foutafhandeling voor streams en vaste server-time-outs.
 - Beveiligingshardening fase 2: loginlimiet per client-en-ruimtecombinatie; veel mislukte pogingen van verschillende clients vertragen de ruimte (max. 8 s) in plaats van ze te blokkeren. Request bodies worden gelezen zonder databaseconnectie vast te houden, met maximaal zes gelijktijdige afbeeldinguploads; twee gelijktijdige scrypt-bewerkingen met queue-logging.

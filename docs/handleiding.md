@@ -17,8 +17,8 @@ voorkomt dat dezelfde scanrequest tweemaal wordt verwerkt.
 ## Quizzen en afbeeldingen
 Een ruimte kan meerdere quizzes bevatten. Elke quiz heeft een naam voor twee
 talen, bijvoorbeeld Nederlands en English. Elke vraag heeft een verplichte tekst
-in de eerste taal, een optionele vertaling, een afbeelding (JPG, PNG of WebP,
-maximaal 5 MB) en een puntenwaarde.
+in de eerste taal, een puntenwaarde en optioneel een vertaling en een
+afbeelding (JPG, PNG of WebP, maximaal 5 MB).
 Afbeeldingen worden als onveranderlijke assets in PostgreSQL bewaard en zitten
 dus automatisch in de databaseback-up. De reverse proxy moet request bodies van
 minimaal 6 MB doorlaten.
