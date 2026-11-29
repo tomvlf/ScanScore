@@ -35,6 +35,7 @@ function application(missingDisplayMode=false){
    if(name==='pg')return {Pool};
    if(name==='ws')return {WebSocketServer};
    if(name==='http')return {createServer(){const server=new EventEmitter();server.listen=()=>{};return server}};
+   if(name.startsWith('.'))return require(require('node:path').resolve(process.cwd(),name));
    return require(name);
   },
   __dirname:process.cwd(),Buffer,URL,

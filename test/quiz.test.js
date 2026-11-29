@@ -7,6 +7,7 @@ function helpers(){
    if(name==='pg')return {Pool:class{on(){}}};
    if(name==='ws')return {WebSocketServer:class extends EventEmitter{}};
    if(name==='http')return {createServer(){const server=new EventEmitter();server.listen=()=>{};return server}};
+   if(name.startsWith('.'))return require(require('node:path').resolve(process.cwd(),name));
    return require(name);
   },
   __dirname:process.cwd(),Buffer,URL,

@@ -1,12 +1,12 @@
 'use strict';
-const http=require('http'),fs=require('fs'),path=require('path'),crypto=require('crypto'),{URL}=require('url'),{Pool}=require('pg'),{WebSocketServer}=require('ws');
+const http=require('http'),fs=require('fs'),path=require('path'),crypto=require('crypto'),{URL}=require('url'),{Pool}=require('pg'),{WebSocketServer}=require('ws'),{b64,safeEq,makeHmac,strongPassword,txt,integer,validUuid,imageMime,limited,sleep}=require('./lib/util.js');
 function secret(fileEnv,valueEnv){const file=process.env[fileEnv];if(file)return fs.readFileSync(file,'utf8').trim();return process.env[valueEnv]}
 const DATABASE_URL=secret('DATABASE_URL_FILE','DATABASE_URL'),PEPPER=secret('SECRET_PEPPER_FILE','SECRET_PEPPER'),QR_SECRET=secret('QR_ENCRYPTION_KEY_FILE','QR_ENCRYPTION_KEY');
 const PORT=+(process.env.PORT||8080),PUBLIC=path.join(__dirname,'public'),ORIGINS=(process.env.ALLOWED_ORIGINS||'http://localhost:8080').split(',').map(s=>s.trim()).filter(Boolean),QR_KEY=Buffer.from(QR_SECRET||'','base64'),TRUST_PROXY_HOPS=proxyHops();if(!DATABASE_URL||!PEPPER||QR_KEY.length!==32)throw new Error('Database URL, secret pepper and 32-byte QR encryption key are required');
 const SESSION_TTL_SECONDS=24*60*60,LOGIN_PAIR_LIMIT=8,LOGIN_ROOM_DELAY_THRESHOLD=30,HASH_CONCURRENCY=2,MAX_IMAGE_READS=6;
 const db=new Pool({connectionString:DATABASE_URL,max:+process.env.DB_POOL_MAX||10,idleTimeoutMillis:30000,connectionTimeoutMillis:5000,ssl:process.env.DB_SSL==='1'?{rejectUnauthorized:true,ca:process.env.DB_CA}:false,application_name:'scorescan-v1'});db.on('error',e=>log('critical','db_pool_error',{message:e.message}));
 const ipBuckets=new Map(),authBuckets=new Map(),connections=new Map(),imageBuckets=new Map(),imageReadBuckets=new Map(),quizBuckets=new Map(),displayModes=new Map(),displayLanguages=new Map(),hashQueue=[];let hashActive=0,imageReadsInFlight=0;
-const b64=n=>crypto.randomBytes(n).toString('base64url'),safeEq=(a,b)=>a.length===b.length&&crypto.timingSafeEqual(a,b);function hmac(x){return crypto.createHmac('sha256',PEPPER).update(x).digest()}
+const hmacImpl=makeHmac(PEPPER);function hmac(x){return hmacImpl(x)}
 function proxyHops(){const raw=process.env.TRUST_PROXY_HOPS??(process.env.TRUST_PROXY==='1'?'1':'0'),value=Number(raw);return Number.isInteger(value)&&value>=0&&value<=8?value:0}
 function drainHashes(){
  while(hashActive<HASH_CONCURRENCY&&hashQueue.length){hashActive++;const job=hashQueue.shift();
@@ -16,22 +16,13 @@ function scrypt(secret,salt){return new Promise((resolve,reject)=>{if(hashQueue.
 async function passHash(secret,roomName){if(!strongPassword(secret,roomName))throw Object.assign(Error('weak_password'),{status:400});const salt=b64(16);return `scrypt$${salt}$${await scrypt(secret,salt)}`}
 async function passOk(secret,hash){try{const[,salt,expected]=hash.split('$');return safeEq(Buffer.from(await scrypt(secret,salt)),Buffer.from(expected))}catch(error){if(error.code==='RESOURCE_BUSY')throw error;return false}}
 const DUMMY_PASSWORD_HASH=`scrypt$${'A'.repeat(22)}$${Buffer.alloc(64).toString('base64')}`;
-function strongPassword(value,roomName=''){
- if(typeof value!=='string'||value.length<16||value.length>128)return false;
- const normalized=value.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g,'');
- const common=['password','passwordpassword','1234567890','1234567890123456','qwertyqwerty','qwertyuiopqwerty','letmeinletmein','welcomewelcome','changemechangeme','scorescanscorescan','adminadminadmin','iloveyouiloveyou','footballfootball','monkeymonkeymonkey'];
- if(common.some(value=>normalized===value)||/(.)\1{5,}/u.test(value)||/(0123456789|9876543210|abcdefghijklmnopqrstuvwxyz|qwertyuiopasdfghjkl)/.test(normalized))return false;
- if(roomName&&normalized.includes(roomName.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g,'')))return false;
- const groups=[/[a-z]/,/[A-Z]/,/[0-9]/,/[^A-Za-z0-9]/].filter(pattern=>pattern.test(value)).length;
- return new Set(value).size>=8&&groups>=2;
-}
-function encQr(s){const iv=crypto.randomBytes(12),c=crypto.createCipheriv('aes-256-gcm',QR_KEY,iv),ct=Buffer.concat([c.update(s,'utf8'),c.final()]);return Buffer.concat([iv,c.getAuthTag(),ct])}function txt(x,n=80){return typeof x==='string'&&x.trim().length&&x.trim().length<=n?x.trim():null}function integer(x,a,b){return Number.isSafeInteger(x)&&x>=a&&x<=b?x:null}
+function encQr(s){const iv=crypto.randomBytes(12),c=crypto.createCipheriv('aes-256-gcm',QR_KEY,iv),ct=Buffer.concat([c.update(s,'utf8'),c.final()]);return Buffer.concat([iv,c.getAuthTag(),ct])}
 function ip(req){const forwarded=String(req.headers['x-forwarded-for']||'').split(',').map(value=>value.trim()).filter(Boolean);return TRUST_PROXY_HOPS&&forwarded.length>=TRUST_PROXY_HOPS?forwarded[forwarded.length-TRUST_PROXY_HOPS]:(req.socket.remoteAddress||'unknown')}
-function limited(map,key,max,ms){const now=Date.now(),a=(map.get(key)||[]).filter(t=>now-t<ms);a.push(now);map.set(key,a);if(map.size>10000)for(const[name,times]of map)if(!times.some(t=>now-t<ms))map.delete(name);return a.length>max}function log(level,event,meta={}){process.stdout.write(JSON.stringify({ts:new Date().toISOString(),level,event,...meta})+'\n')}
+function log(level,event,meta={}){process.stdout.write(JSON.stringify({ts:new Date().toISOString(),level,event,...meta})+'\n')}
 function sec(res,type='application/json; charset=utf-8'){
  const headers={
   'Content-Type':type,
-  'Content-Security-Policy':"default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; connect-src 'self' wss:; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'",
+  'Content-Security-Policy':"default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'",
   'X-Frame-Options':'DENY',
   'X-Content-Type-Options':'nosniff',
   'X-Permitted-Cross-Domain-Policies':'none',
@@ -45,12 +36,10 @@ function sec(res,type='application/json; charset=utf-8'){
  for(const[k,v]of Object.entries(headers))res.setHeader(k,v);
  if(process.env.NODE_ENV==='production')res.setHeader('Strict-Transport-Security','max-age=63072000; includeSubDomains; preload');
 }
-function read(req,max=4096){return new Promise((ok,no)=>{let s='',n=0;req.on('data',c=>{n+=c.length;if(n>max){no(Error('large'));req.destroy()}else s+=c});req.on('end',()=>{try{ok(JSON.parse(s||'{}'))}catch{no(Error('json'))}});req.on('error',no)})}
+function read(req,max=4096){return new Promise((ok,no)=>{let s='',n=0;req.on('data',c=>{n+=c.length;if(n>max){req.removeAllListeners('data');req.resume();no(Error('large'))}else s+=c});req.on('end',()=>{try{ok(JSON.parse(s||'{}'))}catch{no(Error('json'))}});req.on('error',no)})}
 
 const IMAGE_TYPES=new Set(['image/jpeg','image/png','image/webp']),MAX_IMAGE_BYTES=5*1024*1024;
-function validUuid(x){return typeof x==='string'&&/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(x)}
-function imageMime(data){if(!Buffer.isBuffer(data)||data.length<12)return null;if(data[0]===0xff&&data[1]===0xd8&&data[2]===0xff)return'image/jpeg';if(data.subarray(0,8).equals(Buffer.from('89504e470d0a1a0a','hex')))return'image/png';if(data.subarray(0,4).toString('latin1')==='RIFF'&&data.subarray(8,12).toString('latin1')==='WEBP')return'image/webp';return null}
-function readBuffer(req,max){return new Promise((ok,no)=>{const chunks=[];let n=0;req.on('data',c=>{n+=c.length;if(n>max){no(Error('large'));req.destroy()}else chunks.push(c)});req.on('end',()=>ok(Buffer.concat(chunks)));req.on('error',no)})}
+function readBuffer(req,max){return new Promise((ok,no)=>{const chunks=[];let n=0;req.on('data',c=>{n+=c.length;if(n>max){req.removeAllListeners('data');req.resume();no(Error('large'))}else chunks.push(c)});req.on('end',()=>ok(Buffer.concat(chunks)));req.on('error',no)})}
 async function imageUpload(req,res,reqId){
  sec(res);
  if(!ORIGINS.includes(req.headers.origin)){res.writeHead(403);res.end('{"error":"origin_denied"}');return}
@@ -263,12 +252,11 @@ async function loginThrottle(c,[pairKey,roomKey]){
  }
  return {blocked,delayMs};
 }
-const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 async function sessionCheck(req,role){const c=await db.connect();try{return await savedSession(c,req,role)}finally{c.release()}}
 async function sessionRequest(req,res){
  sec(res);
  if(!['GET','POST','DELETE'].includes(req.method)){res.writeHead(405);res.end('{"error":"method_not_allowed"}');return}
- if(req.method!=='GET'&&!ORIGINS.includes(req.headers.origin)){res.writeHead(403);res.end('{"error":"origin_denied"}');return}
+ if((req.method!=='GET'||req.headers.origin!==undefined)&&!ORIGINS.includes(req.headers.origin)){res.writeHead(403);res.end('{"error":"origin_denied"}');return}
  const role=new URL(req.url,'http://localhost').searchParams.get('role');
  if(req.method!=='DELETE'&&!['host','display'].includes(role)){res.writeHead(400);res.end('{"error":"invalid_role"}');return}
  let body,name,loginKeys;
@@ -454,7 +442,7 @@ async function act(ws,m){
   return;
  }
  if(ws.role!=='host')throw Error('forbidden');
- const reqId=crypto.randomUUID(),c=await db.connect();let result;
+ const reqId=crypto.randomUUID(),c=await db.connect();let result,committed=false,committedRoom=null;
  try{
   await c.query('BEGIN');
   const room=(await c.query('SELECT * FROM rooms WHERE id=$1 FOR UPDATE',[ws.room.id])).rows[0];
@@ -551,13 +539,18 @@ async function act(ws,m){
   await c.query('UPDATE rooms SET revision=revision+1,updated_at=now() WHERE id=$1',[room.id]);
   await audit(c,room.id,ws.session,m.type,'ok',reqId,ws.req,{gameId:m.gameId,quizId:m.quizId,mode:m.mode,language:m.language,questionId:m.questionId,playerId:m.playerId,idempotencyKey:m.idempotencyKey});
   await c.query('COMMIT');
-  if(result)ws.send(JSON.stringify(result));
-  for(const x of wss.clients)if(x.authed&&x.room?.id===room.id&&x.readyState===1){if(Date.now()>=x.sessionExpiresAt){x.close(4401,'authentication_expired');continue}try{x.send(JSON.stringify({type:'state',state:await state(c,ws.roomSlug,x.gameId,x.role==='host')}))}catch(error){log('warning','state_send_failed',{reason:error.message})}}
+  committed=true;committedRoom=room;
  }catch(e){
   await c.query('ROLLBACK');log('warning','action_rejected',{type:m.type,reason:e.code||e.message});
   const reasons=['input','player','game_running','no_active_game','stale_question','question_limit','question','duplicate_request','nothing','action','quiz','quiz_empty','quiz_finished','mode','language'];
   ws.send(JSON.stringify({type:'error',code:'action_rejected',reason:reasons.includes(e.message)?e.message:e.code==='23505'?'duplicate_qr':'request_failed'}));
  }finally{c.release()}
+ if(!committed)return;
+ if(result)ws.send(JSON.stringify(result));
+ const bc=await db.connect();
+ try{
+  for(const x of wss.clients)if(x.authed&&x.room?.id===committedRoom.id&&x.readyState===1){if(Date.now()>=x.sessionExpiresAt){x.close(4401,'authentication_expired');continue}try{x.send(JSON.stringify({type:'state',state:await state(bc,committedRoom.slug,x.gameId,x.role==='host')}))}catch(error){log('warning','state_send_failed',{reason:error.message})}}
+ }finally{bc.release()}
 }
 wss.on('connection',(ws,req)=>{
  ws.authed=false;ws.messageTask=Promise.resolve();
@@ -566,7 +559,8 @@ wss.on('connection',(ws,req)=>{
   if(limited(ipBuckets,'ws:'+ws.clientIp,60,10000))return ws.close(4429,'rate');
   ws.messageTask=ws.messageTask.then(async()=>{
    if(ws.readyState!==1)return;
-   const m=JSON.parse(b.toString());
+   let m;
+   try{m=JSON.parse(b.toString())}catch{ws.send(JSON.stringify({type:'error',code:'bad_message',reason:'invalid_json'}));return}
    if(!ws.authed){await auth(ws,m,req);clearTimeout(timer)}else{
     if(Date.now()>=ws.sessionExpiresAt)throw Error('session_expired');
     await act(ws,m);

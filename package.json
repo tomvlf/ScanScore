@@ -5,7 +5,7 @@
   "scripts": {
     "start": "node server.js",
     "test": "npm run test:unit",
-    "check": "node --check server.js && node --check public/app.js && node --check public/scores.js && node --check public/session.js && node --check public/scoreboard.js",
+    "check": "node --check lib/util.js && node --check server.js && node --check public/app.js && node --check public/scores.js && node --check public/session.js && node --check public/scoreboard.js",
     "preflight": "sh scripts/preflight.sh",
     "repo:check": "sh scripts/repository-check.sh",
     "test:unit": "node --test test/*.test.js",

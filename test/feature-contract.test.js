@@ -1,6 +1,6 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs');
-const server=fs.readFileSync('server.js','utf8'),html=fs.readFileSync('public/index.html','utf8'),board=fs.readFileSync('public/scoreboard.html','utf8'),css=fs.readFileSync('public/app.css','utf8'),scores=fs.readFileSync('public/scores.js','utf8'),compose=fs.readFileSync('compose.yml','utf8'),schema=fs.readFileSync('postgres-init/003-schema.sql','utf8');
+const server=fs.readFileSync('server.js','utf8')+fs.readFileSync('lib/util.js','utf8'),html=fs.readFileSync('public/index.html','utf8'),board=fs.readFileSync('public/scoreboard.html','utf8'),css=fs.readFileSync('public/app.css','utf8'),scores=fs.readFileSync('public/scores.js','utf8'),compose=fs.readFileSync('compose.yml','utf8'),schema=fs.readFileSync('postgres-init/003-schema.sql','utf8');
 const has=(s,x)=>assert.ok(s.includes(x),`Expected ${x}`);
 test('all server actions have a UI trigger',()=>{for(const x of ['player.add','player.remove','game.start','game.stop','game.select','question.select','question.next','scan.award','winner.remove','award.undo'])has(server,`m.type==='${x}'`);for(const id of ['pair','playerCards','startGame','stopGame','gameHistory','questionSelect','previous','next','start','winners','undo'])has(html,`id="${id}"`)});
 test('authentication roles and public display exist',()=>{for(const x of ["['host','display']",'socket_tickets','host_sessions','auth.ok'])has(server,x);for(const x of ['id="roomName"','id="secret"','id="connect"','id="scoreList"'])has(board,x)});
