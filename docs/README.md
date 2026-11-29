@@ -2,7 +2,8 @@
 
 Aanvullende documentatie bij ScoreScan. De productintroductie en installatie
 staan in de [README](../README.md); het contract voor AI-codingagenten staat in
-[AGENTS.md](../AGENTS.md).
+[AGENTS.md](../AGENTS.md). Werken er meerdere agents tegelijk in deze
+repository? Volg dan de sectie 'Parallel work' in [AGENTS.md](../AGENTS.md).
 
 ## Handleidingen en controles
 

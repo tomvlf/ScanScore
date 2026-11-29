@@ -96,4 +96,30 @@ through compose (`npm run test:e2e`, `npm run test:privileges`).
 ## Git rules
 
 Never commit secrets, `.env`, dumps, QR values or personal data.
-Small, focused commits on `main`; run `npm run check && npm test` first.
+Small, focused commits; run `npm run check && npm test` first. When several
+agents are active, commit on your own branch and merge via PR — see below.
+
+## Parallel work (multiple agents on this repo)
+
+When more than one agent works here at the same time:
+
+- One branch per agent, ideally one git worktree per agent, so no two agents
+  share a working directory. Merge into `main` via short-lived PRs with green
+  CI; direct commits on `main` only when you are the sole active agent. Merge
+  `main` into your branch often to surface conflicts early.
+- Before every commit run the full loop, not just your own files:
+  `npm run format && npm run check && npm test`. The combined-source tests
+  (`http-structure`, `static`, `feature-contract` via `test/helper-source.js`)
+  break when anyone renames identifiers in `server.js`/`lib/` — after a rename,
+  run the whole suite and update those assertions.
+- Claim ownership of shared hotspots before editing them: `lib/httpApi.js`
+  (the route table), `public/scores.js` (shared frontend helpers),
+  `test/feature-matrix.json`, `AGENTS.md`, `README.md`, `CHANGELOG.md`,
+  `package.json` + `package-lock.json`, and everything under `postgres-init/`
+  and `scripts/schema-upgrades/` (assign migration numbers up front and
+  serialize schema changes — one agent owns migrations at a time). Record
+  claims in a short note under `docs/decisions/`.
+- The Docker suites share fixed port `127.0.0.1:8088` and volume `pgdata_v2`.
+  Run them with a per-agent compose project (`COMPOSE_PROJECT_NAME=<name>` or
+  `docker compose -p <name> …`) and a per-worktree `.env` from
+  `scripts/generate-secrets.sh`, so parallel runs do not collide.
