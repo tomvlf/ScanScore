@@ -507,13 +507,16 @@ Volledige repositorycontrole:
 npm run repo:check
 ```
 
-Belangrijke mappen:
+Belangrijke mappen (AI-agents: zie eerst [AGENTS.md](AGENTS.md)):
 
 ```text
+server.js        startpunt: bouwt de app via lib/ en listent
+lib/             serverlogica (config, security, store, httpApi, ws, app)
 public/          browserinterface en quizbouwer
 postgres-init/   volledig schema voor een nieuwe release-database
-scripts/         installatie-, test- en beheerhulpmiddelen
-test/            statische en integratietests
+scripts/         installatie-, test- en beheerhulpmiddelen (incl. schema-upgrades/)
+test/            unit tests + integratietests en feature-matrix.json
+docs/            handleidingen en beslissingsrecords (index: docs/README.md)
 .github/         CI, containerrelease en Dependabot
 ```
 
@@ -526,12 +529,13 @@ semantische versietags `1.0.0` en `1.0` in GitHub Container Registry.
 
 # Beveiliging en documentatie
 
-- [Automatische featuretests](FEATURE-TEST-COVERAGE.md)
+- [Documentatie-index](docs/README.md)
+- [Automatische featuretests](docs/feature-test-coverage.md)
 - [Securitybeleid](SECURITY.md)
-- [Docker-secretscontrole](DOCKER-SECRETS-REVIEW.md)
-- [Volledige frisse-installatiechecklist](FRESH-INSTALL-CHECKLIST.md)
-- [Repository-inventaris](REPOSITORY-INVENTORY.md)
-- [UX-ontwerpnotities](UX-DESIGN-NOTES.md)
+- [Docker-secretscontrole](docs/docker-secrets-review.md)
+- [Volledige frisse-installatiechecklist](docs/fresh-install-checklist.md)
+- [Repository-inventaris](docs/repository-inventory.md)
+- [UX-ontwerpnotities](docs/ux-design-notes.md)
 - [Bijdragen](CONTRIBUTING.md)
 - [Changelog](CHANGELOG.md)
 

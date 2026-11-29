@@ -2,7 +2,8 @@
 
 ## Vereist en aanwezig
 
-- Applicatie: `server.js`, `public/`, `package.json`, `package-lock.json`
+- Applicatie: `server.js`, `lib/`, `public/`, `package.json`, `package-lock.json`
+- Agentcontract en documentatie: `AGENTS.md`, `docs/`
 - Container: `Dockerfile`, `compose.yml`, `.dockerignore`
 - Database: `postgres-init/` met één eindtoestandsschema voor nieuwe volumes
 - Installatie: `.env.example`, `scripts/generate-secrets.sh`, `scripts/preflight.sh`
