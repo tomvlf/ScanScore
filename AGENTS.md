@@ -1,0 +1,94 @@
+# AGENTS.md — ScanScore
+
+ScanScore is a self-hosted, server-authoritative QR scoreboard for physical quiz
+games: a host scans winners' QR cards, the server splits the question's point pool
+evenly, and a public scoreboard updates live over WebSocket. One Node.js process,
+PostgreSQL, Docker Compose, no build step. Read `README.md` for the product and
+`docs/` for the detailed guides.
+
+This file is the contract for AI coding agents working in this repository. Code,
+comments, commit messages and this file are in English. Product UI copy and user
+docs are Dutch (nl-BE) — do not translate them.
+
+## Commands
+
+```bash
+npm ci                  # install dependencies
+npm run check           # syntax-check all JS (server.js, lib/, public/, test/)
+npm test                # unit tests (node --test test/*.test.js, no Docker needed)
+npm run test:watch      # same, in watch mode while iterating
+npm run repo:check      # ci + repository hygiene checks
+npm run preflight       # validate .env + compose wiring (needs Docker)
+npm run test:e2e        # end-to-end against real app+db via compose profile test
+npm run test:privileges # runtime DB least-privilege check via compose profile test
+```
+
+Run `npm run check` and `npm test` before every commit. The Docker-based suites
+need a generated `.env` first (`scripts/generate-secrets.sh`, then `preflight`).
+
+## Repository map
+
+- `server.js` — thin composition root: builds the app via `lib/app.js` and listens.
+- `lib/` — server modules. `lib/app.js` exports `createApp(deps)` (the test seam);
+  `lib/config.js` env parsing, `lib/security.js` headers/rate-limits/hashing,
+  `lib/store.js` DB access and state, `lib/httpApi.js` REST + static routes,
+  `lib/ws.js` WebSocket auth/actions, `lib/util.js` pure helpers.
+- `public/` — vanilla JS/CSS/HTML PWA (host screen, public scoreboard). Shared
+  helpers live in `public/scores.js`, which every page loads first.
+- `postgres-init/` — fresh-database schema + security setup.
+- `scripts/schema-upgrades/` — idempotent `NNN-name.sql` migrations for existing
+  volumes, applied by the one-shot `schema-upgrade` compose service.
+- `test/` — unit tests plus `test/feature-matrix.json`, the behavior contract.
+- `docs/` — guides and decision records (index in `docs/README.md`).
+- `.github/workflows/` — CI (`ci.yml`) and container build/scan/publish (`container.yml`).
+
+## Architecture notes
+
+- HTTP routes live in `lib/httpApi.js`; the router also serves `public/` static
+  files, `/vendor/html5-qrcode.min.js`, `/healthz` and `/readyz`.
+- WebSocket protocol (`/ws`): client sends `{type:'auth', role, socketTicket}`,
+  then actions (`game.start`, `scan.award`, `player.add`, …). After each committed
+  action the server broadcasts a full `state` snapshot to the room's sockets.
+- All game rules are server-side: one active game per room, points split evenly
+  over scanned winners, idempotent scans via `game_scans`, append-only winners.
+- Secrets come from env vars or `_FILE` variants; the process refuses to start
+  without `DATABASE_URL`, `SECRET_PEPPER` and a 32-byte `QR_ENCRYPTION_KEY`.
+
+## Security invariants (enforced by tests — do not weaken)
+
+- SQL is always parameterized (`$1`, value arrays); never string-concatenate.
+- Every mutating HTTP route checks the `Origin` against `ALLOWED_ORIGINS`.
+- Every response goes through `sec()` — security headers incl. the CSP string.
+- Never log secrets, QR payloads or personal data; `audit_events` gets metadata
+  only. Errors returned to clients are generic (`request_failed`).
+- Passwords: scrypt + per-room salt + pepper, behind a bounded hash queue.
+  Sessions/tickets: HMAC-SHA256 token hashes; `__Host-` cookies in production.
+- Rate limiting via in-memory buckets; `TRUST_PROXY_HOPS` controls how many
+  `X-Forwarded-For` hops are trusted.
+- Static serving is path-contained under `public/`; uploads are mime-sniffed
+  and size-capped; the runtime DB role must not be able to run DDL
+  (`test/runtime-privileges.js`).
+
+## Schema changes
+
+Fresh installs get `postgres-init/003-schema.sql`; existing volumes get
+idempotent `ALTER … ADD COLUMN IF NOT EXISTS` files in `scripts/schema-upgrades/`
+(one numbered file per change). Update both, and keep `schemaReady()` in
+`lib/store.js` probing the columns the app needs.
+
+## Tests and refactoring
+
+Unit tests run without Docker: they call `createApp({ env, Pool, WebSocketServer,
+createServer, … })` from `lib/app.js` with fakes and drive `app.handle(req,res)`
+plus `app.internals` (`auth`, `act`, `hmac`, `ip`, …). When you refactor, keep
+this seam working — do not move logic back into `server.js`. Some tests
+(`http-structure`, `static`, `feature-contract`) assert on the combined source of
+`server.js` + `lib/*.js` via `test/helper-source.js`; update those assertions
+when you rename identifiers. `test/feature-matrix.json` lists the covered
+behaviors — extend it when you add a feature. End-to-end and privilege tests run
+through compose (`npm run test:e2e`, `npm run test:privileges`).
+
+## Git rules
+
+Never commit secrets, `.env`, dumps, QR values or personal data.
+Small, focused commits on `main`; run `npm run check && npm test` first.

@@ -39,6 +39,8 @@ jobs:
           test "$user" != "root"
           test "$user" != "0"
           test -n "$(docker image inspect scanscore:scan --format '{{json .Config.Healthcheck}}')"
+          hc="$(docker image inspect scanscore:scan --format '{{json .Config.Healthcheck.Test}}')"
+          echo "$hc" | grep -q 'http://127.0.0.1:8080/readyz' || { echo 'HEALTHCHECK must probe http://127.0.0.1:8080/readyz' >&2; exit 1; }
       - name: Scan final image and show findings
         shell: bash
         run: |
