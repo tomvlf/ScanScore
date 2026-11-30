@@ -1,0 +1,175 @@
+<html lang="nl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <meta name="theme-color" content="#c2402a" />
+    <meta
+      name="description"
+      content="Prototypepagina: vijf kleurenthema's voor de ScoreScan-bediening, gebouwd op het echte designsystem."
+    />
+    <title>Themaprototype — ScoreScan</title>
+    <link rel="icon" type="image/png" href="/icons/icon-192.png" />
+    <link rel="stylesheet" href="/app.css" />
+    <link rel="stylesheet" href="/prototype.css" />
+    <script defer src="/scores.js"></script>
+    <script defer src="/prototype.js"></script>
+  </head>
+  <body>
+    <a class="skip" href="#main">Naar inhoud</a>
+    <svg class="sprite" aria-hidden="true" focusable="false">
+      <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4 12h15M13 6l6 6-6 6" /></symbol>
+      <symbol id="i-lock" viewBox="0 0 24 24">
+        <rect x="4.5" y="10" width="15" height="10.5" rx="2.2" />
+        <path d="M8 10V7.5a4 4 0 0 1 8 0V10M12 14v2.5" />
+      </symbol>
+      <symbol id="i-users" viewBox="0 0 24 24">
+        <path d="M16 20v-1.8a3.7 3.7 0 0 0-3.7-3.7H6.7A3.7 3.7 0 0 0 3 18.2V20" />
+        <circle cx="9.5" cy="7.5" r="3.5" />
+        <path d="M21 20v-1.7a3.7 3.7 0 0 0-2.8-3.6M15.5 4.2a3.5 3.5 0 0 1 0 6.6" />
+      </symbol>
+      <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.2 4.2L19 7" /></symbol>
+      <symbol id="i-crown" viewBox="0 0 24 24">
+        <path d="M4 8.5l3.5 3L12 5l4.5 6.5 3.5-3-1.6 9.5H5.6z" />
+        <path d="M6 20.5h12" />
+      </symbol>
+      <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" /></symbol>
+    </svg>
+
+    <header>
+      <a class="brand" href="/">
+        <span class="brand-mark" aria-hidden="true">S</span>
+        <span class="brand-copy"><strong>ScoreScan</strong><small>Themaprototype</small></span>
+      </a>
+      <div class="header-actions">
+        <span class="status online" role="status" aria-live="polite"
+          ><i class="status-dot"></i><span class="status-label">Verbonden</span></span
+        >
+        <button class="ghost" type="button">
+          <svg class="icon" aria-hidden="true"><use href="#i-lock" /></svg>Afmelden
+        </button>
+      </div>
+    </header>
+
+    <main id="main" class="proto-wrap">
+      <section class="proto-hero">
+        <span class="tag">Prototype</span>
+        <h1>Vijf thema's<br /><span class="hl">voor ScoreScan.</span></h1>
+        <p class="lede">
+          Elk thema past alleen de kleur- en schaduwtokens aan; alle componenten hierboven gebruiken het echte
+          designsystem uit <code>app.css</code>. Kies een thema om de hele pagina om te schakelen.
+        </p>
+        <div class="segmented proto-picker" id="themePicker" role="group" aria-label="Kies een thema">
+          <button type="button" data-theme="poster" class="active">Poster</button>
+          <button type="button" data-theme="inkt">Inkt</button>
+          <button type="button" data-theme="stage">Stage</button>
+          <button type="button" data-theme="krijt">Krijt</button>
+          <button type="button" data-theme="neon">Neon</button>
+        </div>
+        <div class="proto-swatches" aria-hidden="true">
+          <span class="sw-paper" title="Papier (achtergrond)"></span>
+          <span class="sw-surface" title="Oppervlak (kaarten)"></span>
+          <span class="sw-ink" title="Inkt (tekst en randen)"></span>
+          <span class="sw-line" title="Lijn (zachte randen)"></span>
+          <span class="sw-brand" title="Vermiljoen (actie)"></span>
+          <span class="sw-gold" title="Goud (koploper)"></span>
+        </div>
+      </section>
+
+      <div class="proto-grid">
+        <section class="card proto-card" aria-labelledby="protoControlsTitle">
+          <h2 id="protoControlsTitle">Bediening</h2>
+          <div class="proto-row">
+            <button class="primary" type="button">
+              <svg class="icon" aria-hidden="true"><use href="#i-arrow" /></svg>Volgende vraag
+            </button>
+            <button class="secondary" type="button">
+              <svg class="icon" aria-hidden="true"><use href="#i-check" /></svg>Quiz starten
+            </button>
+            <button class="ghost" type="button">Annuleren</button>
+            <button class="danger-ghost" type="button">Verwijderen</button>
+            <a class="link" href="#main">Details bekijken</a>
+            <span class="chip">40 punten</span>
+            <span class="tag">Live</span>
+            <button class="icon-button" type="button" aria-label="Sluiten">
+              <svg class="icon" aria-hidden="true"><use href="#i-x" /></svg>
+            </button>
+          </div>
+          <p class="muted small-note proto-note">
+            Primaire, secundaire, ghost-, danger- en linkknoppen, puntenchip, label-pill en iconknop.
+          </p>
+        </section>
+
+        <section class="card proto-card" aria-labelledby="protoLiveTitle">
+          <h2 id="protoLiveTitle">Live console</h2>
+          <div class="play-meta">
+            <span class="stat-chip accent"><span>Vraag</span><b>3/10</b></span>
+            <span class="stat-chip"><span>Puntenpot</span><b>40</b></span>
+            <span class="stat-chip"><span>Deelnemers</span><b>4</b></span>
+          </div>
+          <div class="segmented proto-view" id="viewPicker" role="group" aria-label="Kies weergave">
+            <button type="button" data-view="total" class="active">Totaal</button>
+            <button type="button" data-view="questions">Per vraag</button>
+          </div>
+          <ul class="scorelist" id="protoScores"></ul>
+          <div class="scoretable hidden" id="protoTable"></div>
+        </section>
+
+        <section class="card proto-card" aria-labelledby="protoPodiumTitle">
+          <h2 id="protoPodiumTitle">Podium</h2>
+          <div class="podium" id="protoPodium"></div>
+        </section>
+
+        <section class="card proto-card" aria-labelledby="protoFormTitle">
+          <h2 id="protoFormTitle">Aanmelden</h2>
+          <div class="proto-stack">
+            <label class="field">
+              <span>Ruimtenaam</span>
+              <span class="input-wrap">
+                <svg class="icon" aria-hidden="true"><use href="#i-users" /></svg>
+                <input type="text" placeholder="bijv. Café Moustache" maxlength="80" />
+              </span>
+            </label>
+            <label class="field">
+              <span>Wachtwoord</span>
+              <span class="input-wrap">
+                <svg class="icon" aria-hidden="true"><use href="#i-lock" /></svg>
+                <input type="password" placeholder="••••••••" maxlength="128" />
+              </span>
+            </label>
+            <p class="form-note">Vul ruimtenaam en wachtwoord in om door te gaan.</p>
+            <button class="primary wide" type="button">
+              <svg class="icon" aria-hidden="true"><use href="#i-arrow" /></svg>Inloggen
+            </button>
+          </div>
+        </section>
+
+        <section class="card proto-card" aria-labelledby="protoFeedbackTitle">
+          <h2 id="protoFeedbackTitle">Meldingen</h2>
+          <div class="proto-stack">
+            <span class="status online" role="status"
+              ><i class="status-dot"></i><span class="status-label">Verbonden met de room</span></span
+            >
+            <p class="muted">
+              <svg class="icon" aria-hidden="true"><use href="#i-crown" /></svg> De koploper krijgt goud in het
+              klassement en op het podium.
+            </p>
+            <div class="proto-row">
+              <button class="secondary" id="protoToast" type="button">Toon toast</button>
+            </div>
+          </div>
+        </section>
+
+        <section class="card proto-card" aria-labelledby="protoAboutTitle">
+          <h2 id="protoAboutTitle">Over deze pagina</h2>
+          <p class="muted">
+            Dit is een prototype op <code>/prototype.html</code>: geen room, geen data, alleen de thema's van het
+            designsystem. Dekleuren per thema staan in <code>prototype.css</code> als
+            <code>html[data-theme='…']</code>-blokken die de primitieve tokens overschrijven.
+          </p>
+        </section>
+      </div>
+    </main>
+
+    <div id="toast" class="toast" aria-live="polite"></div>
+  </body>
+</html>
