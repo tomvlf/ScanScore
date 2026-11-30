@@ -60,6 +60,11 @@ test('historical results retain removed players and escape names and old questio
   assert.match(table.innerHTML, /verwijderd/);
   assert.ok(!table.innerHTML.includes('<Alice>'));
 });
+test('scoreLayout only allows the four slide templates and defaults to stacked', () => {
+  assert.equal(vm.runInContext('QUESTION_LAYOUTS.join("|")', context), 'stacked|split|overlay|text');
+  for (const layout of ['stacked', 'split', 'overlay', 'text']) assert.equal(context.scoreLayout(layout), layout);
+  for (const bad of ['banner', '', null, undefined, 'SPLIT', 42]) assert.equal(context.scoreLayout(bad), 'stacked');
+});
 test('podium shows the top three, highlights the leader and escapes names', () => {
   const box = {
     innerHTML: '',
@@ -104,6 +109,13 @@ async function scoreboard({ savedSession = null, loginStatus = 200, sessionRespo
           value: '',
           textContent: '',
           innerHTML: '',
+          attrs: {},
+          setAttribute(name, value) {
+            this.attrs[name] = String(value);
+          },
+          getAttribute(name) {
+            return name in this.attrs ? this.attrs[name] : null;
+          },
           classList: {
             add(name) {
               classes.add(name);
@@ -206,6 +218,40 @@ test('scoreboard restores after reopening without a password and can log out', a
     ['GET', 'DELETE']
   );
   assert.equal(app.location.href, '/');
+});
+
+test('question stage renders in the slide template chosen per question', async () => {
+  const app = await scoreboard();
+  app.$('#roomName').value = 'Family Quiz';
+  app.$('#secret').value = 'a long host password';
+  await app.$('#auth').onsubmit({ preventDefault() {} });
+  app.sockets[0].onopen();
+  const base = {
+    title: 'Family Quiz',
+    displayMode: 'question',
+    games: [],
+    players: [],
+    game: {
+      id: 'g1',
+      quizTitle: 'Filmavond',
+      question: 1,
+      questions: [
+        { id: 'q1', ordinal: 1, prompt: 'Welke film?', points: 50, layout: 'split' },
+        { id: 'q2', ordinal: 2, prompt: 'Volgende?', points: 25, layout: 'banner' }
+      ]
+    }
+  };
+  app.sockets[0].onmessage({ data: JSON.stringify({ type: 'auth.ok', state: { ...base, revision: 1 } }) });
+  assert.equal(app.$('#questionStage').classList.contains('hidden'), false);
+  assert.equal(app.$('#questionStage').getAttribute('data-layout'), 'split');
+  app.sockets[0].onmessage({
+    data: JSON.stringify({ type: 'state', state: { ...base, game: { ...base.game, question: 2 }, revision: 2 } })
+  });
+  assert.equal(app.$('#questionStage').getAttribute('data-layout'), 'stacked');
+  app.sockets[0].onmessage({
+    data: JSON.stringify({ type: 'state', state: { ...base, game: { ...base.game, question: 1 }, revision: 3 } })
+  });
+  assert.equal(app.$('#questionStage').getAttribute('data-layout'), 'split');
 });
 
 test('scoreboard shows invalid credentials and returns to login when a session expires', async () => {

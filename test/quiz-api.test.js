@@ -248,3 +248,22 @@ test('display language is a room setting controlled by the quizmaster', async ()
   assert.equal(messages[0].type, 'error');
   assert.equal(messages[0].reason, 'language');
 });
+
+test('quiz save falls back to the stacked slide template for unknown layout values', async () => {
+  const app = application();
+  const created = await save(app, {
+    title: 'Layouttest',
+    languagePrimary: 'Nederlands',
+    languageSecondary: 'English',
+    questions: [
+      { prompt: 'Met sjabloon?', points: 10, layout: 'overlay' },
+      { prompt: 'Zonder sjabloon?', points: 20 },
+      { prompt: 'Onbekend sjabloon?', points: 30, layout: 'banner' }
+    ]
+  });
+  assert.equal(created.status, 201);
+  assert.deepEqual(
+    app.stored.map(row => row[5]),
+    ['overlay', 'stacked', 'stacked']
+  );
+});

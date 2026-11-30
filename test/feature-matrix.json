@@ -42,7 +42,9 @@
     "game history selection",
     "display cannot mutate",
     "podium for top three",
-    "current question highlight"
+    "current question highlight",
+    "question stage display mode",
+    "question slide rendered in the per-question template (stacked, split, overlay, text)"
   ],
   "security": [
     "origin allowlist",
@@ -93,6 +95,9 @@
     "reject unsupported image",
     "prompt required, image optional",
     "points per question",
+    "per-question slide template choice",
+    "unknown slide template falls back to stacked",
+    "slide template copied into the game session snapshot",
     "reusable quiz",
     "immutable session snapshot"
   ]

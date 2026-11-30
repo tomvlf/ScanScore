@@ -31,6 +31,15 @@ function scoreInitials(name) {
   );
 }
 
+/* Slide templates for a question on the public display (quiznight poster
+   variants). Stored per question in the `layout` column; anything unknown
+   falls back to the default 'stacked'. */
+const QUESTION_LAYOUTS = ['stacked', 'split', 'overlay', 'text'];
+
+function scoreLayout(value) {
+  return QUESTION_LAYOUTS.includes(value) ? value : 'stacked';
+}
+
 function rankedPlayers(state) {
   return [...state.players].sort((a, b) => b.score - a.score || a.name.localeCompare(b.name, 'nl'));
 }

@@ -81,6 +81,7 @@ function renderQuestionStage(next, game, question) {
   const hasImage = !!(question && question.imageId);
   stage.classList.toggle('empty', !hasQuestion);
   stage.classList.toggle('no-media', !hasImage);
+  stage.setAttribute('data-layout', scoreLayout(question && question.layout));
   const questionNumber = question?.ordinal || game?.question || 0;
   $('#stageEyebrow').textContent = game
     ? `${game.quizTitle ? `${game.quizTitle} · ` : ''}Vraag ${questionNumber}${game.questionCount ? ` van ${game.questionCount}` : ''}`

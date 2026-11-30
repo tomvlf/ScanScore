@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Vraag-sjablonen voor het publieke scherm: elke quizvraag heeft een `layout` (gestapeld, splitscreen, tekst-op-beeld of alleen-tekst), te kiezen in de quizbouwer onder "Sjabloon". Het publieke scherm rendert de vraagstage in het sjabloon van de huidige vraag (`data-layout` op `.question-stage`, stijlen in `public/app.css`); onbekende waarden vallen terug op `stacked` (`scoreLayout()` in `public/scores.js`). Bestaande databases hebben de kolom al via `003-question-layouts.sql`.
 - Vijf kleurenthema's voor de bediening (Poster, Inkt, Stage, Krijt, Neon) plus "Automatisch", te kiezen onder Meer → Kleuren thema. De themadefinities staan als `html[data-theme='…']`-overrides van de primitieve tokens in `public/app.css`; `public/theme.js` laadt synchroon in `<head>`, past de bewaarde keuze (`localStorage`, sleutel `scorescan-theme`) vóór de eerste render toe en werkt de `<meta name="theme-color">` bij. Het publieke scherm houdt de vaste stage-weergave.
 - UX-revamp "Quiznight poster": warm papier/inkt ontwerp voor de spelstudio met vermiljoen accent en harde randen; het publieke scherm is een warm donkere stage met amber spotlight en goud voor de koploper.
 - Aanmeldscherm met expliciete keuze tussen "Nieuwe ruimte" en "Aanmelden".

@@ -479,8 +479,15 @@ function renderQuizList() {
     : `<div class="empty-state"><span class="icon-tile">${icon('list')}</span><strong>Nog geen quizzen</strong><small>Bouw je eerste quiz met vragen, afbeeldingen en punten per vraag.</small><button class="primary" type="button" data-new-quiz>${icon('plus')}Nieuwe quiz</button></div>`;
 }
 
+const questionLayoutLabels = {
+  stacked: 'Gestapeld',
+  split: 'Splitscreen',
+  overlay: 'Tekst op beeld',
+  text: 'Alleen tekst'
+};
+
 function blankQuizQuestion(points = 50) {
-  return { prompt: '', promptAlt: '', points, imageId: null, imageUrl: null };
+  return { prompt: '', promptAlt: '', points, layout: 'stacked', imageId: null, imageUrl: null };
 }
 
 function newQuizEditor() {
@@ -509,6 +516,7 @@ function openQuizEditor(id) {
       prompt: question.prompt,
       promptAlt: question.promptAlt || '',
       points: question.points,
+      layout: scoreLayout(question.layout),
       imageId: question.imageId,
       imageUrl: question.imageUrl || (question.imageId ? `/api/images/${question.imageId}` : null),
       thumbUrl: question.thumbUrl || null
@@ -524,7 +532,7 @@ function showQuizEditor() {
   $('#quizLanguageSecondary').value = draftQuiz.languageSecondary;
   $('#quizEditorTitle').textContent = draftQuiz.id ? 'Quiz bewerken' : 'Nieuwe quiz';
   $('#quizStatus').textContent =
-    'Elke vraag heeft een tekst in de eerste taal en een puntenaantal nodig; de vertaling en afbeelding zijn optioneel.';
+    'Elke vraag heeft een tekst in de eerste taal en een puntenaantal nodig; de vertaling, afbeelding en sjabloon zijn optioneel.';
   $('#quizEditor').classList.remove('hidden');
   $('#quizDirty').classList.add('hidden');
   renderQuizEditor();
@@ -558,6 +566,10 @@ function renderQuizEditor() {
       </div>
       <div class="editor-side">
         <label class="field"><span>Punten</span><input data-points="${index}" type="number" min="1" max="1000000" step="1" value="${question.points}"></label>
+        <label class="field"><span>Sjabloon</span><select data-layout="${index}" title="Hoe deze vraag op het publieke scherm verschijnt" aria-label="Sjabloon voor vraag ${index + 1} op het publieke scherm">${QUESTION_LAYOUTS.map(
+          layout =>
+            `<option value="${layout}"${layout === scoreLayout(question.layout) ? ' selected' : ''}>${questionLayoutLabels[layout]}</option>`
+        ).join('')}</select></label>
         <div class="editor-question-actions">
           <button type="button" data-move-up="${index}" aria-label="Vraag ${index + 1} omhoog verplaatsen"${index === 0 ? ' disabled' : ''}>↑</button>
           <button type="button" data-move-down="${index}" aria-label="Vraag ${index + 1} omlaag verplaatsen"${index === draftQuiz.questions.length - 1 ? ' disabled' : ''}>↓</button>
@@ -581,6 +593,8 @@ function readQuizInputs() {
     question.prompt = row.querySelector('[data-prompt]').value;
     question.promptAlt = row.querySelector('[data-prompt-alt]').value;
     question.points = Number(row.querySelector('[data-points]').value);
+    const layoutSelect = row.querySelector('[data-layout]');
+    if (layoutSelect) question.layout = scoreLayout(layoutSelect.value);
   }
 }
 
@@ -625,6 +639,7 @@ async function saveQuiz() {
         prompt: question.prompt.trim(),
         promptAlt: question.promptAlt.trim() || null,
         points: question.points,
+        layout: scoreLayout(question.layout),
         imageId: question.imageId
       }))
     };
@@ -812,6 +827,7 @@ $('#quizQuestions').oninput = event => {
   if (event.target.matches('[data-prompt]')) question.prompt = event.target.value;
   if (event.target.matches('[data-prompt-alt]')) question.promptAlt = event.target.value;
   if (event.target.matches('[data-points]')) question.points = Number(event.target.value);
+  if (event.target.matches('[data-layout]')) question.layout = scoreLayout(event.target.value);
   markQuizDirty();
 };
 $('#quizQuestions').onchange = event => {
