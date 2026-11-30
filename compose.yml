@@ -1,7 +1,7 @@
 name: scanscore
 services:
   db:
-    image: postgres:17-alpine
+    image: postgres:19-alpine
     restart: unless-stopped
     environment:
       POSTGRES_DB: scanscore
@@ -27,7 +27,7 @@ services:
     cap_add: [CHOWN, DAC_OVERRIDE, FOWNER, SETGID, SETUID]
 
   schema-upgrade:
-    image: postgres:17-alpine
+    image: postgres:19-alpine
     depends_on:
       db: {condition: service_healthy}
     environment:
