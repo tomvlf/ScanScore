@@ -99,6 +99,13 @@
     "unknown slide template falls back to stacked",
     "slide template copied into the game session snapshot",
     "reusable quiz",
-    "immutable session snapshot"
+    "immutable session snapshot",
+    "export all quizzes as a versioned JSON backup with embedded images",
+    "export a single quiz",
+    "import a quiz backup with fresh image ids",
+    "import renames duplicate quiz titles",
+    "import can skip duplicate quiz titles",
+    "import rejects invalid, oversized or wrong-origin files",
+    "failed import rolls back all rows"
   ]
 }

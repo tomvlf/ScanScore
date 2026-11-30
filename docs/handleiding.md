@@ -23,6 +23,13 @@ Afbeeldingen worden als onveranderlijke assets in PostgreSQL bewaard en zitten
 dus automatisch in de databaseback-up. De reverse proxy moet request bodies van
 minimaal 6 MB doorlaten.
 
+Via **Exporteren** op de Quizzen-pagina download je alle quizzen van de ruimte
+als JSON-back-upbestand (vragen, sjablonen, punten en afbeeldingen). Met het
+downloadicoon op een quizkaart exporteer je één quiz. Via **Importeren** lees je
+zo'n bestand weer in, bijvoorbeeld na het opschonen van een ruimte of op een
+nieuwe server. Bestaande quizzen blijven daarbij ongewijzigd; een titel die al
+bestaat krijgt ` (kopie)` erachter. Een back-upbestand is maximaal 32 MB.
+
 Bij het starten van een sessie worden de quizvraag, afbeelding en punten in het
 spel gekopieerd. Later bewerken of verwijderen van de quiz verandert lopende of
 afgesloten sessies niet. Een quiz blijft herbruikbaar voor nieuwe sessies. Het

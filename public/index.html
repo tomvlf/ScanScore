@@ -101,6 +101,10 @@
         <path d="M12 16V4M7.5 8.5L12 4l4.5 4.5" />
         <path d="M4 15v4a1.5 1.5 0 0 0 1.5 1.5h13A1.5 1.5 0 0 0 20 19v-4" />
       </symbol>
+      <symbol id="i-download" viewBox="0 0 24 24">
+        <path d="M12 4v12M7.5 11.5L12 16l4.5-4.5" />
+        <path d="M4 15v4a1.5 1.5 0 0 0 1.5 1.5h13A1.5 1.5 0 0 0 20 19v-4" />
+      </symbol>
       <symbol id="i-arrow-left" viewBox="0 0 24 24"><path d="M20 12H5M11 6l-6 6 6 6" /></symbol>
       <symbol id="i-stop" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2" /></symbol>
       <symbol id="i-trash" viewBox="0 0 24 24">
@@ -535,12 +539,20 @@
                 <h1>Quizzen</h1>
                 <p class="muted">
                   Bouw quizzes met eigen vragen, afbeeldingen en punten. Je kunt ze daarna steeds opnieuw spelen.
+                  Exporteer ze als back-upbestand en importeer ze later opnieuw, ook in een andere ruimte.
                 </p>
               </div>
               <div class="pagehead-actions">
+                <button id="importQuizzes" type="button">
+                  <svg class="icon" aria-hidden="true"><use href="#i-upload" /></svg>Importeren
+                </button>
+                <button id="exportQuizzes" type="button">
+                  <svg class="icon" aria-hidden="true"><use href="#i-download" /></svg>Exporteren
+                </button>
                 <button id="newQuiz" class="primary" type="button">
                   <svg class="icon" aria-hidden="true"><use href="#i-plus" /></svg>Nieuwe quiz
                 </button>
+                <input id="importFile" type="file" accept="application/json,.json" class="hidden" />
               </div>
             </div>
             <div class="quizwrap">

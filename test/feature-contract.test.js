@@ -110,10 +110,13 @@ test('quiz builder, image uploads and public question view are wired', () => {
   for (const x of [
     "'/api/images'",
     "'/api/quizzes'",
+    "'/api/quizzes/import'",
+    "'/api/quizzes/export'",
     'quiz_images',
     'quiz_questions',
     'question_count',
-    'quiz_finished'
+    'quiz_finished',
+    'scanscore-quiz-export'
   ])
     has(server, x);
   for (const id of [
@@ -130,7 +133,10 @@ test('quiz builder, image uploads and public question view are wired', () => {
     'quizLanguageSecondary',
     'displaySwitch',
     'displaySwitchNote',
-    'displayLanguageGroup'
+    'displayLanguageGroup',
+    'exportQuizzes',
+    'importQuizzes',
+    'importFile'
   ])
     has(html, `id="${id}"`);
   for (const x of [
