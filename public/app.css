@@ -2,7 +2,9 @@
    ScoreScan — "Quiznight poster" (v11)
    Host app: warm paper + ink with a vermilion accent; gold is reserved for
    the leader. Public screen: warm near-black stage with an amber spotlight.
-   Three layers: primitives -> semantic -> components.
+   Three layers: primitives -> semantic -> components. On top of the
+   primitives sit the five host themes (poster/inkt/stage/krijt/neon) as
+   html[data-theme='…'] blocks, applied by public/theme.js.
    ========================================================================== */
 
 /* ---------- Fonts (self-hosted, CSP-safe: style-src 'self') ---------- */
@@ -87,6 +89,117 @@
     --gold-soft: rgba(227, 178, 60, 0.14);
     --ring: 0 0 0 3px rgba(224, 96, 63, 0.45);
   }
+}
+
+/* ---------- Themes (host app only; picked via public/theme.js) ----------
+   Each theme only overrides the primitive tokens; the semantic layer above
+   resolves from them, so every component recolors without touching this
+   file's component rules. Attribute selector specificity (0,1,1) beats both
+   :root blocks, incl. the prefers-color-scheme dark set. 'auto' (default)
+   means no data-theme attribute: the :root + dark media query pair applies.
+   The public display (scoreboard.html) is not themed and stays on --stage. */
+
+/* ---------- Theme 1: "Poster" — quiznight poster, warm paper (default light) ---------- */
+html[data-theme='poster'] {
+  color-scheme: light;
+  --paper: #f6efe1;
+  --surface: #fffdf6;
+  --ink: #211d15;
+  --muted: #6f6757;
+  --line: #e4dbc6;
+  --brand: #c2402a;
+  --brand-2: #a53321;
+  --on-brand: #fff8ef;
+  --gold: #d9a421;
+  --gold-soft: rgba(217, 164, 33, 0.16);
+  --ok: #2e7d4f;
+  --bad: #b3261e;
+  --hard: #211d15;
+  --shadow-pop: 8px 8px 0 rgba(33, 29, 21, 0.9);
+  --ring: 0 0 0 3px rgba(194, 64, 42, 0.35);
+}
+
+/* ---------- Theme 2: "Inkt" — warm dark ink (the prefers-color-scheme dark set) ---------- */
+html[data-theme='inkt'] {
+  color-scheme: dark;
+  --paper: #171410;
+  --surface: #221e16;
+  --ink: #f0e9d8;
+  --muted: #a89c82;
+  --line: #3a342a;
+  --brand: #e0603f;
+  /* lighter on hover (dark theme) so dark label text keeps >= 4.5:1 */
+  --brand-2: #ec7a5c;
+  /* dark ink on coral instead of cream: cream on #e0603f is only 3.4:1 (needs 4.5:1) */
+  --on-brand: #2a0f08;
+  --gold: #e3b23c;
+  --gold-soft: rgba(227, 178, 60, 0.14);
+  --ok: #5fbf8a;
+  --bad: #ff8f7a;
+  --hard: #000000;
+  --shadow-pop: 8px 8px 0 rgba(0, 0, 0, 0.85);
+  --ring: 0 0 0 3px rgba(224, 96, 63, 0.45);
+}
+
+/* ---------- Theme 3: "Stage" — public-screen stage, near-black with amber spotlight ---------- */
+html[data-theme='stage'] {
+  color-scheme: dark;
+  --paper: #0e0c08;
+  --surface: #1a160e;
+  --ink: #f0e9d6;
+  --muted: #a89c82;
+  --line: #352e20;
+  --brand: #e89b2e;
+  --brand-2: #c47f1a;
+  --on-brand: #1a1206;
+  --gold: #f5c542;
+  --gold-soft: rgba(245, 197, 66, 0.16);
+  --ok: #5fbf8a;
+  --bad: #ff8f7a;
+  --hard: #000000;
+  --shadow-pop: 8px 8px 0 rgba(0, 0, 0, 0.9);
+  --ring: 0 0 0 3px rgba(232, 155, 46, 0.45);
+}
+
+/* ---------- Theme 4: "Krijt" — chalkboard green with chalk-yellow accent ---------- */
+html[data-theme='krijt'] {
+  color-scheme: dark;
+  --paper: #12261d;
+  --surface: #1a3327;
+  --ink: #edf3e4;
+  --muted: #9db8a4;
+  --line: #2e4a3a;
+  --brand: #f2d16b;
+  --brand-2: #d9b84a;
+  --on-brand: #17251c;
+  --gold: #f2d16b;
+  --gold-soft: rgba(242, 209, 107, 0.15);
+  --ok: #7fd6a2;
+  --bad: #ff9d8a;
+  --hard: #06110c;
+  --shadow-pop: 8px 8px 0 rgba(4, 14, 10, 0.9);
+  --ring: 0 0 0 3px rgba(242, 209, 107, 0.4);
+}
+
+/* ---------- Theme 5: "Neon" — night-quiz neon, violet accent with cyan leader ---------- */
+html[data-theme='neon'] {
+  color-scheme: dark;
+  --paper: #07070f;
+  --surface: #10101f;
+  --ink: #e9e7ff;
+  --muted: #8f8cb8;
+  --line: #272750;
+  /* lightened violet: #6d4aff on #07070f is only 3.9:1 as text (needs 4.5:1) */
+  --brand: #8f7bff;
+  --brand-2: #8570f5;
+  --on-brand: #0d0b1a;
+  --gold: #00e5ff;
+  --gold-soft: rgba(0, 229, 255, 0.14);
+  --ok: #34d399;
+  --bad: #fb7185;
+  --hard: #000000;
+  --shadow-pop: 8px 8px 0 rgba(0, 0, 0, 0.9);
+  --ring: 0 0 0 3px rgba(143, 123, 255, 0.6);
 }
 
 /* ---------- Layer 3: component tokens ---------- */
@@ -2216,6 +2329,65 @@ dialog::backdrop {
   font-size: 20px;
   text-transform: uppercase;
   margin-top: 4px;
+}
+.theme-card {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  align-items: flex-start;
+  margin-bottom: 20px;
+}
+.theme-card-copy {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+}
+.theme-card-copy h2 {
+  font-size: 20px;
+  text-transform: uppercase;
+  margin-top: 4px;
+}
+.theme-card-copy p {
+  color: var(--text-muted);
+  font-size: 13px;
+  margin-top: 4px;
+  max-width: 62ch;
+}
+.segmented.wrap {
+  flex-wrap: wrap;
+}
+.segmented.wrap button {
+  flex: 1 1 auto;
+}
+.theme-swatches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.theme-swatches span {
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius);
+  border: 2px solid var(--border);
+  box-shadow: 2px 2px 0 var(--hard);
+}
+.sw-paper {
+  background: var(--paper);
+}
+.sw-surface {
+  background: var(--surface);
+}
+.sw-ink {
+  background: var(--ink);
+}
+.sw-line {
+  background: var(--line);
+}
+.sw-brand {
+  background: var(--brand);
+}
+.sw-gold {
+  background: var(--gold);
 }
 .url-box {
   display: flex;

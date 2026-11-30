@@ -13,6 +13,7 @@
     <link rel="icon" type="image/png" href="/icons/icon-192.png" />
     <link rel="preload" href="/fonts/bricolage-grotesque-latin.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <script src="/theme.js"></script>
     <link rel="stylesheet" href="/app.css" />
     <script defer src="/vendor/html5-qrcode.min.js"></script>
     <script defer src="/scores.js"></script>
@@ -627,9 +628,40 @@
               <div class="pagehead-copy">
                 <span class="tag">Ruimte &amp; instellingen</span>
                 <h1>Meer</h1>
-                <p class="muted">Het publieke scherm, je sessie en het ruimtewachtwoord.</p>
+                <p class="muted">Het publieke scherm, het kleurenthema, je sessie en het ruimtewachtwoord.</p>
               </div>
             </div>
+            <section class="card theme-card" aria-labelledby="themeCardTitle">
+              <div class="theme-card-copy">
+                <span class="icon-tile"
+                  ><svg class="icon" aria-hidden="true"><use href="#i-spark" /></svg
+                ></span>
+                <div>
+                  <h2 id="themeCardTitle">Kleuren thema</h2>
+                  <p>
+                    Vijf thema's voor de bediening, plus automatisch (volgt de systeeminstelling). De keuze wordt op dit
+                    apparaat bewaard en direct toegepast — ook op het aanmeldscherm. Het publieke scherm houdt de vaste
+                    stage-weergave.
+                  </p>
+                </div>
+              </div>
+              <div class="segmented wrap theme-picker" id="themePicker" role="group" aria-label="Kies een kleurenthema">
+                <button type="button" data-theme="auto" class="active">Automatisch</button>
+                <button type="button" data-theme="poster">Poster</button>
+                <button type="button" data-theme="inkt">Inkt</button>
+                <button type="button" data-theme="stage">Stage</button>
+                <button type="button" data-theme="krijt">Krijt</button>
+                <button type="button" data-theme="neon">Neon</button>
+              </div>
+              <div class="theme-swatches" aria-hidden="true">
+                <span class="sw-paper" title="Papier (achtergrond)"></span>
+                <span class="sw-surface" title="Oppervlak (kaarten)"></span>
+                <span class="sw-ink" title="Inkt (tekst en randen)"></span>
+                <span class="sw-line" title="Lijn (zachte randen)"></span>
+                <span class="sw-brand" title="Accentkleur"></span>
+                <span class="sw-gold" title="Goud (koploper)"></span>
+              </div>
+            </section>
             <div class="twocards">
               <section class="card">
                 <span class="icon-tile"

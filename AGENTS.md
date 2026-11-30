@@ -39,7 +39,11 @@ need a generated `.env` first (`scripts/generate-secrets.sh`, then `preflight`).
 - `public/` — vanilla JS/CSS/HTML PWA (host screen, public scoreboard). Shared
   helpers (`scoreEscape`, `formatPoints`, `scoreAvatarClass`, `scoreInitials`,
   rendering) live in `public/scores.js`, which every page loads first — reuse
-  them instead of redefining local copies.
+  them instead of redefining local copies. `public/theme.js` is the exception:
+  it loads synchronously in `<head>` (CSP forbids inline scripts) and applies
+  the saved `data-theme` before first paint; the theme token overrides are
+  `html[data-theme='…']` blocks in `app.css`, switchable on the host's Meer
+  page. The public scoreboard is not themed.
 - `postgres-init/` — fresh-database schema + security setup.
 - `scripts/schema-upgrades/` — idempotent `NNN-name.sql` migrations for existing
   volumes, applied by the one-shot `schema-upgrade` compose service.

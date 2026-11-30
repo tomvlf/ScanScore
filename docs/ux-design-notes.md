@@ -14,7 +14,12 @@ amber spotlight staat.
   is warm papier (`#f6efe1`) met inkt (`#211d15`), harde 2px randen en offset
   schaduwen; vermiljoen (`#c2402a`) is de actiekleur. Goud (`#d9a421`) is
   voorbehouden aan de koploper.
-- **Donkere modus** van de host volgt `prefers-color-scheme` (warme donkere inkt).
+- **Thema's:** de host-app kent vijf kleurenthema's — Poster (warm papier, licht), Inkt (warme donkere
+  inkt), Stage (near-black met amber spotlight), Krijt (schoolbordgroen) en Neon (nachtquiz, violet + cyaan) —
+  plus "Automatisch", dat `prefers-color-scheme` volgt. Kiezen gebeurt onder Meer → Kleuren thema; de keuze
+  wordt per apparaat bewaard (`localStorage`) en door `public/theme.js` in `<head>` vóór de eerste render op
+  `<html data-theme="…">` gezet. De thema's zijn pure `html[data-theme='…']`-overrides van de primitieve
+  tokens in `app.css`, dus alle componenten verkitualen mee. Het publieke scherm is niet gethematiseerd.
 - **Publiek scherm:** warm near-black (`#0e0c08`) met amber spotlight-gloed,
   gouden podiumkaart voor plaats 1 en vervaagde backdrop bij "Vraag + beeld".
 - **Typografie:** zelf-gehoste variable fonts (CSP `style-src 'self'` staat geen
@@ -30,7 +35,8 @@ amber spotlight staat.
 - **Primitief:** kleurpaletten (papier/inkt/vermiljoen/goud/stage), spacing-,
   radius-, type- en motion-schalen.
 - **Semantisch:** `--bg`, `--card`, `--text`, `--accent`, `--leader`, `--line`,
-  schaduwen, ring — gewisseld per thema (licht/donker host, `.displaybody` stage).
+  schaduwen, ring — gewisseld per thema (licht/donker host via `prefers-color-scheme` of een
+  expliciet `data-theme`, `.displaybody` stage).
 - **Component:** `--btn-radius`, `--field-radius`, `--reader-bg`, enz.
 
 ## Screenflows
@@ -51,7 +57,8 @@ amber spotlight staat.
   overzicht in `#quizStatus`; `#quizDirty` toont niet-opgeslagen wijzigingen.
   Afbeeldingen per vraag zijn optioneel.
 - **Scores:** spelkeuze (`#gameHistory`) en weergave staan direct op de pagina.
-- **Meer:** gegroepeerde kaarten — publiek scherm (link + kopiëren), sessie
+- **Meer:** gegroepeerde kaarten — kleurenthema (segmented kiezer + swatches,
+  keert terug in `localStorage`), publiek scherm (link + kopiëren), sessie
   afmelden, wachtwoord wijzigen / alle sessies intrekken.
 
 ## Beweging (alleen transform/opacity, altijd uit bij `prefers-reduced-motion`)
@@ -68,7 +75,7 @@ op mobiel, bottom-nav op ≤ 650px.
 ## Integratie
 
 De WebSocket- en HTTP-contracten zijn ongewijzigd. `public/index.html`,
-`public/app.css`, `public/app.js`, `public/scoreboard.html`,
+`public/app.css`, `public/app.js`, `public/theme.js`, `public/scoreboard.html`,
 `public/scoreboard.js` en `public/scores.js` vormen samen de interface. Enige
 serverwijziging: `quiz_questions.image_id` is nullable geworden
 (`scripts/schema-upgrades/005-optional-quiz-images.sql` +

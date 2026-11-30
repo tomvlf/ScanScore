@@ -1,112 +1,10 @@
 /*
-   Theme prototype for the host UI (served at /prototype.html).
-   Each theme only overrides the primitive tokens on html[data-theme='…'];
-   the semantic layer in app.css (--bg: var(--paper), …) resolves from them,
-   so every component recolors without touching app.css. Attribute selector
-   specificity (0,1,1) beats both :root blocks, incl. the dark media query.
+   Theme prototype page layout for /prototype.html only.
+   The five theme token overrides (html[data-theme='…']) moved into app.css,
+   where the real host app uses them too; theme switching is handled by the
+   shared public/theme.js. This file keeps just the prototype page grid.
    ========================================================================== */
 
-/* ---------- Theme 1: "Poster" — quiznight poster, warm paper (default light) ---------- */
-html[data-theme='poster'] {
-  color-scheme: light;
-  --paper: #f6efe1;
-  --surface: #fffdf6;
-  --ink: #211d15;
-  --muted: #6f6757;
-  --line: #e4dbc6;
-  --brand: #c2402a;
-  --brand-2: #a53321;
-  --on-brand: #fff8ef;
-  --gold: #d9a421;
-  --gold-soft: rgba(217, 164, 33, 0.16);
-  --ok: #2e7d4f;
-  --bad: #b3261e;
-  --hard: #211d15;
-  --shadow-pop: 8px 8px 0 rgba(33, 29, 21, 0.9);
-  --ring: 0 0 0 3px rgba(194, 64, 42, 0.35);
-}
-
-/* ---------- Theme 2: "Inkt" — warm dark ink (the prefers-color-scheme dark set) ---------- */
-html[data-theme='inkt'] {
-  color-scheme: dark;
-  --paper: #171410;
-  --surface: #221e16;
-  --ink: #f0e9d8;
-  --muted: #a89c82;
-  --line: #3a342a;
-  --brand: #e0603f;
-  --brand-2: #c2402a;
-  --on-brand: #fff8ef;
-  --gold: #e3b23c;
-  --gold-soft: rgba(227, 178, 60, 0.14);
-  --ok: #5fbf8a;
-  --bad: #ff8f7a;
-  --hard: #000000;
-  --shadow-pop: 8px 8px 0 rgba(0, 0, 0, 0.85);
-  --ring: 0 0 0 3px rgba(224, 96, 63, 0.45);
-}
-
-/* ---------- Theme 3: "Stage" — public-screen stage, near-black with amber spotlight ---------- */
-html[data-theme='stage'] {
-  color-scheme: dark;
-  --paper: #0e0c08;
-  --surface: #1a160e;
-  --ink: #f0e9d6;
-  --muted: #a89c82;
-  --line: #352e20;
-  --brand: #e89b2e;
-  --brand-2: #c47f1a;
-  --on-brand: #1a1206;
-  --gold: #f5c542;
-  --gold-soft: rgba(245, 197, 66, 0.16);
-  --ok: #5fbf8a;
-  --bad: #ff8f7a;
-  --hard: #000000;
-  --shadow-pop: 8px 8px 0 rgba(0, 0, 0, 0.9);
-  --ring: 0 0 0 3px rgba(232, 155, 46, 0.45);
-}
-
-/* ---------- Theme 4: "Krijt" — chalkboard green with chalk-yellow accent ---------- */
-html[data-theme='krijt'] {
-  color-scheme: dark;
-  --paper: #12261d;
-  --surface: #1a3327;
-  --ink: #edf3e4;
-  --muted: #9db8a4;
-  --line: #2e4a3a;
-  --brand: #f2d16b;
-  --brand-2: #d9b84a;
-  --on-brand: #17251c;
-  --gold: #f2d16b;
-  --gold-soft: rgba(242, 209, 107, 0.15);
-  --ok: #7fd6a2;
-  --bad: #ff9d8a;
-  --hard: #06110c;
-  --shadow-pop: 8px 8px 0 rgba(4, 14, 10, 0.9);
-  --ring: 0 0 0 3px rgba(242, 209, 107, 0.4);
-}
-
-/* ---------- Theme 5: "Neon" — night-quiz neon, violet accent with cyan leader ---------- */
-html[data-theme='neon'] {
-  color-scheme: dark;
-  --paper: #07070f;
-  --surface: #10101f;
-  --ink: #e9e7ff;
-  --muted: #8f8cb8;
-  --line: #272750;
-  --brand: #6d4aff;
-  --brand-2: #5533e0;
-  --on-brand: #ffffff;
-  --gold: #00e5ff;
-  --gold-soft: rgba(0, 229, 255, 0.14);
-  --ok: #34d399;
-  --bad: #fb7185;
-  --hard: #000000;
-  --shadow-pop: 8px 8px 0 rgba(0, 0, 0, 0.9);
-  --ring: 0 0 0 3px rgba(109, 74, 255, 0.55);
-}
-
-/* ---------- Prototype page layout (page-specific, not part of app.css) ---------- */
 .proto-wrap {
   max-width: 1140px;
   margin: 0 auto;
@@ -128,37 +26,6 @@ html[data-theme='neon'] {
   display: inline-flex;
   flex-wrap: wrap;
   margin-top: 10px;
-}
-.proto-swatches {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-  margin-top: 24px;
-}
-.proto-swatches span {
-  width: 46px;
-  height: 46px;
-  border-radius: var(--radius);
-  border: 2px solid var(--border);
-  box-shadow: 2px 2px 0 var(--hard);
-}
-.sw-paper {
-  background: var(--paper);
-}
-.sw-surface {
-  background: var(--surface);
-}
-.sw-ink {
-  background: var(--ink);
-}
-.sw-line {
-  background: var(--line);
-}
-.sw-brand {
-  background: var(--brand);
-}
-.sw-gold {
-  background: var(--gold);
 }
 .proto-grid {
   display: grid;

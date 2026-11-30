@@ -78,6 +78,8 @@
     "player search filter",
     "auth mode toggle",
     "live game banner",
+    "theme picker with five color themes plus automatic",
+    "theme choice persisted per device and applied before first paint",
     "split quiz editor",
     "validation summary",
     "optional quiz images"

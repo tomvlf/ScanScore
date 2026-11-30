@@ -1,39 +1,11 @@
 'use strict';
 
-/* Theme prototype (/prototype.html): theme picker + demo rendering via scores.js. */
+/* Theme prototype (/prototype.html): demo rendering via scores.js.
+   Theme switching itself is shared with the host app and lives in
+   /theme.js (loaded in <head>): it applies the saved data-theme, wires every
+   button[data-theme] picker and persists the choice. */
 
 (function () {
-  var THEMES = ['poster', 'inkt', 'stage', 'krijt', 'neon'];
-  var STORAGE_KEY = 'scorescan-prototype-theme';
-  var root = document.documentElement;
-  var picker = document.getElementById('themePicker');
-
-  function applyTheme(name) {
-    if (THEMES.indexOf(name) === -1) name = 'poster';
-    root.setAttribute('data-theme', name);
-    var buttons = picker.querySelectorAll('button[data-theme]');
-    for (var i = 0; i < buttons.length; i++)
-      buttons[i].classList.toggle('active', buttons[i].getAttribute('data-theme') === name);
-    try {
-      localStorage.setItem(STORAGE_KEY, name);
-    } catch (error) {
-      /* storage unavailable: keep the in-page choice only */
-    }
-  }
-
-  picker.addEventListener('click', function (event) {
-    var button = event.target.closest('button[data-theme]');
-    if (button) applyTheme(button.getAttribute('data-theme'));
-  });
-
-  var saved = '';
-  try {
-    saved = localStorage.getItem(STORAGE_KEY) || '';
-  } catch (error) {
-    saved = '';
-  }
-  applyTheme(saved);
-
   var state = {
     players: [
       { name: 'Team Ananas', score: 42, scores: { q1: 14, q2: 14, q3: 14 } },

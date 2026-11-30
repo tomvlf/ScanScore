@@ -9,6 +9,7 @@
     />
     <title>Themaprototype — ScoreScan</title>
     <link rel="icon" type="image/png" href="/icons/icon-192.png" />
+    <script src="/theme.js"></script>
     <link rel="stylesheet" href="/app.css" />
     <link rel="stylesheet" href="/prototype.css" />
     <script defer src="/scores.js"></script>
@@ -65,7 +66,7 @@
           <button type="button" data-theme="krijt">Krijt</button>
           <button type="button" data-theme="neon">Neon</button>
         </div>
-        <div class="proto-swatches" aria-hidden="true">
+        <div class="theme-swatches" aria-hidden="true">
           <span class="sw-paper" title="Papier (achtergrond)"></span>
           <span class="sw-surface" title="Oppervlak (kaarten)"></span>
           <span class="sw-ink" title="Inkt (tekst en randen)"></span>
@@ -163,8 +164,10 @@
           <h2 id="protoAboutTitle">Over deze pagina</h2>
           <p class="muted">
             Dit is een prototype op <code>/prototype.html</code>: geen room, geen data, alleen de thema's van het
-            designsystem. Dekleuren per thema staan in <code>prototype.css</code> als
-            <code>html[data-theme='…']</code>-blokken die de primitieve tokens overschrijven.
+            designsystem. De themakleuren staan in <code>app.css</code> als <code>html[data-theme='…']</code>-blokken
+            die de primitieve tokens overschrijven; <code>theme.js</code>
+            past de bewaarde keuze toe en koppelt de themakiezer — dezelfde code als in de echte bediening (Meer →
+            Kleuren thema).
           </p>
         </section>
       </div>
