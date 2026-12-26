@@ -64,8 +64,8 @@ Het grote scherm is een donkere stage die óf de vraag óf de punten toont.
   console het scherm en verdwijnt de navigatie: vraag met het juiste antwoord,
   camera, winnaars en één rode knop onderaan. De knop volgt uit de serverstatus
   (`roundStep()`): Toon antwoord → Toon stand → Volgende vraag / Quiz afronden. Met
-  rondes: Toon vraag na het thema, en Toon podium → Volgende ronde na de laatste vraag
-  van een ronde. Een ronde is geen apart object: `round_title` (en optioneel
+  rondes: Toon vraag na het thema, en Toon stand → Toon podium → Volgende ronde na de
+  laatste vraag van een ronde. Een ronde is geen apart object: `round_title` (en optioneel
   `round_image_id`) staat op haar eerste vraag
   (`roundInfo()` in `scores.js`). De server zet het thema zelf klaar bij de overgang,
   zodat de nieuwe vraag niet eerst flitst. De

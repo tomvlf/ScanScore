@@ -416,6 +416,8 @@ test('rounds: a theme before the first question and a podium after the last one'
     questionId: currentQuestion(state).id
   });
   await expect(page.locator('#winnerCount')).toHaveText('1');
+  await press('Toon stand');
+  await expect(display.locator('#standings')).toBeVisible();
   await press('Toon podium');
   await expect(display.locator('#podiumTitle')).toHaveText('Top 3 na ronde 1');
   await expect(display.locator('#podiumSteps .step-1')).toContainText('Lena');
@@ -426,6 +428,7 @@ test('rounds: a theme before the first question and a podium after the last one'
   await expect(display.locator('#roundMedia')).toBeHidden();
   await expect(display.locator('#podiumStage')).toBeHidden();
   await press('Toon vraag');
+  await press('Toon stand');
   await press('Toon podium');
   await press('Quiz afronden');
   await page.click('#confirmOk');

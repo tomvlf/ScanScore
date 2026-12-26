@@ -319,11 +319,16 @@ volgt: **Toon antwoord**, **Toon stand**, **Volgende vraag**. Met **Stand oversl
 ga je meteen verder. Op een laptop werkt ook de spatiebalk. Scannen kan in elke stap
 en de camera blijft aan bij de volgende vraag.
 
-Heeft de quiz rondes, dan begint elke ronde met een tussenscherm met het thema; **Toon
-vraag** gaat verder. Na de laatste vraag van een ronde wordt de rode knop **Toon podium**,
-met de top 3 in het groot, en daarna **Volgende ronde**. Je kunt het podium overslaan, of
-erna ook de volledige stand tonen. Bij gelijke punten delen spelers een trede. De laatste
-ronde eindigt met het podium van de eindstand.
+Heeft de quiz rondes, dan leidt de rode knop ook langs de tussenschermen:
+
+1. het thema van de ronde;
+2. per vraag: vraag, antwoord, stand;
+3. na de stand van de laatste vraag: het podium met de top 3;
+4. het thema van de volgende ronde.
+
+De stand en het podium kun je overslaan. Bij gelijke punten delen spelers een trede;
+zolang niemand punten heeft, is er geen podium. De laatste ronde eindigt met het podium
+van de eindstand.
 
 Al het andere zit achter **Menu**: winnaars verwijderen, de taal van het publieke
 scherm, een andere vraag, de andere pagina's en het spel stoppen. Een snel spel zonder

@@ -33,9 +33,9 @@ bestaat krijgt ` (kopie)` erachter. Een back-upbestand is maximaal 32 MB.
 Bij het starten van een sessie worden de quizvraag, het antwoord, de afbeelding en punten in het
 spel gekopieerd. Later bewerken of verwijderen van de quiz verandert lopende of
 afgesloten sessies niet. Een quiz blijft herbruikbaar voor nieuwe sessies. De
-rode knop op het speelscherm leidt de ronde (bij een quiz met rondes ook langs het
-thema en het podium): **Toon antwoord**, **Toon stand**,
-**Volgende vraag**. Onder **Menu** kiest de quizmaster zelf wat het grote scherm
+rode knop op het speelscherm leidt de ronde: **Toon antwoord**, **Toon stand**,
+**Volgende vraag**. Bij een quiz met rondes komt daar vóór de eerste vraag het thema bij
+en na de stand van de laatste vraag het podium. Onder **Menu** kiest de quizmaster zelf wat het grote scherm
 toont en in welke taal: eerste taal, tweede taal of beide.
 Elke vraag heeft een tijd (standaard 1 minuut, per vraag aan te passen of uit te zetten); de klok
 loopt vanaf het moment dat de vraag op het grote scherm staat en is ook op het speelscherm te zien.

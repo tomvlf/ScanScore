@@ -145,26 +145,55 @@ test('a round opens with its theme, then the question', async () => {
   assert.deepEqual(await app.press(), ['display.mode question']);
 });
 
-test('the last question of a round leads to the podium and the next round', async () => {
-  const app = host({ game: rounds(1) });
-  assert.equal(app.button(), 'Toon stand', 'not yet the last question of the round');
-  app.show({ game: rounds(2) });
+const scored = [
+  { id: 'a', name: 'Alice', score: 10 },
+  { id: 'b', name: 'Bram', score: 0 }
+];
+
+test('the last question of a round leads to the standings, the podium and the next round', async () => {
+  const app = host({ game: rounds(1), players: scored });
+  app.show({ displayMode: 'scores' });
+  assert.equal(app.button(), 'Volgende vraag', 'not yet the last question of the round');
+
+  app.show({ displayMode: 'question', game: rounds(2) });
+  assert.equal(app.button(), 'Toon stand');
+  assert.deepEqual(await app.press(), ['display.mode scores']);
+  app.show({ displayMode: 'scores' });
   assert.equal(app.button(), 'Toon podium');
   assert.equal(app.$('#skipStandings').textContent, 'Podium overslaan');
   assert.deepEqual(await app.press(), ['display.mode podium']);
-
   app.show({ displayMode: 'podium' });
   assert.equal(app.button(), 'Volgende ronde');
-  assert.equal(app.$('#skipStandings').textContent, 'Toon volledige stand');
+  assert.equal(app.$('#skipStandings').classList.contains('hidden'), true);
   assert.deepEqual(await app.press(), ['question.next'], 'the server shows the theme of the next round itself');
+});
+
+test('skipping goes one step further: from the question to the podium, from there to the next round', () => {
+  const app = host({ game: rounds(2), players: scored });
+  const skip = () => {
+    app.messages.length = 0;
+    app.$('#skipStandings').onclick();
+    return app.messages.map(message => [message.type, message.mode].filter(Boolean).join(' '));
+  };
+  assert.equal(app.$('#skipStandings').textContent, 'Stand overslaan');
+  assert.deepEqual(skip(), ['display.mode podium']);
+  app.show({ displayMode: 'scores' });
+  assert.deepEqual(skip(), ['question.next']);
+});
+
+test('a round without any points has no podium', () => {
+  const app = host({ game: rounds(2), players: scored.map(player => ({ ...player, score: 0 })) });
+  assert.equal(app.button(), 'Toon stand');
   app.show({ displayMode: 'scores' });
   assert.equal(app.button(), 'Volgende ronde');
 });
 
-test('a quiz with rounds ends on the podium', async () => {
-  const app = host({ game: rounds(4) });
+test('a quiz with rounds ends on the podium', () => {
+  const app = host({ game: rounds(4), players: scored });
+  assert.equal(app.button(), 'Toon stand');
+  app.show({ displayMode: 'scores' });
   assert.equal(app.button(), 'Toon podium');
-  assert.equal(app.$('#skipStandings').classList.contains('hidden'), true);
+  assert.equal(app.$('#skipStandings').classList.contains('hidden'), true, 'the final podium is not skipped');
   app.show({ displayMode: 'podium' });
   assert.equal(app.button(), 'Quiz afronden');
 });
