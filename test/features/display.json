@@ -20,5 +20,8 @@
   "long multiple choice questions and the revealed answer stay inside the public screen",
   "the right choice of a multiple choice question lights up on reveal",
   "revealing an answer switches the public screen to the question",
-  "screen tools appear only while the device is in use"
+  "screen tools appear only while the device is in use",
+  "hosts hear how many big screens are connected; other rooms and the screens themselves do not",
+  "the connect dialog closes when a big screen arrives",
+  "the console says when no big screen is connected"
 ]

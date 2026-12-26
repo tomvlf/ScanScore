@@ -14,7 +14,6 @@
   color: var(--on-accent);
   border: 2px solid var(--border);
   border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-card);
   font-weight: 700;
 }
 .live-banner .secondary {
@@ -42,14 +41,6 @@
   flex-direction: column;
   gap: 4px;
 }
-.rail-label {
-  font-size: 11px;
-  font-weight: 800;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--text-muted);
-  padding: 0 10px 10px;
-}
 .nav {
   display: flex;
   align-items: center;
@@ -76,29 +67,6 @@
   background: var(--accent);
   color: var(--on-accent);
   border-color: var(--border);
-  box-shadow: 2.5px 2.5px 0 var(--hard);
-}
-.nav-link {
-  margin-top: auto;
-}
-.nav-link .icon:last-child {
-  margin-left: auto;
-  width: 15px;
-  height: 15px;
-}
-.rail-tip {
-  margin-top: 18px;
-  padding: 12px;
-  border: 2px dashed var(--border-soft);
-  border-radius: var(--radius);
-  font-size: 12px;
-  color: var(--text-muted);
-}
-.rail-tip b {
-  display: block;
-  color: var(--text);
-  margin-bottom: 3px;
-  font-size: 12.5px;
 }
 .work {
   margin-left: 232px;
@@ -126,9 +94,6 @@
   margin-bottom: 22px;
   flex-wrap: wrap;
 }
-.pagehead-copy .tag {
-  margin-bottom: 10px;
-}
 .pagehead h1 {
   font-size: clamp(28px, 3.4vw, 38px);
   text-transform: uppercase;
@@ -143,16 +108,4 @@
   align-items: center;
   gap: 12px;
   flex-wrap: wrap;
-}
-.pill {
-  display: inline-flex;
-  align-items: center;
-  min-height: 32px;
-  padding: 4px 12px;
-  border: 2px solid var(--border);
-  border-radius: 999px;
-  background: var(--card);
-  box-shadow: 2px 2px 0 var(--hard);
-  font-size: 12.5px;
-  font-weight: 700;
 }

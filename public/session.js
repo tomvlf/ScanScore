@@ -48,7 +48,7 @@ const roomSession = {
       body: JSON.stringify({ code })
     });
     if (response.status === 403)
-      throw Error('De koppelcode is ongeldig, verlopen of al gebruikt. Vraag de spelmeester om een nieuwe code.');
+      throw Error('De koppelcode is ongeldig, verlopen of al gebruikt. Vraag de quizmaster om een nieuwe code.');
     if (response.status === 429) throw Error('Te veel pogingen. Probeer het later opnieuw.');
     if (!response.ok) throw Error('Koppelen kon niet worden verwerkt. Probeer opnieuw.');
     return response.json();
@@ -136,7 +136,7 @@ const roomSession = {
   },
   async logoutAll() {
     const response = await fetch('/api/session/all', { method: 'DELETE', credentials: 'same-origin' });
-    if (!response.ok) throw Error('Sessies konden niet worden ingetrokken.');
+    if (!response.ok) throw Error('Afmelden is niet gelukt. Probeer opnieuw.');
   },
   /* Ends only the session of this page: signing out the host controls leaves a
      big screen in the same browser connected, and the other way round. */

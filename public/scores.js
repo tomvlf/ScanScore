@@ -120,7 +120,7 @@ function renderScores(state, view, list, table, from = 0) {
       <b class="scorepoints">${formatPoints(player.score)}</b>
     </li>`;
       })
-      .join('') || '<li class="empty">Nog geen deelnemers</li>';
+      .join('') || '<li class="empty">Nog geen spelers</li>';
   setMeters(list, '.score-meter i');
 
   const questions = state.game?.questions || [];

@@ -32,10 +32,6 @@
   padding: 28px;
   box-shadow: 0 30px 80px -20px rgba(0, 0, 0, 0.8);
 }
-.displayauth .tag {
-  color: var(--gold);
-  border-color: rgba(217, 164, 33, 0.5);
-}
 .displayauth h1 {
   font-size: 30px;
   text-transform: uppercase;
@@ -416,9 +412,6 @@
 .question-preview-title {
   flex: 1;
   min-width: 140px;
-}
-.question-preview-title .tag {
-  margin-bottom: 6px;
 }
 .question-preview-title h2 {
   font-size: 20px;

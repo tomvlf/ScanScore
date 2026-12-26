@@ -1,41 +1,41 @@
 # ScoreScan
 
-**Scan fysieke QR-kaarten, ken automatisch punten toe en toon het klassement live op een tweede scherm.**
+**Scan fysieke QR-kaarten, ken automatisch punten toe en toon de stand live op een tweede scherm.**
 
-ScoreScan is een selfhosted webapp voor quizzen, spellen en activiteiten waarbij deelnemers een persoonlijke QR-code gebruiken. De spelmeester scant de winnaars van iedere vraag; de server verdeelt de puntenpot gelijk en werkt het publieke scorebord onmiddellijk bij.
+ScoreScan is een selfhosted webapp voor quizzen, spellen en activiteiten waarbij spelers een persoonlijke QR-code gebruiken. De quizmaster scant de winnaars van iedere vraag; de server verdeelt de puntenpot gelijk en werkt het grote scherm onmiddellijk bij.
 
 ## Wat kun je ermee?
 
 - quizzen maken met eigen vragen, antwoorden, afbeeldingen en punten per vraag;
 - elke ruimte, nieuw of bestaand, krijgt de premade quiz **Trivia Time** (71 meerkeuzevragen met afbeeldingen, inclusief antwoorden);
 - dezelfde quiz hergebruiken voor meerdere spelsessies;
-- deelnemers of ploegen aan een fysieke QR-kaart koppelen;
+- spelers of ploegen aan een fysieke QR-kaart koppelen;
 - winnaars scannen met de camera van een smartphone;
 - één sessie tegelijk in een ruimte spelen;
-- deelnemers en hun QR-koppelingen tussen spellen behouden;
+- spelers en hun QR-koppelingen tussen spellen behouden;
 - de puntenpot per vraag gelijk verdelen over alle gescande winnaars;
-- de vraag met afbeelding tonen op het bedieningsscherm en het publieke scherm;
+- de vraag met afbeelding tonen op het bedieningsscherm en het grote scherm;
 - eerdere vragen tijdens het spel corrigeren;
 - totalen of punten per vraag bekijken;
 - gestopte spellen als historiek bewaren;
-- het klassement live tonen op een laptop, tv of beamer;
+- de stand live tonen op een laptop, tv of beamer;
 - alles op je eigen server hosten.
 
 ## Hoe werkt een spel?
 
-1. De spelmeester maakt een beveiligde ruimte, een quiz met vragen en afbeeldingen, en koppelt de deelnemers aan hun QR-kaarten.
-2. Bij de start kiest de spelmeester de quiz. De punten per vraag komen uit de quiz; bij een snel spel zonder quiz stelt hij één puntenpot in.
+1. De quizmaster maakt een beveiligde ruimte, een quiz met vragen en afbeeldingen, en koppelt de spelers aan hun QR-kaarten.
+2. Bij de start kiest de quizmaster de quiz. De punten per vraag komen uit de quiz; bij een snel spel zonder quiz stelt hij één puntenpot in.
 3. Iedere vraag toont de tekst en afbeelding op het bedieningsscherm. De winnaars worden gescand en de pot wordt live gelijk onder hen verdeeld.
-4. Eén rode knop leidt de ronde: **Toon antwoord**, **Toon stand**, **Volgende vraag**. Na de laatste vraag rondt de spelmeester de quiz af.
+4. Eén rode knop leidt de ronde: **Toon antwoord**, **Toon stand**, **Volgende vraag**. Na de laatste vraag rondt de quizmaster de quiz af.
 5. Eerdere vragen zijn tijdens het spel opnieuw te openen om winnaars te corrigeren.
-6. Het publieke scherm volgt de rode knop vanzelf, ook op een ander toestel. Het toont de vraag, het antwoord of de stand.
+6. Het grote scherm volgt de rode knop vanzelf, ook op een ander toestel. Het toont de vraag, het antwoord of de stand.
 
 ## Opbouw
 
 ScoreScan gebruikt twee productieservices:
 
 - **app**: de webinterface en server-authoritative spellogica;
-- **db**: PostgreSQL voor spelruimtes, deelnemers, score-events en auditgegevens;
+- **db**: PostgreSQL voor spelruimtes, spelers, score-events en auditgegevens;
 - **privilege-test**: controleert dat de runtimegebruiker geen schemawijzigingen kan uitvoeren.
 
 De applicatie gebruikt een afzonderlijke, beperkt bevoegde databasegebruiker. PostgreSQL is alleen bereikbaar via het interne Docker-netwerk.
@@ -211,12 +211,12 @@ Open je publieke ScoreScan-adres en doorloop deze controle:
 
 1. Maak een tijdelijke spelruimte.
 2. Bewaar de gekozen ruimtenaam en het wachtwoord.
-3. Controleer dat je automatisch als spelmeester bent aangemeld.
-4. Registreer drie testdeelnemers en start een spel met een puntenpot van 50.
+3. Controleer dat je automatisch als quizmaster bent aangemeld.
+4. Registreer drie testspelers en start een spel met een puntenpot van 50.
 5. Scan twee winnaars en controleer dat zij elk 25 punten krijgen.
 6. Scan een derde winnaar en controleer dat de punten herverdelen naar circa 16,67 per speler.
 7. Open vraag 1 opnieuw, verwijder een winnaar en controleer de herverdeling.
-8. Koppel het publieke scorebord met **Scherm koppelen** en een eenmalige code, en ga met de rode knop van **Toon antwoord** naar **Toon stand** en **Volgende vraag**.
+8. Koppel het grote scherm met **Verbinden > Toon koppelcode**, en ga met de rode knop van **Toon antwoord** naar **Toon stand** en **Volgende vraag**.
 9. Stop het spel en start een nieuw spel; de spelers blijven, de nieuwe scores beginnen op nul.
 
 ---
@@ -232,11 +232,11 @@ Open je publieke ScoreScan-adres en doorloop deze controle:
 5. Voeg vragen toe, verplaats ze met de pijlen of verwijder ze. Kies **Quiz opslaan**.
 6. Een quiz blijft bewerkbaar en is opnieuw te spelen. Een gestarte sessie houdt een snapshot van de vraagteksten, antwoorden, afbeelding en punten, zodat spelhistoriek nooit verandert.
 
-Het antwoord is alleen op het bedieningsscherm zichtbaar. Met **Toon antwoord** toont de quizmaster het op het publieke scherm; **Menu > Antwoord verbergen** haalt het weer weg. Bij een meerkeuzevraag licht de juiste keuze op. Zet de keuzes daarvoor onderaan de vraagtekst, elk op een eigen regel met `1.`, `2.`, … of `a)`, `b)`, …, en vul als antwoord de tekst van de juiste keuze in.
+Het antwoord is alleen op het bedieningsscherm zichtbaar. Met **Toon antwoord** toont de quizmaster het op het grote scherm; **Menu > Antwoord verbergen** haalt het weer weg. Bij een meerkeuzevraag licht de juiste keuze op. Zet de keuzes daarvoor onderaan de vraagtekst, elk op een eigen regel met `1.`, `2.`, … of `a)`, `b)`, …, en vul als antwoord de tekst van de juiste keuze in.
 
 Start een sessie met **Start** op de quizkaart, of kies de quiz op **Spelen**. De spelers, QR-kaarten en het scoreverloop werken zoals bij een snel spel.
 
-Elke nieuwe ruimte start automatisch met de premade quiz **Trivia Time**: 71 meerkeuzevragen uit de thema's dieren, logo's, showbizz, sport, lichaam, kunst en afkortingen, elk met een afbeelding en 10 punten. De juiste antwoorden zijn alleen op het bedieningsscherm zichtbaar en kunnen met **Toon antwoord** op het publieke scherm worden onthuld. De quiz is net als elke andere quiz bewerkbaar, exporteerbaar en verwijderbaar. Bestaande ruimtes krijgen de quiz één keer, bij de eerstvolgende aanmelding van de quizmaster; verwijder je hem, dan komt hij niet terug. De meegeleverde afbeeldingen tellen niet mee voor de opslaglimiet.
+Elke nieuwe ruimte start automatisch met de premade quiz **Trivia Time**: 71 meerkeuzevragen uit de thema's dieren, logo's, showbizz, sport, lichaam, kunst en afkortingen, elk met een afbeelding en 10 punten. De juiste antwoorden zijn alleen op het bedieningsscherm zichtbaar en kunnen met **Toon antwoord** op het grote scherm worden onthuld. De quiz is net als elke andere quiz bewerkbaar, exporteerbaar en verwijderbaar. Bestaande ruimtes krijgen de quiz één keer, bij de eerstvolgende aanmelding van de quizmaster; verwijder je hem, dan komt hij niet terug. De meegeleverde afbeeldingen tellen niet mee voor de opslaglimiet.
 
 ## Installeren als Android-app
 
@@ -289,29 +289,29 @@ scherm in dezelfde browser blijft gekoppeld tot je daar op **Ontkoppelen** klikt
 Gebruik dit op gedeelde apparaten; privévensters en het wissen van cookies kunnen
 de aanmelding eerder verwijderen.
 
-Onder **Meer** kun je het gedeelde wachtwoord wijzigen of alle actieve sessies
-intrekken. Beide acties vereisen een geldige host-sessie. Een wachtwoordwijziging
+Tik op de naam van de ruimte en kies **Instellingen** om het gedeelde wachtwoord te
+wijzigen of alle toestellen af te melden. Beide acties vereisen een geldige host-sessie. Een wachtwoordwijziging
 trekt alle bestaande host- en displaysessies en open koppelcodes onmiddellijk in.
 
-## Deelnemers registreren en beheren
+## Spelers registreren en beheren
 
-1. Open **Deelnemers**.
+1. Open **Spelers** en kies **Speler toevoegen**, of kies **Toevoegen** op het startscherm.
 2. Vul de naam in en kies **Persoon** of **Ploeg**.
-3. Kies **Camera openen en QR koppelen** en scan de persoonlijke QR-code.
+3. Kies **QR-kaart koppelen** en scan de persoonlijke QR-code.
 
 Bij het wisselen van scherm stopt de actieve scanner, zodat de puntenscanner
 en de spelersscanner de camera niet tegelijk vasthouden. Start de gewenste
 scanner opnieuw op het nieuwe scherm. Cameraproblemen blijven bij de
 spelersscanner zichtbaar; controleer bij een blokkering de cameratoestemming
 in de site-instellingen van je browser en gebruik het HTTPS-adres van de app.
-Een deelnemer kan vóór, tijdens of na een spel worden toegevoegd. Verwijderen
-haalt de deelnemer uit de ruimte; reeds behaalde scores blijven in de
+Een speler kan vóór, tijdens of na een spel worden toegevoegd. Verwijderen
+haalt de speler uit de ruimte; reeds behaalde scores blijven in de
 spelhistoriek staan. Een vrijgekomen QR-code kan opnieuw worden gekoppeld.
 
 ## Spelen en punten verdelen
 
 Tijdens een spel staat alles op één scherm: de vraag met het juiste antwoord, de
-camera, de winnaars en één rode knop. Die knop leidt de ronde en het publieke scherm
+camera, de winnaars en één rode knop. Die knop leidt de ronde en het grote scherm
 volgt: **Toon antwoord**, **Toon stand**, **Volgende vraag**. Met **Stand overslaan**
 ga je meteen verder. Op een laptop werkt ook de spatiebalk. Scannen kan in elke stap
 en de camera blijft aan bij de volgende vraag.
@@ -320,7 +320,7 @@ Al het andere zit achter **Menu**: winnaars verwijderen, de taal van het publiek
 scherm, een andere vraag, de andere pagina's en het spel stoppen. Een snel spel zonder
 quiz toont altijd de stand en heeft alleen **Volgende vraag**.
 
-1. Open **Spelen** en kies een quiz, of laat de quiz leeg voor een snel spel met één puntenpot.
+1. Open **Spelen**. De eerste quiz staat al gekozen; kies een andere, of **Snel spel zonder quiz** met één puntenpot. Kies **Quiz starten** of **Spel starten**.
 2. De actieve vraag met afbeelding en tekst staat boven de scanner. Scan iedere
    winnaar van de huidige vraag. Iedere geldige scan krijgt aanvankelijk de
    volledige pot; de app herberekent de gelijke aandelen onmiddellijk zodra er
@@ -335,31 +335,30 @@ quiz toont altijd de stand en heeft alleen **Volgende vraag**.
 6. Rond de quiz af wanneer het afgelopen is. Een nieuwe sessie begint met nul
    punten; spelers, QR-koppelingen en eerdere spelresultaten blijven bewaard.
 
-## Publiek scorebord openen
+## Groot scherm openen
 
-Op het toestel waarop je aangemeld bent, klik je onder **Meer** op **Groot scherm
-openen**. Het scherm koppelt zichzelf en je blijft aangemeld; sleep het venster naar
+Kies op het startscherm **Verbinden** en dan **Groot scherm openen**. Later vind je dat
+venster ook in het menu achter de ruimtenaam. Het scherm koppelt zichzelf en je blijft aangemeld; sleep het venster naar
 de aangesloten tv of beamer.
 
-Open op een ander toestel dit adres, of klik op het startscherm op **Dit toestel is
+Open op een ander toestel dit adres, of klik op het aanmeldscherm op **Dit toestel is
 het grote scherm**:
 
 ```text
 https://quiz.jouwdomein.be/scoreboard.html
 ```
 
-Klik op het bedieningsscherm onder **Meer > Publiek scorebord** op **Scherm
-koppelen** en vul de getoonde code van 8 tekens in op het scorescherm. De code
+Kies op het bedieningsscherm in hetzelfde venster **Toon koppelcode** en vul de getoonde code van 8 tekens in op het andere toestel. De code
 is 10 minuten geldig en werkt één keer; vraag desgewenst een nieuwe code aan.
 De scoreboardsessie is aan de `display`-rol gebonden en kan niet zonder een
 nieuwe aanmelding naar een host-sessie worden omgezet. Ook dit scherm blijft na
-vernieuwen of heropenen aangemeld. Het scorebord kan
-geen deelnemers of scores wijzigen.
+vernieuwen of heropenen aangemeld. Het grote scherm kan
+geen spelers of scores wijzigen.
 
-Het publieke scherm toont altijd één ding: de naam van de ruimte (vóór een
+Het grote scherm toont altijd één ding: de naam van de ruimte (vóór een
 spel), de vraag of de punten. De rode knop op **Spelen** wisselt daartussen; zelf
-kiezen kan onder **Menu**. Daar kiest de quizmaster ook welke taal het publieke scherm
-toont: de eerste taal, de tweede taal of beide. Het publieke scherm volgt die
+kiezen kan onder **Menu**. Daar kiest de quizmaster ook welke taal het grote scherm
+toont: de eerste taal, de tweede taal of beide. Het grote scherm volgt die
 keuzes direct, ook op een ander toestel. In de vraagweergave vullen de afbeelding,
 de vraag en de keuzes het volledige scherm; alleen het vraagnummer staat klein in
 de hoek. De puntenweergave toont plaats, naam en punten, en wat de huidige vraag
@@ -454,7 +453,7 @@ Voor productiegebruik:
 - Auditgebeurtenissen worden bewaard gedurende 90 dagen. Plan dagelijks
   `./scripts/retention.sh` via cron op de host; de app-databaserol kan
   auditrijen alleen toevoegen, nooit wissen of wijzigen.
-- Een volledige ruimte met alle deelnemers, spellen, quizzen en afbeeldingen
+- Een volledige ruimte met alle spelers, spellen, quizzen en afbeeldingen
   verwijder je met `./scripts/purge-room.sh '<ruimtenaam>'`. Auditrijen blijven
   geanonimiseerd (zonder ruimteverwijzing) bewaard tot de bewaartermijn
   verstrijkt.
@@ -495,7 +494,7 @@ docker compose logs --tail=100 db
 Controleer ook of de reverse proxy WebSocket-upgrades doorstuurt en of `ALLOWED_ORIGINS` exact overeenkomt met het publieke adres.
 
 Valt de verbinding tijdens een spel weg, dan verbinden het bedieningsscherm en
-het scorebord automatisch opnieuw. De server houdt stille verbindingen elke 25
+het grote scherm automatisch opnieuw. De server houdt stille verbindingen elke 25
 seconden actief; stel de time-out van de reverse proxy voor WebSockets daarom op
 minstens 60 seconden in (bijvoorbeeld `proxy_read_timeout 60s` in nginx). De
 melding `db_connection_lost` of `http_error` in het applog wijst op een

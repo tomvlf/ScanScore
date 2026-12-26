@@ -172,7 +172,7 @@ $('#pair').onclick = async () => {
             send({ type: 'player.add', name, playerType, code });
             $('#playerName').value = '';
             $('#pairStatus').textContent = 'QR-code gescand en verzonden.';
-            toast('QR-code verzonden. Controleer de deelnemerslijst.');
+            toast(`QR-kaart gescand. ${name} wordt toegevoegd.`);
           }).catch(error => {
             $('#pairStatus').textContent = cameraError(error);
           });

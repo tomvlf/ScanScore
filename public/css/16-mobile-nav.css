@@ -9,15 +9,16 @@
     padding-bottom: 76px;
   }
   body > header {
-    flex-wrap: wrap;
-    row-gap: 8px;
     padding: 10px 14px;
   }
-  .brand-copy small {
-    max-width: 54vw;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
+  .brand-name {
+    display: none;
+  }
+  .start-list {
+    padding: 0 16px 16px;
+  }
+  .start-row {
+    padding: 14px 0;
   }
   .fullscreen-label {
     display: none;
@@ -89,9 +90,6 @@
     border: none;
     border-top: 2.5px solid var(--border);
   }
-  .twocards {
-    grid-template-columns: 1fr;
-  }
   .editor-question {
     grid-template-columns: 1fr;
   }
@@ -107,14 +105,40 @@
     grid-template-columns: 1fr;
     max-width: none;
   }
-  .game-start-row .field {
-    width: 100%;
+  /* The first three as lines like the rest of the list. */
+  .podium {
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+  .podium-card {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 9px 14px;
+    text-align: left;
+  }
+  .podium-medal {
+    position: static;
+    transform: none;
+    flex: none;
+  }
+  .podium-avatar {
+    width: 32px;
+    height: 32px;
+    flex-basis: 32px;
+    margin: 0;
+    font-size: 11px;
+  }
+  .podium-points {
+    margin: 0 0 0 auto;
+    font-size: 19px;
+  }
+  .podium-sub,
+  .podium-bar {
+    display: none;
   }
   .score-toolbar .field {
     width: 100%;
-  }
-  .score-toolbar .muted {
-    margin-left: 0;
   }
   body.playing {
     padding-bottom: 0;

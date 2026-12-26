@@ -8,7 +8,7 @@
    lanes (send, toast, displayUrl, ...) resolve at runtime, after every script
    has loaded. */
 
-/* Public screen mode switch: klassement or vraag + beeld. */
+/* Big screen mode switch: the standings or the question. */
 $$('[data-display-mode]').forEach(button => {
   button.onclick = () => {
     if (!state || state.displayMode === button.dataset.displayMode) return;
@@ -16,7 +16,7 @@ $$('[data-display-mode]').forEach(button => {
   };
 });
 
-/* Public screen language switch: primary, secondary or both. */
+/* Big screen language switch: primary, secondary or both. */
 $$('[data-display-language]').forEach(button => {
   button.onclick = () => {
     if (!state || state.displayLanguage === button.dataset.displayLanguage) return;
@@ -24,20 +24,56 @@ $$('[data-display-language]').forEach(button => {
   };
 });
 
-/* Meer page: copy the link to the public scoreboard. */
+/* ---------- Connecting a big screen ---------- */
+
+function screenState() {
+  if (bigScreens === null) return '';
+  if (!bigScreens) return 'Nog niet verbonden';
+  return bigScreens === 1 ? 'Verbonden' : `${bigScreens} schermen verbonden`;
+}
+
+function renderScreens() {
+  const connected = bigScreens > 0;
+  $$('[data-screen-state]').forEach(element => (element.textContent = screenState()));
+  $('#startScreenRow').classList.toggle('ready', connected);
+  $('#startScreen').textContent = connected ? 'Nog een' : 'Verbinden';
+}
+
+/* The server tells how many big screens are connected. When one arrives while
+   its dialog is open, the job is done: close it. */
+function screensChanged(connected) {
+  const arrived = bigScreens !== null && connected > bigScreens;
+  bigScreens = connected;
+  render();
+  if (arrived && $('#screenDialog').open) {
+    $('#screenDialog').close();
+    toast('Het grote scherm is verbonden.');
+  }
+}
+
+function openScreens() {
+  for (const id of ['gameMenu', 'roomMenu']) $('#' + id).close?.();
+  // A code works once, so an old one must not wait here.
+  $('#pairCodeBox').classList.add('hidden');
+  $('#pairScreenHint').classList.add('hidden');
+  $('#screenDialog').showModal?.();
+}
+$$('[data-open-screens]').forEach(button => (button.onclick = openScreens));
+
+/* Copy the address of the big screen. */
 $('#copyDisplay').onclick = () => {
   const url = displayUrl();
   if (navigator.clipboard?.writeText) {
     navigator.clipboard
       .writeText(url)
-      .then(() => toast('Link naar het scorebord gekopieerd.'))
+      .then(() => toast('Adres gekopieerd.'))
       .catch(() => toast(url));
   } else {
     toast(url);
   }
 };
 
-/* Meer page (P3-3): pair a public screen with a one-time code instead of the
+/* P3-3: pair a big screen with a one-time code instead of the
    room password. The code expires after 10 minutes and works once; a password
    rotation or "log out everywhere" invalidates open codes. */
 $('#pairScreen').onclick = async () => {
@@ -50,7 +86,7 @@ $('#pairScreen').onclick = async () => {
     const { code, expiresIn } = await response.json();
     $('#pairCodeValue').textContent = code;
     box.classList.remove('hidden');
-    hint.textContent = `De code is ${Math.round(expiresIn / 60)} minuten geldig en werkt één keer. Voer hem in op het scorescherm.`;
+    hint.textContent = `De code is ${Math.round(expiresIn / 60)} minuten geldig en werkt één keer. Vul hem in op het andere toestel.`;
     hint.classList.remove('hidden');
   } catch (error) {
     toast(error.message);

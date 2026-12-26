@@ -23,7 +23,6 @@
   background: var(--card);
   border: 2px solid var(--border);
   border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-card);
 }
 .quiz-card-head {
   display: flex;
@@ -47,6 +46,7 @@
   margin-top: 4px;
 }
 .quiz-card-tools {
+  margin-left: auto;
   display: flex;
   gap: 6px;
 }
@@ -56,19 +56,17 @@
 .quiz-thumbs {
   display: flex;
   gap: 8px;
-  flex-wrap: wrap;
 }
 .quiz-thumbs img {
-  width: 64px;
-  height: 48px;
+  width: 56px;
+  height: 42px;
   object-fit: cover;
   border: 2px solid var(--border);
   border-radius: var(--btn-radius);
-  box-shadow: 2px 2px 0 var(--hard);
 }
 .more-thumb {
-  width: 64px;
-  height: 48px;
+  width: 56px;
+  height: 42px;
   display: grid;
   place-items: center;
   border: 2px dashed var(--border-soft);
@@ -82,7 +80,7 @@
   gap: 8px;
 }
 .quiz-actions .primary,
-.quiz-actions button {
+.quiz-actions .secondary {
   min-height: 40px;
   padding: 8px 14px;
   font-size: 13.5px;
@@ -101,9 +99,6 @@
 .quiz-editor-head > div {
   flex: 1;
   min-width: 140px;
-}
-.quiz-editor-head .tag {
-  margin-bottom: 6px;
 }
 .quiz-editor-head h2 {
   font-size: 22px;
@@ -143,7 +138,6 @@
   border: 2px solid var(--border);
   border-radius: var(--radius-lg);
   background: var(--card);
-  box-shadow: 3px 3px 0 var(--hard);
   position: relative;
 }
 .editor-number {

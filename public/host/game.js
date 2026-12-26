@@ -19,7 +19,7 @@ function canScore() {
 
 function gameAction(type, extra = {}) {
   if (!canScore()) {
-    toast('Open eerst het actieve spel.');
+    toast('Open eerst het lopende spel.');
     return false;
   }
   return send({ type, gameId: state.game.id, questionId: currentQuestion().id, ...extra });
@@ -27,20 +27,25 @@ function gameAction(type, extra = {}) {
 
 /* ---------- Game-start form ---------- */
 
+/* The first quiz is chosen in advance: that is the usual game. Picking a quick
+   game by hand stays picked. */
+let quickGame = false;
+
 function renderQuizPicker() {
   const select = $('#quizSelect');
   if (!select) return;
   const previous = select.value;
   const quizzes = state?.quizzes || [];
   select.innerHTML =
-    '<option value="">Snel spel zonder quiz</option>' +
     quizzes
       .map(
         quiz =>
           `<option value="${quiz.id}">${scoreEscape(quiz.title)} · ${quiz.questions.length} ${quiz.questions.length === 1 ? 'vraag' : 'vragen'}</option>`
       )
-      .join('');
-  select.value = quizzes.some(quiz => quiz.id === previous) ? previous : '';
+      .join('') + '<option value="">Snel spel zonder quiz</option>';
+  select.value = quizzes.some(quiz => quiz.id === previous)
+    ? previous
+    : (!quickGame && quizzes.find(quiz => quiz.questions.length)?.id) || '';
   updateGameFormMode();
 }
 
@@ -50,20 +55,14 @@ function updateGameFormMode() {
   const quiz = (state?.quizzes || []).find(entry => entry.id === select.value);
   $('#gameForm').classList.toggle('quiz-mode', !!quiz);
   $('#pointsField').classList.toggle('hidden', !!quiz);
-  $('#presets').classList.toggle('hidden', !!quiz);
   const points = $('#pointsPerQuestion');
   points.disabled = !!quiz;
   points.required = !quiz;
   $('#startGameLabel').textContent = quiz ? 'Quiz starten' : 'Spel starten';
-  if (quiz) {
-    const total = quiz.questions.reduce((sum, question) => sum + question.points, 0);
-    $('#quizHint').textContent =
-      `${quiz.questions.length} ${quiz.questions.length === 1 ? 'vraag' : 'vragen'} · ${formatPoints(total)} punten in totaal. De punten per vraag komen uit de quiz.`;
-  } else {
-    $('#quizHint').textContent = (state?.quizzes || []).length
-      ? 'Kies een quiz, of laat dit leeg voor een snel spel zonder voorbereide vragen.'
-      : 'Nog geen quizzen. Maak er een via Quizzen, of start hier een snel spel.';
-  }
+  $('#startQuizRow').classList.toggle('ready', !!quiz || !!points.value);
+  $('#quizHint').textContent = quiz
+    ? `${formatPoints(quiz.questions.reduce((sum, question) => sum + question.points, 0))} punten te verdienen`
+    : 'Je stelt de vragen zelf. De winnaars van een vraag delen de punten.';
 }
 
 /* ---------- The round ---------- */
@@ -145,10 +144,11 @@ function renderPlay(game, question) {
   $('#console').classList.toggle('hidden', !editable);
   $('#playHead').classList.toggle('hidden', !!state.activeGameId);
   $('#gameForm').classList.toggle('hidden', !!state.activeGameId);
-  $('#gameStatus').textContent =
-    game?.endedAt && !game.legacy
-      ? `${game.quizTitle ? `“${game.quizTitle}”` : 'Het vorige spel'} is afgelopen. De stand vind je onder Scores.`
-      : 'Kies een quiz, of speel zonder voorbereide vragen.';
+  const finished = !!game?.endedAt && !game.legacy;
+  $('#gameStatus').textContent = finished
+    ? `${game.quizTitle ? `“${game.quizTitle}”` : 'Het vorige spel'} is afgelopen.`
+    : '';
+  $('#lastScores').classList.toggle('hidden', !finished);
   $('#returnToGame').classList.toggle('hidden', !state.activeGameId || editable);
   $('#liveBanner').classList.toggle('hidden', !state.activeGameId || editable);
   updatePlaying();
@@ -187,7 +187,7 @@ function renderRoundButton(game, question) {
   $('#next').disabled = !canScore();
   $('#skipStandings').classList.toggle('hidden', step !== 'standings' || last);
   const shown = { answer: 'vraag', standings: question?.answer ? 'vraag met antwoord' : 'vraag' }[step] || 'stand';
-  $('#tvState').textContent = `Groot scherm: ${shown}`;
+  $('#tvState').textContent = `Groot scherm: ${bigScreens === 0 ? 'niet verbonden' : shown}`;
 }
 
 /* The question as the host reads it. The right choice is marked at once: only
@@ -297,11 +297,17 @@ $('#gameForm').onsubmit = event => {
     $('#pointsPerQuestion').value = '';
 };
 
-$('#quizSelect').onchange = updateGameFormMode;
+$('#pointsPerQuestion').oninput = updateGameFormMode;
+
+$('#quizSelect').onchange = () => {
+  quickGame = !$('#quizSelect').value;
+  updateGameFormMode();
+};
 
 $$('[data-points]').forEach(button => {
   button.onclick = () => {
     $('#pointsPerQuestion').value = button.dataset.points;
+    updateGameFormMode();
     $('#pointsPerQuestion').focus();
   };
 });
@@ -339,9 +345,6 @@ document.addEventListener?.('keydown', event => {
 
 $('#openMenu').onclick = () => $('#gameMenu').showModal?.();
 $('#closeMenu').onclick = () => $('#gameMenu').close?.();
-$('#gameMenu').onclick = event => {
-  if (event.target === $('#gameMenu')) $('#gameMenu').close();
-};
 
 function selectQuestion(targetQuestionId) {
   if (gameAction('question.select', { targetQuestionId })) $('#gameMenu').close?.();
@@ -370,11 +373,6 @@ $('#revealAnswer').onclick = () => {
 $('#winners').onclick = event => {
   const button = event.target.closest('[data-remove-winner]');
   if (button) gameAction('winner.remove', { playerId: button.dataset.removeWinner });
-};
-
-$('#viewGame').onclick = () => {
-  send({ type: 'game.select', gameId: $('#gameHistory').value });
-  page('scores');
 };
 
 $('#returnToGame').onclick = () => send({ type: 'game.select', gameId: null });
