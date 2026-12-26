@@ -533,3 +533,61 @@ test('scoreboard shows an invalid pairing code and returns to the form when a se
   assert.equal(expired.$('#board').classList.contains('hidden'), true);
   assert.match(expired.$('#authMessage').textContent, /koppeling is verlopen/);
 });
+
+const themed = (current, extra = {}) => ({
+  id: 'g1',
+  question: current,
+  questions: [
+    { ...choice, id: 'r1', ordinal: 1, roundTitle: '<Film>', roundTitleAlt: 'Movies' },
+    { ...choice, id: 'r2', ordinal: 2 },
+    { ...choice, id: 'r3', ordinal: 3, roundTitle: 'Muziek' }
+  ],
+  ...extra
+});
+
+test('the big screen shows the theme of the current round and nothing else', async () => {
+  const app = await pairedBoard();
+  const hidden = id => app.$(id).classList.contains('hidden');
+  app.show({ displayMode: 'round', displayLanguage: 'both', game: themed(2), players: [lena] });
+  assert.equal(hidden('#roundStage'), false);
+  assert.ok(['#questionStage', '#standings', '#podiumStage', '#title'].every(hidden));
+  assert.equal(app.$('#roundNumber').textContent, 'Ronde 1 van 2');
+  assert.equal(app.$('#roundTitle').textContent, '<Film>');
+  assert.equal(app.$('#roundTitleAlt').textContent, 'Movies');
+  app.show({ displayMode: 'round', displayLanguage: 'secondary', game: themed(3), players: [lena] });
+  assert.equal(app.$('#roundTitle').textContent, 'Muziek', 'without a translation the first language stays');
+  app.show({ displayMode: 'round', game: { id: 'g1', question: 1, questions: [choice] }, players: [lena] });
+  assert.equal(hidden('#roundStage'), true, 'a quiz without rounds has no theme to show');
+});
+
+test('the podium shows the first three places, with shared steps for ties', async () => {
+  const app = await pairedBoard();
+  const player = (name, score) => ({ id: name, name, score });
+  const steps = () =>
+    [...app.$('#podiumSteps').innerHTML.matchAll(/<li class="step-(\d)([\s\S]*?)<\/li>/g)].map(([, place, html]) => [
+      Number(place),
+      [...html.matchAll(/podium-(?:player|more)">([^<]*)</g)].map(match => match[1])
+    ]);
+  const show = (players, game = themed(2)) => app.show({ displayMode: 'podium', game, players });
+
+  show([player('Dirk', 5), player('Anna', 40), player('<b>Bram</b>', 30), player('Els', 20)]);
+  assert.equal(app.$('#standings').classList.contains('hidden'), true);
+  assert.equal(app.$('#podiumTitle').textContent, 'Top 3 na ronde 1');
+  assert.deepEqual(steps(), [
+    [2, ['&lt;b&gt;Bram&lt;/b&gt;']],
+    [1, ['Anna']],
+    [3, ['Els']]
+  ]);
+
+  show([player('Anna', 40), player('Bram', 40), ...[1, 2, 3, 4, 5].map(n => player(`Tafel ${n}`, 10))]);
+  assert.deepEqual(steps(), [
+    [1, ['Anna', 'Bram']],
+    [3, ['Tafel 1', 'Tafel 2', 'en 3 anderen']]
+  ]);
+
+  show([player('Anna', 40)], themed(3, { endedAt: '2026-01-01' }));
+  assert.equal(app.$('#podiumTitle').textContent, 'Eindstand');
+  show([player('Anna', 0)]);
+  assert.equal(app.$('#podiumStage').classList.contains('hidden'), true, 'no podium without points');
+  assert.equal(app.$('#standings').classList.contains('hidden'), false);
+});

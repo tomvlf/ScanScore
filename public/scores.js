@@ -54,6 +54,25 @@ function standings(state) {
   });
 }
 
+/* Rounds of a game. A question with a round title is the first of a round.
+   Returns the round the current question belongs to and whether that question is
+   the last one of it, or null for a game without rounds. */
+function roundInfo(game) {
+  const questions = game?.questions || [];
+  const starts = questions.filter(question => question.roundTitle);
+  if (!starts.length) return null;
+  const number = starts.filter(question => question.ordinal <= game.question).length;
+  const first = starts[number - 1];
+  const next = questions.find(question => question.ordinal === game.question + 1);
+  return {
+    number,
+    count: starts.length,
+    title: first?.roundTitle || '',
+    titleAlt: first?.roundTitleAlt || '',
+    isLastQuestion: next ? !!next.roundTitle : true
+  };
+}
+
 function placeLabel(rank, tied) {
   if (!rank) return 'Geen punten';
   const place = ['eerste', 'tweede', 'derde'][rank - 1];

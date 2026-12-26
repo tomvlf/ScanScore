@@ -58,6 +58,7 @@ Voer deze extra integratietest lokaal uit met Docker/PostgreSQL:
 - quizafbeelding uploaden, valideren, verkleinen en serveren;
 - quizsessie starten met eigen punten per vraag;
 - quizantwoorden die pas na onthulling door de quizmaster bij het display aankomen;
+- een nieuwe ronde die met haar thema opent, en het podium op het grote scherm;
 - laatste vraag afronden en `quiz_finished` weigeren;
 - een groot scherm koppelen via zijn QR-code, en die aanvraag intrekken met overal afmelden;
 - display aanmelden, de actieve vraag ontvangen en geen quizlijst ontvangen;

@@ -230,6 +230,7 @@ Open je publieke ScoreScan-adres en doorloop deze controle:
 3. Voeg per vraag een tekst in de eerste taal, een puntenwaarde en optioneel een vertaling in de tweede taal, een antwoord in beide talen en een afbeelding toe.
 4. Afbeeldingen mogen JPG, PNG of WebP zijn en maximaal 5 MB groot. De afbeelding wordt in de database bewaard en meegestuurd in back-ups. Elke ruimte heeft een opslaglimiet voor afbeeldingen: originelen en thumbnails samen maximaal 250 MB standaard (instelbaar met `ROOM_IMAGE_QUOTA_MB` in `.env`). Is die limiet bereikt, dan worden uploads, thumbnails en imports geweigerd zonder iets op te slaan.
 5. Voeg vragen toe, verplaats ze met de pijlen of verwijder ze. Kies **Quiz opslaan**.
+   - **Rondes (optioneel):** met **Ronde toevoegen** begin je een nieuwe ronde met een eigen thema, bijvoorbeeld *Film en televisie*. In een bestaande quiz kies je **Ronde hier** bij de vraag waarmee de ronde begint. Een ronde loopt tot de volgende begint; verplaats je vragen, dan blijft het begin van de ronde op zijn plaats.
 6. Een quiz blijft bewerkbaar en is opnieuw te spelen. Een gestarte sessie houdt een snapshot van de vraagteksten, antwoorden, afbeelding en punten, zodat spelhistoriek nooit verandert.
 
 Het antwoord is alleen op het bedieningsscherm zichtbaar. Met **Toon antwoord** toont de quizmaster het op het grote scherm; **Menu > Antwoord verbergen** haalt het weer weg. Bij een meerkeuzevraag licht de juiste keuze op. Zet de keuzes daarvoor onderaan de vraagtekst, elk op een eigen regel met `1.`, `2.`, … of `a)`, `b)`, …, en vul als antwoord de tekst van de juiste keuze in.
@@ -316,6 +317,12 @@ volgt: **Toon antwoord**, **Toon stand**, **Volgende vraag**. Met **Stand oversl
 ga je meteen verder. Op een laptop werkt ook de spatiebalk. Scannen kan in elke stap
 en de camera blijft aan bij de volgende vraag.
 
+Heeft de quiz rondes, dan begint elke ronde met een tussenscherm met het thema; **Toon
+vraag** gaat verder. Na de laatste vraag van een ronde wordt de rode knop **Toon podium**,
+met de top 3 in het groot, en daarna **Volgende ronde**. Je kunt het podium overslaan, of
+erna ook de volledige stand tonen. Bij gelijke punten delen spelers een trede. De laatste
+ronde eindigt met het podium van de eindstand.
+
 Al het andere zit achter **Menu**: winnaars verwijderen, de taal van het publieke
 scherm, een andere vraag, de andere pagina's en het spel stoppen. Een snel spel zonder
 quiz toont altijd de stand en heeft alleen **Volgende vraag**.
@@ -364,7 +371,7 @@ vernieuwen of heropenen aangemeld. Het grote scherm kan
 geen spelers of scores wijzigen.
 
 Het grote scherm toont altijd één ding: de naam van de ruimte (vóór een
-spel), de vraag of de punten. De rode knop op **Spelen** wisselt daartussen; zelf
+spel), het thema van een ronde, de vraag, het podium of de punten. De rode knop op **Spelen** wisselt daartussen; zelf
 kiezen kan onder **Menu**. Daar kiest de quizmaster ook welke taal het grote scherm
 toont: de eerste taal, de tweede taal of beide. Het grote scherm volgt die
 keuzes direct, ook op een ander toestel. In de vraagweergave vullen de afbeelding,

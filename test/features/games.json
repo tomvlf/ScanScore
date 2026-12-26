@@ -8,5 +8,7 @@
   "read-only previous games",
   "legacy score preservation",
   "quiz answers are snapshotted into the game session",
-  "the host reveals or hides the current question's answer with answer.reveal"
+  "the host reveals or hides the current question's answer with answer.reveal",
+  "a round opens with its theme on the big screen, in the same commit as its first question",
+  "the last question of a round leads to the podium, which can be skipped, and then to the next round"
 ]

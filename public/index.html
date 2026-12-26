@@ -496,9 +496,14 @@
                 </div>
                 <div id="quizQuestions" class="question-editor"></div>
                 <div class="quiz-editor-foot">
-                  <button id="addQuestion" class="secondary" type="button">
-                    <svg class="icon" aria-hidden="true"><use href="#i-plus" /></svg>Vraag toevoegen
-                  </button>
+                  <div>
+                    <button id="addQuestion" class="secondary" type="button">
+                      <svg class="icon" aria-hidden="true"><use href="#i-plus" /></svg>Vraag toevoegen
+                    </button>
+                    <button id="addRound" class="secondary" type="button">
+                      <svg class="icon" aria-hidden="true"><use href="#i-plus" /></svg>Ronde toevoegen
+                    </button>
+                  </div>
                   <p id="quizStatus" class="hint" role="status" aria-live="polite">
                     Elke vraag heeft een tekst in de eerste taal nodig; de vertaling en afbeelding zijn optioneel.
                   </p>
@@ -685,6 +690,8 @@
         <div class="segmented" role="group" aria-label="Weergave op het grote scherm">
           <button type="button" data-display-mode="question">Vraag</button>
           <button type="button" data-display-mode="scores">Stand</button>
+          <button type="button" data-display-mode="podium">Podium</button>
+          <button id="displayRound" class="hidden" type="button" data-display-mode="round">Ronde</button>
         </div>
         <div id="displayLanguageGroup" class="segmented hidden" role="group" aria-label="Taal op het grote scherm">
           <button type="button" data-display-language="primary" id="displayLanguagePrimary">Nederlands</button>

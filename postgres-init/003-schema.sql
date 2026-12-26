@@ -8,7 +8,7 @@ CREATE TABLE rooms(
  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
  slug varchar(40) NOT NULL UNIQUE CHECK(slug ~ '^[a-z0-9][a-z0-9_-]{2,39}$'),
  title varchar(80) NOT NULL CHECK(length(btrim(title)) BETWEEN 1 AND 80),
- display_mode varchar(10) NOT NULL DEFAULT 'scores' CHECK(display_mode IN ('scores','question')),
+ display_mode varchar(10) NOT NULL DEFAULT 'scores' CHECK(display_mode IN ('scores','question','round','podium')),
  display_language varchar(10) NOT NULL DEFAULT 'primary' CHECK(display_language IN ('primary','secondary','both')),
  login_name varchar(80) NOT NULL UNIQUE
   CHECK(length(login_name) BETWEEN 1 AND 80 AND login_name=lower(btrim(login_name))),
@@ -160,6 +160,9 @@ CREATE TABLE quiz_questions(
  layout varchar(12) NOT NULL DEFAULT 'stacked' CHECK(layout IN ('stacked','split','overlay','text')),
  points integer NOT NULL CHECK(points BETWEEN 1 AND 1000000),
  image_id uuid REFERENCES quiz_images(id) ON DELETE RESTRICT,
+ -- Set on the first question of a round: the theme shown before it.
+ round_title varchar(80) CHECK(round_title IS NULL OR length(btrim(round_title)) BETWEEN 1 AND 80),
+ round_title_alt varchar(80) CHECK(round_title_alt IS NULL OR length(btrim(round_title_alt)) BETWEEN 1 AND 80),
  UNIQUE(quiz_id,ordinal)
 );
 
@@ -194,6 +197,8 @@ CREATE TABLE game_questions(
  answer_alt varchar(500),
  layout varchar(12) CHECK(layout IN ('stacked','split','overlay','text')),
  image_id uuid REFERENCES quiz_images(id) ON DELETE RESTRICT,
+ round_title varchar(80),
+ round_title_alt varchar(80),
  UNIQUE(game_id,ordinal)
 );
 CREATE INDEX game_questions_image ON game_questions(image_id);

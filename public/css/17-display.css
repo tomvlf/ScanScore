@@ -235,6 +235,153 @@
   color: var(--gold);
 }
 
+/* round theme */
+.round-stage {
+  display: flex;
+  height: 100%;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 6vh 6vw;
+  text-align: center;
+}
+#roundNumber {
+  color: var(--gold);
+  font-family: var(--font-display);
+  font-size: min(4vw, 7vh);
+  font-weight: 700;
+}
+#roundTitle {
+  max-width: 100%;
+  margin-top: 2vh;
+  font-size: min(9.5vw, 17vh);
+  line-height: 1.04;
+  overflow-wrap: break-word;
+  text-wrap: balance;
+}
+#roundTitle.long {
+  font-size: min(6.4vw, 11.5vh);
+}
+#roundTitleAlt {
+  margin-top: 3vh;
+  color: var(--stage-muted);
+  font-size: min(4.4vw, 8vh);
+  line-height: 1.2;
+}
+
+/* podium: third place comes first, the winner last */
+.podium-stage {
+  display: flex;
+  height: 100%;
+  flex-direction: column;
+  padding: 5vh 5vw 0;
+  text-align: center;
+}
+#podiumTitle {
+  color: var(--stage-muted);
+  font-size: min(3.4vw, 6vh);
+}
+.podium-stage ol {
+  list-style: none;
+  flex: 1;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+.podium-stage li {
+  flex: 0 1 30vw;
+  min-width: 0;
+  margin: 0 0.6vw;
+  font-family: var(--font-display);
+  font-weight: 800;
+  animation: podium-in 0.6s ease-out backwards;
+}
+.podium-stage .step-2 {
+  animation-delay: 0.7s;
+}
+.podium-stage .step-1 {
+  animation-delay: 1.4s;
+}
+@keyframes podium-in {
+  from {
+    opacity: 0;
+    transform: translateY(12vh);
+  }
+}
+/* A single name may take two lines; tied names get one line each. */
+.podium-names span {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  overflow-wrap: break-word;
+  line-height: 1.12;
+}
+.podium-player {
+  font-size: min(3.8vw, 6.8vh);
+}
+.step-1 .podium-player {
+  color: var(--gold);
+  font-size: min(5vw, 9vh);
+}
+.podium-names span + span {
+  margin-top: 0.4vh;
+}
+.shared .podium-player {
+  display: block;
+  font-size: min(3vw, 5.4vh);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.podium-more {
+  color: var(--stage-muted);
+  font-size: min(2vw, 3.6vh);
+}
+.podium-score {
+  display: block;
+  margin: 0.6vh 0 1.6vh;
+  font-size: min(3vw, 5.4vh);
+  font-variant-numeric: tabular-nums;
+}
+.podium-step {
+  display: flex;
+  justify-content: center;
+  padding-top: 1.5vh;
+  height: 24vh;
+  border-radius: 1vw 1vw 0 0;
+  background: var(--stage-2);
+  border: 2px solid var(--stage-line);
+  border-bottom: 0;
+  color: var(--stage-muted);
+  font-size: min(8vw, 13vh);
+  line-height: 1;
+}
+.step-2 .podium-step {
+  height: 32vh;
+}
+.step-1 .podium-step {
+  height: 44vh;
+  background: var(--gold);
+  border-color: var(--gold);
+  color: #211d15;
+}
+
+@media (orientation: portrait) {
+  #podiumTitle {
+    font-size: 6vw;
+  }
+  .podium-player,
+  .step-1 .podium-player {
+    font-size: 5.2vw;
+  }
+  .podium-score {
+    font-size: 5vw;
+  }
+}
+
 /* question stage: --u and --stage-fit come from fitQuestionStage() (scores.js).
    The media gives way first, then the text shrinks. */
 .question-stage {

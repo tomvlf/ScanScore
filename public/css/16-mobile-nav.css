@@ -93,6 +93,9 @@
   .editor-question {
     grid-template-columns: 1fr;
   }
+  .editor-round .field {
+    grid-column: 1 / -1;
+  }
   .image-drop {
     width: 100%;
     height: 120px;

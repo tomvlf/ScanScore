@@ -20,7 +20,7 @@ Het grote scherm is een donkere stage die óf de vraag óf de punten toont.
   `<html data-theme="…">` gezet. De thema's zijn pure `html[data-theme='…']`-overrides van de primitieve
   tokens in `public/css/01-tokens.css`, dus alle componenten verkitualen mee. Het grote scherm is niet gethematiseerd.
 - **Groot scherm:** warm near-black (`#0e0c08`) met één ding tegelijk: de
-  ruimtenaam, de vraag of de punten. Geen kopbalk, keuzelijsten, labels, balken of
+  ruimtenaam, het rondethema, de vraag, het podium of de punten. Geen kopbalk, keuzelijsten, labels, balken of
   voettekst. Goud is voorbehouden aan de koploper en het juiste antwoord. Alles
   schaalt mee met het scherm (`--u`, `--stage-fit` en `--rows`) en niets scrolt.
 - **Typografie:** zelf-gehoste variable fonts (CSP `style-src 'self'` staat geen
@@ -63,7 +63,11 @@ Het grote scherm is een donkere stage die óf de vraag óf de punten toont.
 - **Spelen:** tijdens een spel vult de
   console het scherm en verdwijnt de navigatie: vraag met het juiste antwoord,
   camera, winnaars en één rode knop onderaan. De knop volgt uit de serverstatus
-  (`roundStep()`): Toon antwoord → Toon stand → Volgende vraag / Quiz afronden. De
+  (`roundStep()`): Toon antwoord → Toon stand → Volgende vraag / Quiz afronden. Met
+  rondes: Toon vraag na het thema, en Toon podium → Volgende ronde na de laatste vraag
+  van een ronde. Een ronde is geen apart object: `round_title` staat op haar eerste vraag
+  (`roundInfo()` in `scores.js`). De server zet het thema zelf klaar bij de overgang,
+  zodat de nieuwe vraag niet eerst flitst. De
   knop verspringt nooit van plaats. Alles wat niet elke ronde nodig is, zit in het
   `<dialog>` "Menu". Bekijk je onder Scores een ouder spel, dan toont een
   banner "Naar het lopende spel"; Spelen opent altijd het lopende spel.

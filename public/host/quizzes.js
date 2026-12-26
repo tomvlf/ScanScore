@@ -60,8 +60,11 @@ const questionLayoutLabels = {
   text: 'Alleen tekst'
 };
 
-function blankQuizQuestion(points = 50) {
+function blankQuizQuestion(points = 50, roundTitle = null) {
   return {
+    // null: no new round. A text, also an empty one: a round starts here.
+    roundTitle,
+    roundTitleAlt: '',
     prompt: '',
     promptAlt: '',
     answer: '',
@@ -96,6 +99,8 @@ function openQuizEditor(id) {
     languagePrimary: quiz.languagePrimary || 'Nederlands',
     languageSecondary: quiz.languageSecondary || 'English',
     questions: quiz.questions.map(question => ({
+      roundTitle: question.roundTitle || null,
+      roundTitleAlt: question.roundTitleAlt || '',
       prompt: question.prompt,
       promptAlt: question.promptAlt || '',
       answer: question.answer || '',
@@ -134,11 +139,24 @@ function closeQuizEditor() {
 
 function renderQuizEditor() {
   if (!draftQuiz) return;
+  let round = 0;
   $('#quizQuestions').innerHTML = draftQuiz.questions
     .map((question, index) => {
       const imageUrl =
         question.thumbUrl || question.imageUrl || (question.imageId ? `/api/images/${question.imageId}?thumb=1` : null);
-      return `<article class="editor-question" data-question-row="${index}">
+      const startsRound = question.roundTitle !== null;
+      if (startsRound) round++;
+      return `<article class="editor-question${startsRound ? ' starts-round' : ''}" data-question-row="${index}">
+      ${
+        startsRound
+          ? `<div class="editor-round">
+        <strong>Ronde ${round}</strong>
+        <label class="field"><span>Thema (${scoreEscape(draftQuiz.languagePrimary || 'hoofdtaal')})</span><input data-round-title="${index}" maxlength="80" autocomplete="off" placeholder="Bijv. Film en televisie" value="${scoreEscape(question.roundTitle)}"></label>
+        <label class="field"><span>Thema (${scoreEscape(draftQuiz.languageSecondary || 'tweede taal')}, optioneel)</span><input data-round-title-alt="${index}" maxlength="80" autocomplete="off" placeholder="Optional translation" value="${scoreEscape(question.roundTitleAlt)}"></label>
+        <button type="button" class="ghost" data-remove-round="${index}" aria-label="Ronde ${round} opheffen, de vragen blijven staan">Ronde opheffen</button>
+      </div>`
+          : ''
+      }
       <span class="editor-number">Vraag ${index + 1}</span>
       <label class="image-drop ${imageUrl ? 'has-image' : ''}" data-image-drop="${index}">
         ${imageUrl ? `<img src="${scoreEscape(imageUrl)}" alt="Afbeelding voor vraag ${index + 1}" loading="lazy" decoding="async">` : `${icon('image')}<strong>Afbeelding</strong><small>optioneel · JPG, PNG of WebP<br>max. 5 MB</small>`}
@@ -158,6 +176,7 @@ function renderQuizEditor() {
             `<option value="${layout}"${layout === scoreLayout(question.layout) ? ' selected' : ''}>${questionLayoutLabels[layout]}</option>`
         ).join('')}</select></label>
         <button type="button" class="preview-toggle" data-preview-question="${index}" title="Bekijk hoe deze vraag met het gekozen sjabloon op het grote scherm staat" aria-label="Voorbeeld van vraag ${index + 1} op het grote scherm">${icon('eye')}Voorbeeld</button>
+        ${startsRound ? '' : `<button type="button" class="preview-toggle" data-start-round="${index}" title="Toon een tussenscherm met een thema vóór deze vraag" aria-label="Nieuwe ronde starten vanaf vraag ${index + 1}">${icon('plus')}Ronde hier</button>`}
         <div class="editor-question-actions">
           <button type="button" data-move-up="${index}" aria-label="Vraag ${index + 1} omhoog verplaatsen"${index === 0 ? ' disabled' : ''}>↑</button>
           <button type="button" data-move-down="${index}" aria-label="Vraag ${index + 1} omlaag verplaatsen"${index === draftQuiz.questions.length - 1 ? ' disabled' : ''}>↓</button>
@@ -179,6 +198,10 @@ function readQuizInputs() {
     const question = draftQuiz.questions[index];
     if (!question) continue;
     question.prompt = row.querySelector('[data-prompt]').value;
+    if (question.roundTitle !== null) {
+      question.roundTitle = row.querySelector('[data-round-title]').value;
+      question.roundTitleAlt = row.querySelector('[data-round-title-alt]').value;
+    }
     question.promptAlt = row.querySelector('[data-prompt-alt]').value;
     question.answer = row.querySelector('[data-answer]').value;
     question.answerAlt = row.querySelector('[data-answer-alt]').value;
@@ -257,6 +280,8 @@ async function saveQuiz() {
     errors.push('Geef beide talen een naam van maximaal 40 tekens.');
   if (!draftQuiz.questions.length) errors.push('Voeg minstens één vraag toe.');
   draftQuiz.questions.forEach((question, i) => {
+    if (question.roundTitle !== null && !question.roundTitle.trim())
+      errors.push(`Vraag ${i + 1}: geef de nieuwe ronde een thema, of hef de ronde op.`);
     if (!question.prompt.trim()) errors.push(`Vraag ${i + 1}: vul de tekst in.`);
     if (!Number.isInteger(question.points) || question.points < 1 || question.points > 1000000)
       errors.push(`Vraag ${i + 1}: geef een geldig puntenaantal (1–1.000.000).`);
@@ -283,7 +308,9 @@ async function saveQuiz() {
         answerAlt: question.answerAlt.trim() || null,
         points: question.points,
         layout: scoreLayout(question.layout),
-        imageId: question.imageId
+        imageId: question.imageId,
+        roundTitle: question.roundTitle?.trim() || null,
+        roundTitleAlt: (question.roundTitle && question.roundTitleAlt.trim()) || null
       }))
     };
     if (draftQuiz.id) body.quizId = draftQuiz.id;
@@ -449,16 +476,39 @@ async function uploadQuizImage(index, file) {
 $('#newQuiz').onclick = newQuizEditor;
 $('#closeQuizEditor').onclick = closeQuizEditor;
 $('#saveQuiz').onclick = saveQuiz;
-$('#addQuestion').onclick = () => {
+$('#addQuestion').onclick = () => addQuizQuestion();
+$('#addRound').onclick = () => {
+  addQuizQuestion('');
+  const titles = document.querySelectorAll('[data-round-title]');
+  titles[titles.length - 1]?.focus();
+};
+function addQuizQuestion(roundTitle = null) {
   if (!draftQuiz) return;
   if (draftQuiz.questions.length >= 100) {
     toast('Een quiz kan maximaal 100 vragen bevatten.');
     return;
   }
   const last = draftQuiz.questions[draftQuiz.questions.length - 1];
-  draftQuiz.questions.push(blankQuizQuestion(last?.points || 50));
+  draftQuiz.questions.push(blankQuizQuestion(last?.points || 50, roundTitle));
   renderQuizEditor();
-};
+}
+
+/* A round stays where it starts: moving or removing a question changes which
+   question is the first of the round, not where the round begins. */
+function moveRound(from, to) {
+  if (!from || !to || from.roundTitle === null) return;
+  Object.assign(to, { roundTitle: from.roundTitle, roundTitleAlt: from.roundTitleAlt });
+  Object.assign(from, { roundTitle: null, roundTitleAlt: '' });
+}
+
+function swapQuizQuestions(index) {
+  const { questions } = draftQuiz;
+  const [first, second] = [questions[index], questions[index + 1]];
+  const keep = question => ({ roundTitle: question.roundTitle, roundTitleAlt: question.roundTitleAlt });
+  const [firstRound, secondRound] = [keep(first), keep(second)];
+  questions[index] = Object.assign(second, firstRound);
+  questions[index + 1] = Object.assign(first, secondRound);
+}
 $('#quizList').onclick = event => {
   const start = event.target.closest('[data-start-quiz]');
   if (start) return startQuizSession(start.dataset.startQuiz);
@@ -478,6 +528,8 @@ $('#quizQuestions').oninput = event => {
   const question = draftQuiz.questions[Number(row.dataset.questionRow)];
   if (!question) return;
   if (event.target.matches('[data-prompt]')) question.prompt = event.target.value;
+  if (event.target.matches('[data-round-title]')) question.roundTitle = event.target.value;
+  if (event.target.matches('[data-round-title-alt]')) question.roundTitleAlt = event.target.value;
   if (event.target.matches('[data-prompt-alt]')) question.promptAlt = event.target.value;
   if (event.target.matches('[data-answer]')) question.answer = event.target.value;
   if (event.target.matches('[data-answer-alt]')) question.answerAlt = event.target.value;
@@ -500,17 +552,25 @@ $('#quizQuestions').onclick = event => {
   const down = event.target.closest('[data-move-down]');
   const remove = event.target.closest('[data-remove-question]');
   if (preview) return openQuestionPreview(index);
-  if (up && index > 0) {
-    const [question] = draftQuiz.questions.splice(index, 1);
-    draftQuiz.questions.splice(index - 1, 0, question);
+  const startRound = event.target.closest('[data-start-round]');
+  const removeRound = event.target.closest('[data-remove-round]');
+  if (startRound || removeRound) {
+    Object.assign(draftQuiz.questions[index], { roundTitle: startRound ? '' : null, roundTitleAlt: '' });
+    renderQuizEditor();
+    if (startRound) $(`[data-round-title="${index}"]`)?.focus();
+  } else if (up && index > 0) {
+    swapQuizQuestions(index - 1);
     renderQuizEditor();
   } else if (down && index < draftQuiz.questions.length - 1) {
-    const [question] = draftQuiz.questions.splice(index, 1);
-    draftQuiz.questions.splice(index + 1, 0, question);
+    swapQuizQuestions(index);
     renderQuizEditor();
   } else if (remove) {
     if (draftQuiz.questions.length === 1) draftQuiz.questions[0] = blankQuizQuestion();
-    else draftQuiz.questions.splice(index, 1);
+    else {
+      const following = draftQuiz.questions[index + 1];
+      if (following?.roundTitle === null) moveRound(draftQuiz.questions[index], following);
+      draftQuiz.questions.splice(index, 1);
+    }
     renderQuizEditor();
   }
 };

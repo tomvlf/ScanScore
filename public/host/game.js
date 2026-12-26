@@ -68,7 +68,9 @@ function updateGameFormMode() {
 /* ---------- The round ---------- */
 
 /* The red button leads the round and the big screen follows:
-   'answer' (reveal it) -> 'standings' -> 'next' (question). Everything follows
+   'answer' (reveal it) -> 'standings' -> 'next' (question). The last question
+   of a round has 'podium' instead of 'standings', and a round opens with its
+   theme on the big screen, followed by 'question'. Everything follows
    from the server state, so a reload or a second host device continues at the
    same step. 'question' only appears when the big screen shows the points while
    this question is still open, for example after a restart. A quick game has no
@@ -76,12 +78,18 @@ function updateGameFormMode() {
 function roundStep(question = currentQuestion()) {
   if (!question || !(question.prompt || question.imageId)) return 'next';
   const open = !!question.answer && !question.answerRevealed;
-  if (state.displayMode === 'question') return open ? 'answer' : 'standings';
+  if (state.displayMode === 'round') return 'question';
+  if (state.displayMode === 'question')
+    return open ? 'answer' : roundInfo(state.game)?.isLastQuestion ? 'podium' : 'standings';
   return open ? 'question' : 'next';
 }
 
 function isLastQuestion(game = state?.game) {
   return !!(game?.questionCount && game.question >= game.questionCount);
+}
+
+function opensRound(game = state?.game) {
+  return !!game?.questions.find(question => question.ordinal === game.question + 1)?.roundTitle;
 }
 
 async function goToNextQuestion() {
@@ -97,7 +105,8 @@ async function goToNextQuestion() {
     return;
   }
   const quiz = !!state?.game?.questionCount;
-  if (gameAction('question.next') && quiz && state.displayMode !== 'question')
+  // The server itself shows the theme when the next question opens a round.
+  if (gameAction('question.next') && quiz && !opensRound() && state.displayMode !== 'question')
     send({ type: 'display.mode', mode: 'question' });
 }
 
@@ -106,6 +115,7 @@ function advanceRound() {
   if (step === 'answer') return gameAction('answer.reveal', { revealed: true });
   if (step === 'question') return send({ type: 'display.mode', mode: 'question' });
   if (step === 'standings') return send({ type: 'display.mode', mode: 'scores' });
+  if (step === 'podium') return send({ type: 'display.mode', mode: 'podium' });
   return goToNextQuestion();
 }
 
@@ -159,8 +169,9 @@ function renderPlay(game, question) {
   renderWinners(question, winners, editable);
   renderDisplayMenu(game, question);
 
+  const round = roundInfo(game);
   $('#playTitle').textContent = game
-    ? `Vraag ${game.question}${game.questionCount ? ` van ${game.questionCount}` : ''}`
+    ? `${round?.number ? `Ronde ${round.number} · ` : ''}Vraag ${game.question}${game.questionCount ? ` van ${game.questionCount}` : ''}`
     : '';
   $('#questionSelect').innerHTML = (game?.questions || [])
     .map(entry => {
@@ -175,6 +186,14 @@ function renderPlay(game, question) {
   $('#start').disabled = !editable;
 }
 
+/* The link above the red button: skip a step, or after the podium also show
+   everyone else. */
+function secondStep(step, last) {
+  if (step === 'standings' && !last) return 'Stand overslaan';
+  if (step === 'podium' && !last) return 'Podium overslaan';
+  return step === 'next' && state.displayMode === 'podium' ? 'Toon volledige stand' : '';
+}
+
 function renderRoundButton(game, question) {
   const step = roundStep(question);
   const last = isLastQuestion(game);
@@ -182,11 +201,19 @@ function renderRoundButton(game, question) {
     question: 'Toon vraag',
     answer: 'Toon antwoord',
     standings: 'Toon stand',
-    next: last ? 'Quiz afronden' : 'Volgende vraag'
+    podium: 'Toon podium',
+    next: last ? 'Quiz afronden' : opensRound(game) ? 'Volgende ronde' : 'Volgende vraag'
   }[step];
   $('#next').disabled = !canScore();
-  $('#skipStandings').classList.toggle('hidden', step !== 'standings' || last);
-  const shown = { answer: 'vraag', standings: question?.answer ? 'vraag met antwoord' : 'vraag' }[step] || 'stand';
+  const link = secondStep(step, last);
+  $('#skipStandings').classList.toggle('hidden', !link);
+  $('#skipStandings').textContent = link;
+  const shown =
+    state.displayMode === 'question' && (question?.prompt || question?.imageId)
+      ? question.answerRevealed
+        ? 'vraag met antwoord'
+        : 'vraag'
+      : { round: 'rondethema', podium: 'podium' }[state.displayMode] || 'stand';
   $('#tvState').textContent = `Groot scherm: ${bigScreens === 0 ? 'niet verbonden' : shown}`;
 }
 
@@ -259,11 +286,16 @@ function renderWinners(question, winners, editable) {
 /* Menu: what the big screen shows, its language and the answer. */
 function renderDisplayMenu(game, question) {
   const hasContent = !!(question && (question.prompt || question.imageId));
-  const mode = state.displayMode === 'question' ? 'question' : 'scores';
+  const mode = ['question', 'round', 'podium'].includes(state.displayMode) ? state.displayMode : 'scores';
   const revealed = !!question?.answerRevealed;
   $('#displaySwitch').classList.toggle('hidden', !hasContent);
   $('#displaySwitchNote').textContent =
-    mode === 'scores' ? 'Toont nu de stand.' : revealed ? 'Toont nu de vraag met het antwoord.' : 'Toont nu de vraag.';
+    {
+      scores: 'Toont nu de stand.',
+      round: 'Toont nu het thema van de ronde.',
+      podium: 'Toont nu het podium.'
+    }[mode] || (revealed ? 'Toont nu de vraag met het antwoord.' : 'Toont nu de vraag.');
+  $('#displayRound').classList.toggle('hidden', !roundInfo(game)?.number);
   $('#revealAnswer').classList.toggle('hidden', !question?.answer);
   $('#revealAnswer').textContent = revealed ? 'Antwoord verbergen' : 'Antwoord tonen';
 
@@ -289,8 +321,11 @@ $('#gameForm').onsubmit = event => {
   if (!$('#gameForm').reportValidity()) return;
   const quizId = $('#quizSelect').value;
   if (quizId) {
-    // A quiz starts with its first question on the big screen.
-    if (send({ type: 'game.start', quizId })) send({ type: 'display.mode', mode: 'question' });
+    // A quiz starts with its first question on the big screen, or with the
+    // theme of its first round: the server shows that itself.
+    const quiz = state.quizzes.find(entry => entry.id === quizId);
+    if (send({ type: 'game.start', quizId }) && !quiz?.questions[0]?.roundTitle)
+      send({ type: 'display.mode', mode: 'question' });
     return;
   }
   if (send({ type: 'game.start', pointsPerQuestion: Number($('#pointsPerQuestion').value) }))
@@ -331,7 +366,8 @@ $('#next').onclick = () => {
   return advanceRound();
 };
 
-$('#skipStandings').onclick = goToNextQuestion;
+$('#skipStandings').onclick = () =>
+  state.displayMode === 'podium' ? send({ type: 'display.mode', mode: 'scores' }) : goToNextQuestion();
 
 /* The space bar presses the red button, unless something else has the focus. */
 document.addEventListener?.('keydown', event => {

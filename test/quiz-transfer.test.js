@@ -73,7 +73,9 @@ test('export then parse round-trips quizzes, questions and images', () => {
     answerAlt: 'Oppenheimer',
     points: 25,
     layout: 'split',
-    image: 'img-1'
+    image: 'img-1',
+    roundTitle: null,
+    roundTitleAlt: null
   });
   assert.deepEqual(parsed[0].questions[1], {
     ordinal: 2,
@@ -83,7 +85,9 @@ test('export then parse round-trips quizzes, questions and images', () => {
     answerAlt: null,
     points: 75,
     layout: 'stacked',
-    image: null
+    image: null,
+    roundTitle: null,
+    roundTitleAlt: null
   });
   assert.equal(parsed[0].images.length, 1);
   assert.equal(parsed[0].images[0].key, 'img-1');
@@ -177,4 +181,27 @@ test('parse validates image mime, strict base64 and size', () => {
   assert.throws(() => parseQuizExport(withImage({ key: 'img-1', mime: 'image/png', data: big.toString('base64') })), {
     code: 'image'
   });
+});
+
+test('rounds survive an export, and files from before rounds still import', () => {
+  const question = { ordinal: 1, prompt: 'Vraag?', points: 10, layout: 'stacked' };
+  const doc = buildQuizExport([
+    { title: 'Rondes', questions: [{ ...question, roundTitle: 'Film', roundTitleAlt: 'Movies' }, question] }
+  ]);
+  const rounds = parsed => parsed[0].questions.map(({ roundTitle, roundTitleAlt }) => [roundTitle, roundTitleAlt]);
+  assert.deepEqual(rounds(parseQuizExport(JSON.parse(JSON.stringify(doc)))), [
+    ['Film', 'Movies'],
+    [null, null]
+  ]);
+  const old = JSON.parse(JSON.stringify(doc));
+  for (const entry of old.quizzes[0].questions) {
+    delete entry.roundTitle;
+    delete entry.roundTitleAlt;
+  }
+  assert.deepEqual(rounds(parseQuizExport(old)), [
+    [null, null],
+    [null, null]
+  ]);
+  old.quizzes[0].questions[0].roundTitle = 'x'.repeat(81);
+  assert.throws(() => parseQuizExport(old), { code: 'question' });
 });
