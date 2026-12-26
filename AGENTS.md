@@ -77,10 +77,13 @@ need a generated `.env` first (`scripts/generate-secrets.sh`, then `preflight`).
   their load time.
 - `postgres-init/` — fresh-database schema + security setup.
 - `premade/` — the premade quiz shipped with the app (`quiz.json` manifest +
-  `images/`). `lib/core/premade.js` validates and caches it; the rooms feature
-  seeds it into every new room at creation (savepoint, so a damaged premade
-  quiz never blocks room creation). Content changes are data-only: edit the
-  manifest, keep image paths under `premade/`, and run the full test loop.
+  `images/`). `lib/core/premade.js` validates, caches and seeds it, exactly
+  once per room (`rooms.premade_seeded`): new rooms at creation, older rooms at
+  their next host login. A savepoint keeps a damaged premade quiz from blocking
+  either. Its images (`quiz_images.premade`) do not count toward the room
+  quota. Content changes are data-only: edit the manifest, keep image paths
+  under `premade/`, and run the full test loop. They only reach rooms that
+  were not seeded yet.
 - `scripts/schema-upgrades/` — idempotent migrations for existing volumes,
   applied in filename order by the one-shot `schema-upgrade` compose service on
   every `docker compose up`. Existing files are `NNN-name.sql`; **new** files

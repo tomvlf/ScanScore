@@ -7,7 +7,7 @@ ScoreScan is een selfhosted webapp voor quizzen, spellen en activiteiten waarbij
 ## Wat kun je ermee?
 
 - quizzen maken met eigen vragen, antwoorden, afbeeldingen en punten per vraag;
-- elke nieuwe ruimte start met de premade quiz **Trivia Time** (71 meerkeuzevragen met afbeeldingen, inclusief antwoorden);
+- elke ruimte, nieuw of bestaand, krijgt de premade quiz **Trivia Time** (71 meerkeuzevragen met afbeeldingen, inclusief antwoorden);
 - dezelfde quiz hergebruiken voor meerdere spelsessies;
 - deelnemers of ploegen aan een fysieke QR-kaart koppelen;
 - winnaars scannen met de camera van een smartphone;
@@ -236,7 +236,7 @@ Het antwoord is alleen op het bedieningsscherm zichtbaar. Met **Toon op scoreboa
 
 Start een sessie met **Start** op de quizkaart, of kies de quiz op **Spelen**. De spelers, QR-kaarten en het scoreverloop werken zoals bij een snel spel.
 
-Elke nieuwe ruimte start automatisch met de premade quiz **Trivia Time**: 71 meerkeuzevragen uit de thema's dieren, logo's, showbizz, sport, lichaam, kunst en afkortingen, elk met een afbeelding en 10 punten. De juiste antwoorden zijn alleen op het bedieningsscherm zichtbaar en kunnen met **Toon op scoreboard** op het publieke scherm worden onthuld. De quiz is net als elke andere quiz bewerkbaar, exporteerbaar en verwijderbaar.
+Elke nieuwe ruimte start automatisch met de premade quiz **Trivia Time**: 71 meerkeuzevragen uit de thema's dieren, logo's, showbizz, sport, lichaam, kunst en afkortingen, elk met een afbeelding en 10 punten. De juiste antwoorden zijn alleen op het bedieningsscherm zichtbaar en kunnen met **Toon op scoreboard** op het publieke scherm worden onthuld. De quiz is net als elke andere quiz bewerkbaar, exporteerbaar en verwijderbaar. Bestaande ruimtes krijgen de quiz één keer, bij de eerstvolgende aanmelding van de quizmaster; verwijder je hem, dan komt hij niet terug. De meegeleverde afbeeldingen tellen niet mee voor de opslaglimiet.
 
 ## Installeren als Android-app
 

@@ -19,6 +19,7 @@ CREATE TABLE rooms(
  fixed_points integer NOT NULL DEFAULT 1 CHECK(fixed_points BETWEEN -1000 AND 1000),
  place_points integer[] NOT NULL DEFAULT ARRAY[5,3,1],
  once_per_question boolean NOT NULL DEFAULT true,
+ premade_seeded boolean NOT NULL DEFAULT false,
  revision bigint NOT NULL DEFAULT 1,
  created_at timestamptz NOT NULL DEFAULT clock_timestamp(),
  updated_at timestamptz NOT NULL DEFAULT clock_timestamp()
@@ -123,6 +124,7 @@ CREATE TABLE quiz_images(
  thumb_mime varchar(30) CHECK(thumb_mime IN ('image/jpeg','image/png','image/webp')),
  thumb_bytes integer CHECK(thumb_bytes BETWEEN 1 AND 524288),
  thumb_data bytea,
+ premade boolean NOT NULL DEFAULT false,
  created_at timestamptz NOT NULL DEFAULT clock_timestamp()
 );
 CREATE INDEX quiz_images_room_time ON quiz_images(room_id,created_at DESC);
