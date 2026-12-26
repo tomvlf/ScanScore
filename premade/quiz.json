@@ -54,7 +54,7 @@
     },
     {
       "prompt": "Welk is het grootste soort hert?\n\n1. Wapiti\n2. Amerikaanse eland\n3. Europese Elk",
-      "answer": "Europese Elk",
+      "answer": "Amerikaanse eland",
       "points": 10,
       "layout": "stacked",
       "image": "images/q09.jpg"
