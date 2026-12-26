@@ -12,5 +12,6 @@
   "current question highlight",
   "question stage display mode",
   "question slide rendered in the per-question template (stacked, split, overlay, text)",
-  "the public question stage shows the answer only after the host reveals it, with a reveal animation and both languages"
+  "the public question stage shows the answer only after the host reveals it, with a reveal animation and both languages",
+  "long multiple choice questions and the revealed answer stay inside the public screen"
 ]

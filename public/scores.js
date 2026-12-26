@@ -116,3 +116,19 @@ function renderScores(state, view, list, table, from = 0) {
       </table>`
     : '<p class="muted">Er is nog geen spel gestart.</p>';
 }
+
+/* Shrink the text of a question stage until every part fits inside it. Long
+   prompts (multiple choice options) would otherwise push the options and the
+   answer off the screen. Offsets ignore the reveal animation's transform. */
+function fitQuestionStage(stage) {
+  if (!stage?.style?.setProperty || !stage.clientHeight) return;
+  const margin = 12;
+  // The media part is skipped: it shrinks by itself or fills the background.
+  const parts = [...stage.children].filter(part => part.offsetHeight && !part.classList.contains('stage-media'));
+  const fits = () =>
+    parts.every(part => part.offsetTop >= margin && part.offsetTop + part.offsetHeight <= stage.clientHeight - margin);
+  for (let fit = 100; fit >= 30; fit -= 5) {
+    stage.style.setProperty('--stage-fit', String(fit / 100));
+    if (fits()) return;
+  }
+}

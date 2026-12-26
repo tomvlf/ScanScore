@@ -238,6 +238,59 @@ test('a correction updates the scoreboard', async () => {
   await expect(ctx.hostPage.locator('#winnerCount')).toHaveText('0');
 });
 
+test('a multiple choice question fits the public screen and the editor preview', async () => {
+  const host = ctx.hostClient,
+    display = ctx.displayPage;
+  let state = await host.state();
+  await host.action('game.stop', { gameId: state.game.id, questionId: currentQuestion(state).id });
+  await host.action('display.mode', { mode: 'question' }, next => next.displayMode === 'question');
+  const quizId = state.quizzes.find(quiz => quiz.title === 'Trivia Time').id;
+  state = (await host.action('game.start', { quizId }, next => next.game?.quizTitle === 'Trivia Time')).state;
+  const question = currentQuestion(state);
+  await host.action('answer.reveal', { gameId: state.game.id, questionId: question.id });
+  await expect(display.locator('#stageAnswerText')).toHaveText(question.answer);
+
+  /* Offsets ignore the reveal animation; every text part must end inside the
+     stage, and the stage must end inside the window. */
+  const overflow = (page, stage) =>
+    page.locator(stage).evaluate(element => {
+      const bottom = id => {
+        const part = element.querySelector(id);
+        return part ? part.offsetTop + part.offsetHeight : 0;
+      };
+      return {
+        text: Math.max(bottom('#stagePrompt'), bottom('#stageAnswer')) > element.clientHeight,
+        top: element.querySelector('.stage-top').offsetTop < 0,
+        stage: element.getBoundingClientRect().bottom > window.innerHeight
+      };
+    });
+  const inside = { text: false, top: false, stage: false };
+  for (const viewport of [
+    { width: 1920, height: 1080 },
+    { width: 1366, height: 768 },
+    { width: 1280, height: 800 }
+  ]) {
+    await display.setViewportSize(viewport);
+    for (const layout of ['split', 'overlay', 'text', 'stacked']) {
+      await display.evaluate(name => {
+        const stage = document.querySelector('#questionStage');
+        stage.setAttribute('data-layout', name);
+        window.dispatchEvent(new Event('resize'));
+      }, layout);
+      expect(await overflow(display, '#questionStage'), `${layout} at ${viewport.width}px`).toEqual(inside);
+    }
+  }
+
+  const page = ctx.hostPage;
+  await page.click('button.nav[data-page="quizzes"]');
+  await page.click(`[data-edit-quiz="${quizId}"]`);
+  await page.click('[data-preview-question="0"]');
+  await expect(page.locator('#previewStage')).toBeVisible();
+  expect(await overflow(page, '#previewStage')).toEqual(inside);
+  await page.click('#closeQuestionPreview');
+  await page.click('#closeQuizEditor');
+});
+
 test('the display cannot perform host actions', async () => {
   // HTTP: the display session is refused on a host route.
   const status = await ctx.displayPage.evaluate(() =>

@@ -205,8 +205,9 @@ function openQuestionPreview(index) {
   if (!question) return;
   previewQuestionIndex = index;
   $('#questionPreviewLayout').value = scoreLayout(question.layout);
-  renderQuestionPreview();
+  // Open first: the stage has no size to fit the text to while hidden.
   $('#questionPreview').showModal?.();
+  renderQuestionPreview();
   $('#closeQuestionPreview').focus?.();
 }
 
@@ -244,6 +245,7 @@ function renderQuestionPreview() {
   $('#stagePromptAlt').textContent = promptAlt;
   $('#stagePromptAlt').classList.toggle('hidden', !promptAlt);
   $('#stageFooter').textContent = state?.title || '';
+  fitQuestionStage(stage);
 }
 
 $('#questionPreviewLayout').onchange = () => renderQuestionPreview();
