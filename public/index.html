@@ -40,6 +40,7 @@
     <!-- P4-3: empty classic-script stubs the P4-2 lanes fill, in lane order.
          public/app.js keeps working until the lanes move code out of it;
          boot.js loads last so every top-level name exists before boot runs. -->
+    <script defer src="/host/passphrase.js"></script>
     <script defer src="/host/login.js"></script>
     <script defer src="/host/session.js"></script>
     <script defer src="/host/quizzes.js"></script>
@@ -165,10 +166,10 @@
     <header>
       <a class="brand" href="/">
         <span class="brand-mark" aria-hidden="true">S</span>
-        <span class="brand-copy"><strong>ScoreScan</strong><small id="roomTitle">Live spelstudio</small></span>
+        <span class="brand-copy"><strong>ScoreScan</strong><small id="roomTitle">Spelbediening</small></span>
       </a>
       <div class="header-actions">
-        <span id="status" class="status" role="status" aria-live="polite"
+        <span id="status" class="status hidden" role="status" aria-live="polite"
           ><i class="status-dot"></i><span class="status-label">Offline</span></span
         >
         <button id="logout" class="ghost hidden" type="button">
@@ -179,125 +180,98 @@
 
     <main id="main">
       <section id="login" class="login">
-        <div class="intro">
-          <span class="tag">Fysiek spelen, digitaal scoren</span>
-          <h1>Scan de winnaars.<br /><span class="hl">Zet ze in de spotlight.</span></h1>
-          <p class="lede">
-            Iedere winnaar krijgt een gelijk deel van de puntenpot. Het klassement verschijnt meteen op het grote scherm
-            — zonder rekenwerk of omroepen.
-          </p>
-          <ul class="feature-list">
-            <li>
-              <span
-                ><svg class="icon" aria-hidden="true"><use href="#i-qr" /></svg
-              ></span>
-              <div>
-                <strong>Persoonlijke QR-kaarten</strong
-                ><small>Koppel een kaart eenmalig aan een persoon of ploeg.</small>
-              </div>
-            </li>
-            <li>
-              <span
-                ><svg class="icon" aria-hidden="true"><use href="#i-camera" /></svg
-              ></span>
-              <div>
-                <strong>Scannen in één beweging</strong><small>De camera blijft klaar bij elke volgende vraag.</small>
-              </div>
-            </li>
-            <li>
-              <span
-                ><svg class="icon" aria-hidden="true"><use href="#i-tv" /></svg
-              ></span>
-              <div>
-                <strong>Live op het grote scherm</strong
-                ><small>Een rustige spotlight-weergave voor tv, laptop of beamer.</small>
-              </div>
-            </li>
-          </ul>
-          <div class="hero-board" aria-hidden="true">
-            <div class="hb-head"><span>Live klassement</span><span class="hb-live">Live</span></div>
-            <div class="hb-row">
-              <span class="hb-rank">1</span><span class="hb-name">Lena De Vos</span><b>50</b
-              ><span class="hb-bar"><i class="hb-w100"></i></span>
-            </div>
-            <div class="hb-row">
-              <span class="hb-rank">2</span><span class="hb-name">Team Vuurwerk</span><b>41,67</b
-              ><span class="hb-bar"><i class="hb-w83"></i></span>
-            </div>
-            <div class="hb-row">
-              <span class="hb-rank">3</span><span class="hb-name">De Rekenaars</span><b>25</b
-              ><span class="hb-bar"><i class="hb-w50"></i></span>
-            </div>
-            <div class="hb-foot"><span>Vraag 2 · 50 punten</span><span>3 winnaars</span></div>
-          </div>
-        </div>
-
-        <form id="loginForm" class="card auth" autocomplete="on">
-          <div class="auth-head">
-            <span class="tag">Spelmeester</span>
-            <h2>Open je spelruimte</h2>
-            <p>Kies een nieuwe ruimte of meld je aan bij een bestaande ruimte.</p>
-          </div>
-          <div class="seg" role="tablist" aria-label="Kies: nieuwe ruimte of aanmelden">
-            <button type="button" id="modeCreate" class="on" data-auth-mode="create" aria-selected="true">
-              Nieuwe ruimte
-            </button>
-            <button type="button" id="modeLogin" data-auth-mode="login" aria-selected="false">Aanmelden</button>
-          </div>
-          <label class="field">
-            <span>Ruimtenaam</span>
-            <span class="input-wrap">
-              <svg class="icon" aria-hidden="true"><use href="#i-users" /></svg>
-              <input id="roomName" placeholder="Bijv. Familiequiz" maxlength="80" required autocomplete="username" />
-            </span>
-          </label>
-          <label class="field">
-            <span>Wachtwoord</span>
-            <span class="input-wrap">
-              <svg class="icon" aria-hidden="true"><use href="#i-lock" /></svg>
-              <input
-                id="secret"
-                type="password"
-                required
-                minlength="16"
-                maxlength="128"
-                autocomplete="current-password"
-              />
-              <button id="toggleSecret" class="input-action" type="button" aria-label="Wachtwoord tonen">
-                <svg class="icon" aria-hidden="true"><use href="#i-eye" /></svg>
-              </button>
-            </span>
-            <small>Gebruik een wachtzin van minstens 16 tekens.</small>
-          </label>
-          <label class="field hidden" id="inviteField">
-            <span>Uitnodigingscode</span>
-            <span class="input-wrap">
-              <svg class="icon" aria-hidden="true"><use href="#i-lock" /></svg>
-              <input id="inviteCode" type="password" maxlength="128" autocomplete="off" />
-            </span>
-            <small>Vraag deze code aan de beheerder als je een nieuwe ruimte wilt maken.</small>
-          </label>
+        <div class="card auth">
           <div id="loginMessage" class="form-note hidden" role="status"></div>
-          <div class="auth-actions">
-            <button id="connect" class="secondary" type="submit">
-              <svg class="icon" aria-hidden="true"><use href="#i-arrow" /></svg>Aanmelden
-            </button>
-            <button id="create" class="primary" type="button">
-              <svg class="icon" aria-hidden="true"><use href="#i-plus" /></svg>Nieuwe ruimte
-            </button>
-          </div>
-          <div class="auth-help">
-            <svg class="icon" aria-hidden="true"><use href="#i-qr" /></svg>
-            <p id="authHelp">
-              <strong>Voor het eerst?</strong> Kies "Nieuwe ruimte": je kiest een naam en wachtwoord en bent meteen
-              aangemeld. Bestaat de naam al? Meld je aan met het wachtwoord van die ruimte.
-            </p>
-          </div>
-          <p class="secure-note">
-            <svg class="icon" aria-hidden="true"><use href="#i-lock" /></svg>Beveiligde ruimte · aanmelding blijft 24
-            uur actief
-          </p>
-        </form>
+
+          <form id="loginForm" class="auth-form" autocomplete="on">
+            <h1>Aanmelden</h1>
+            <label class="field">
+              <span>Ruimtenaam</span>
+              <span class="input-wrap">
+                <svg class="icon" aria-hidden="true"><use href="#i-users" /></svg>
+                <input
+                  id="roomName"
+                  maxlength="80"
+                  required
+                  autocomplete="username"
+                  autocapitalize="none"
+                  spellcheck="false"
+                />
+              </span>
+            </label>
+            <label class="field">
+              <span>Wachtwoord</span>
+              <span class="input-wrap">
+                <svg class="icon" aria-hidden="true"><use href="#i-lock" /></svg>
+                <input id="secret" type="password" required maxlength="128" autocomplete="current-password" />
+                <button id="toggleSecret" class="input-action" type="button" aria-label="Wachtwoord tonen">
+                  <svg class="icon" aria-hidden="true"><use href="#i-eye" /></svg>
+                </button>
+              </span>
+            </label>
+            <button id="connect" class="primary wide" type="submit">Aanmelden</button>
+            <div class="auth-other">
+              <button id="showCreate" class="text-link" type="button">Nieuwe ruimte maken</button>
+              <a class="text-link" href="/scoreboard.html">Dit toestel is het grote scherm</a>
+            </div>
+          </form>
+
+          <form id="createForm" class="auth-form hidden" autocomplete="on">
+            <h1>Nieuwe ruimte maken</h1>
+            <p class="muted">Een ruimte bewaart je spelers, quizzen en scores.</p>
+            <label class="field">
+              <span>Ruimtenaam</span>
+              <span class="input-wrap">
+                <svg class="icon" aria-hidden="true"><use href="#i-users" /></svg>
+                <input
+                  id="newRoomName"
+                  placeholder="Bijv. Familiequiz"
+                  maxlength="80"
+                  required
+                  autocomplete="username"
+                  spellcheck="false"
+                />
+              </span>
+            </label>
+            <div class="field">
+              <label for="newSecret">Wachtwoord</label>
+              <span class="input-wrap">
+                <svg class="icon" aria-hidden="true"><use href="#i-lock" /></svg>
+                <input
+                  id="newSecret"
+                  type="text"
+                  required
+                  minlength="16"
+                  maxlength="128"
+                  autocomplete="new-password"
+                  autocapitalize="none"
+                  spellcheck="false"
+                  aria-describedby="newSecretHelp"
+                />
+                <button id="copySecret" class="input-action" type="button" aria-label="Wachtwoord kopiëren">
+                  <svg class="icon" aria-hidden="true"><use href="#i-copy" /></svg>
+                </button>
+              </span>
+              <small id="newSecretHelp"
+                >Schrijf dit op: je hebt het nodig om opnieuw aan te melden. Je mag ook zelf iets kiezen, van minstens
+                16 tekens.</small
+              >
+              <button id="suggestSecret" class="text-link" type="button">Ander voorstel</button>
+            </div>
+            <label class="field hidden" id="inviteField">
+              <span>Uitnodigingscode</span>
+              <span class="input-wrap">
+                <svg class="icon" aria-hidden="true"><use href="#i-lock" /></svg>
+                <input id="inviteCode" type="password" maxlength="128" autocomplete="off" />
+              </span>
+              <small>Vraag deze code aan de beheerder van deze server.</small>
+            </label>
+            <button id="create" class="primary wide" type="submit">Ruimte maken</button>
+            <div class="auth-other">
+              <button id="showLogin" class="text-link" type="button">Terug naar aanmelden</button>
+            </div>
+          </form>
+        </div>
       </section>
 
       <section id="app" class="app hidden">
@@ -728,8 +702,8 @@
                 ></span>
                 <h2>Publiek scorebord</h2>
                 <p class="muted">
-                  Voor tv, laptop of beamer. Koppel een nieuw scherm met een eenmalige code in plaats van het wachtwoord
-                  in te typen. Op dit apparaat gebeurt dat automatisch.
+                  Voor tv, laptop of beamer. Op dit toestel opent het scherm meteen, ook op een aangesloten tv. Een
+                  ander toestel koppel je met een code.
                 </p>
                 <div class="url-box">
                   <code id="displayUrl">/scoreboard.html</code
@@ -743,7 +717,7 @@
                   </button>
                 </div>
                 <a id="displayMore" class="button primary wide" target="_blank" rel="noopener"
-                  ><svg class="icon" aria-hidden="true"><use href="#i-external" /></svg>Scorescherm openen</a
+                  ><svg class="icon" aria-hidden="true"><use href="#i-external" /></svg>Groot scherm openen</a
                 >
                 <button id="pairScreen" class="ghost wide" type="button">
                   <svg class="icon" aria-hidden="true"><use href="#i-tv" /></svg>Scherm koppelen
@@ -762,7 +736,8 @@
                 ></span>
                 <h2>Deze sessie</h2>
                 <p class="muted">
-                  Afmelden trekt de aanmelding op dit apparaat in. Gebruik dit op gedeelde toestellen.
+                  Meld je af op een gedeeld toestel. Een groot scherm op dit toestel blijft gekoppeld; dat stop je met
+                  <strong>Ontkoppelen</strong> op het scherm zelf.
                 </p>
                 <button id="logoutMore" class="ghost wide" type="button">
                   <svg class="icon" aria-hidden="true"><use href="#i-lock" /></svg>Afmelden

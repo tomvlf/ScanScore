@@ -1,10 +1,14 @@
 'use strict';
 const test = require('node:test'),
   assert = require('node:assert/strict'),
+  fs = require('node:fs'),
   vm = require('node:vm');
 const { loadPageScripts } = require('./helper-scripts.js');
 
-function browser(fetch, { savedSession = null, loginStatus = 200, sessionResponse = null, sessionFetch = null } = {}) {
+function browser(
+  fetch,
+  { savedSession = null, loginStatus = 200, sessionResponse = null, sessionFetch = null, storage = new Map() } = {}
+) {
   const elements = new Map(),
     sockets = [],
     sessionRequests = [];
@@ -71,6 +75,8 @@ function browser(fetch, { savedSession = null, loginStatus = 200, sessionRespons
       return { status, ok: status === 200, json: async () => response };
     },
     WebSocket,
+    crypto: globalThis.crypto,
+    localStorage: { getItem: key => storage.get(key) ?? null, setItem: (key, value) => storage.set(key, value) },
     location: { protocol: 'https:', host: 'quiz.example.test' },
     confirm() {
       return true;
@@ -80,33 +86,36 @@ function browser(fetch, { savedSession = null, loginStatus = 200, sessionRespons
   });
   loadPageScripts(context, 'index.html');
   const $ = selector => document.querySelector(selector);
+  const prefilledRoom = $('#roomName').value;
   $('#roomName').value = 'Family Quiz';
   $('#secret').value = 'a long host password';
+  $('#newRoomName').value = 'Family Quiz';
+  $('#newSecret').value = 'a long host password';
   $('#scoreView').value = 'total';
-  return { $, sockets, sessionRequests };
+  return { $, sockets, sessionRequests, storage, prefilledRoom };
 }
 
 test('duplicate room name explains how to create a different room or sign in', async () => {
   const { $, sockets } = browser(async () => ({ status: 409, ok: false }));
-  await $('#create').onclick();
+  await $('#createForm').onsubmit({ preventDefault() {} });
   assert.match($('#loginMessage').textContent, /ruimtenaam bestaat al/);
   assert.match($('#loginMessage').textContent, /andere naam/);
   assert.match($('#loginMessage').textContent, /Aanmelden.*bestaande wachtwoord/);
-  assert.equal($('#toast').textContent, $('#loginMessage').textContent);
-  assert.equal($('#roomName').focused, true);
+  assert.equal($('#toast').textContent, '', 'said once, next to the form');
+  assert.equal($('#newRoomName').focused, true);
   assert.equal(sockets.length, 0);
 });
 
 test('weak passwords explain which pattern to avoid', async () => {
   const { $ } = browser(async () => ({ status: 400, ok: false, json: async () => ({ error: 'weak_password' }) }));
-  await $('#create').onclick();
+  await $('#createForm').onsubmit({ preventDefault() {} });
   assert.match($('#loginMessage').textContent, /onvoorspelbare wachtzin/);
   assert.match($('#loginMessage').textContent, /cijferreeksen/);
 });
 
 test('room creation rate limits explain when the user can retry', async () => {
   const { $ } = browser(async () => ({ status: 429, ok: false, json: async () => ({ error: 'rate_limited' }) }));
-  await $('#create').onclick();
+  await $('#createForm').onsubmit({ preventDefault() {} });
   assert.match($('#loginMessage').textContent, /15 seconden/);
   assert.match($('#loginMessage').textContent, /Aanmelden|meld je aan/);
 });
@@ -117,7 +126,7 @@ test('room creation explains when the database schema is not ready', async () =>
     ok: false,
     json: async () => ({ error: 'temporarily_unavailable' })
   }));
-  await $('#create').onclick();
+  await $('#createForm').onsubmit({ preventDefault() {} });
   assert.match($('#loginMessage').textContent, /server of database is nog niet gereed/);
 });
 
@@ -127,9 +136,9 @@ test('creating a room automatically signs in with the chosen name and password',
     request = JSON.parse(options.body);
     return { status: 201, ok: true, json: async () => ({ roomId: 'internal-room-id' }) };
   });
-  const creating = $('#create').onclick();
-  $('#roomName').value = 'Changed while creating';
-  $('#secret').value = 'another password';
+  const creating = $('#createForm').onsubmit({ preventDefault() {} });
+  $('#newRoomName').value = 'Changed while creating';
+  $('#newSecret').value = 'another password';
   await creating;
   assert.deepEqual(request, { roomName: 'Family Quiz', hostSecret: 'a long host password' });
   assert.equal(sockets.length, 1);
@@ -152,6 +161,75 @@ test('creating a room automatically signs in with the chosen name and password',
   assert.equal($('#login').classList.contains('hidden'), true);
   assert.equal($('#app').classList.contains('hidden'), false);
   assert.equal($('#displayMore').href, '/scoreboard.html');
+});
+
+test('the sign-in and create screens each have their own form and one submit button', () => {
+  const html = fs.readFileSync('public/index.html', 'utf8');
+  for (const [form, button] of [
+    ['loginForm', 'connect'],
+    ['createForm', 'create']
+  ]) {
+    const markup = html.match(new RegExp(`<form id="${form}"[\\s\\S]*?</form>`))[0];
+    const submits = [...markup.matchAll(/<button\b[^>]*>/g)]
+      .map(match => match[0])
+      .filter(tag => !/type="button"/.test(tag));
+    assert.equal(submits.length, 1, `Enter in ${form} has one possible meaning`);
+    assert.match(submits[0], new RegExp(`id="${button}"`));
+  }
+});
+
+test('creating a room suggests a password that a typed one replaces', async () => {
+  let request;
+  const { $ } = browser(async (_url, options) => {
+    request = JSON.parse(options.body);
+    return { status: 201, ok: true, json: async () => ({ roomId: 'r' }) };
+  });
+  $('#newSecret').value = '';
+  $('#showCreate').onclick();
+  assert.equal($('#loginForm').classList.contains('hidden'), true);
+  assert.equal($('#createForm').classList.contains('hidden'), false);
+  const first = $('#newSecret').value;
+  assert.match(first, /^[a-z]+(-[a-z]+){3}-\d\d$/);
+  $('#suggestSecret').onclick();
+  assert.notEqual($('#newSecret').value, first);
+  const second = $('#newSecret').value;
+  $('#newRoomName').onchange();
+  assert.equal($('#newSecret').value, second, 'a suggestion someone may have written down stays');
+  $('#newRoomName').value = second.split('-')[0];
+  $('#newRoomName').onchange();
+  assert.notEqual($('#newSecret').value, second, 'the room name may not be in the password');
+  $('#newSecret').value = 'mijn eigen wachtzin 7';
+  $('#newRoomName').onchange();
+  await $('#createForm').onsubmit({ preventDefault() {} });
+  assert.equal(request.hostSecret, 'mijn eigen wachtzin 7');
+});
+
+test('a sign-in that fails after creating the room can be retried on the sign-in screen', async () => {
+  const { $ } = browser(async () => ({ status: 201, ok: true, json: async () => ({ roomId: 'r' }) }), {
+    loginStatus: 503
+  });
+  $('#roomName').value = '';
+  $('#secret').value = '';
+  $('#showCreate').onclick();
+  await $('#createForm').onsubmit({ preventDefault() {} });
+  assert.equal($('#loginForm').classList.contains('hidden'), false);
+  assert.equal($('#roomName').value, 'Family Quiz');
+  assert.equal($('#secret').value, 'a long host password');
+  assert.match($('#loginMessage').textContent, /tijdelijk niet beschikbaar/);
+});
+
+test('the last room name is filled in next time and the password is never stored', async () => {
+  const { $, sockets, storage } = browser(() => assert.fail('Unexpected fetch'));
+  await $('#loginForm').onsubmit({ preventDefault() {} });
+  sockets[0].onmessage({
+    data: JSON.stringify({
+      type: 'auth.ok',
+      state: { title: 'Café & Co', games: [], game: null, activeGameId: null, players: [], revision: 1 }
+    })
+  });
+  assert.deepEqual([...storage.values()], ['Café & Co']);
+  assert.equal($('#displayMore').href, '/scoreboard.html#Caf%C3%A9%20%26%20Co');
+  assert.equal(browser(() => assert.fail('Unexpected fetch'), { storage }).prefilledRoom, 'Café & Co');
 });
 
 test('returning hosts sign in with room name and password, never a generated token', async () => {
@@ -222,17 +300,17 @@ test('network failures show a persistent failure instead of stale success', asyn
     throw Error('Network failed');
   });
   $('#loginMessage').textContent = 'Ruimte gemaakt';
-  await $('#create').onclick();
+  await $('#createForm').onsubmit({ preventDefault() {} });
   assert.match($('#loginMessage').textContent, /Controleer de velden en je verbinding/);
-  assert.equal($('#toast').textContent, $('#loginMessage').textContent);
+  assert.equal($('#toast').textContent, '', 'said once, next to the form');
   assert.equal(sockets.length, 0);
   assert.equal($('#create').disabled, false);
 });
 
 test('invalid creation fields do not submit or sign in', async () => {
   const { $, sockets } = browser(() => assert.fail('Invalid form must not submit'));
-  $('#loginForm').reportValidity = () => false;
-  await $('#create').onclick();
+  $('#createForm').reportValidity = () => false;
+  await $('#createForm').onsubmit({ preventDefault() {} });
   assert.equal(sockets.length, 0);
 });
 

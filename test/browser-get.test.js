@@ -51,6 +51,29 @@ test('the image bytes arrive intact and images of other rooms stay hidden', asyn
   assert.equal((await fetch(`${url}/api/images/${OTHER_ROOM_IMAGE}`, { headers: { cookie } })).status, 404);
 });
 
+test('the public screen gets its own images next to a host session of another room', async t => {
+  const hashes = [];
+  const { url } = await startServer(t, async (sql, values = []) => {
+    if (!sql.includes('FROM host_sessions s JOIN rooms')) return query(sql, values);
+    // The first token seen belongs to the host, who runs another room.
+    const key = values[0].toString('hex');
+    if (!hashes.includes(key)) hashes.push(key);
+    const session = hashes.indexOf(key) ? { id: ROOM, role: 'display' } : { id: QUIZ, role: 'host' };
+    const allowed = !values[1] || values[1] === session.role;
+    return { rows: allowed ? [{ id: session.id, session_id: 'session' }] : [], rowCount: allowed ? 1 : 0 };
+  });
+  const both = `scorescan_session=${'h'.repeat(43)}; scorescan_display=${'d'.repeat(43)}`;
+  const status = async (path, cookies = both) => (await fetch(url + path, { headers: { cookie: cookies } })).status;
+  assert.equal(await status(routes.image), 404, 'the host session looks in its own room');
+  assert.equal(await status(`${routes.image}?role=display`), 200);
+  assert.equal(await status(`${routes.image}?role=display`, `scorescan_session=${'h'.repeat(43)}`), 401);
+  assert.equal(
+    await status('/api/quizzes/export?role=display', `scorescan_display=${'d'.repeat(43)}`),
+    401,
+    'asking for the display role never opens a host route'
+  );
+});
+
 test('mutating routes still refuse a request without Origin', async t => {
   const { url } = await startServer(t, query);
   for (const [method, path] of [

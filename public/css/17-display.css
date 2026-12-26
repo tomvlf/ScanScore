@@ -45,6 +45,9 @@
   color: var(--stage-muted);
   font-size: 13.5px;
 }
+.displayauth a {
+  color: var(--gold);
+}
 .displayauth .field input {
   background: rgba(240, 233, 214, 0.05);
   border-color: var(--stage-line);

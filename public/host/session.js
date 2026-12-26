@@ -8,6 +8,8 @@
 
 /* ---------- Session / socket ---------- */
 
+roomSession.role = 'host';
+
 const hostReconnect = roomSession.reconnector('host', {
   connect: session => connect(undefined, undefined, session),
   expired: () => showLogin('Aanmelding verlopen', 'Je aanmelding is verlopen. Meld je opnieuw aan.')
@@ -16,12 +18,14 @@ const hostReconnect = roomSession.reconnector('host', {
 function showLogin(label, message) {
   state = null;
   status(label);
+  $('#status').classList.add('hidden');
   $('#login').classList.remove('hidden');
   $('#app').classList.add('hidden');
   $('#mobileNav').classList.add('hidden');
   $('#logout').classList.add('hidden');
   if (scanner || pairScanner)
     cameraAction(stopCameras).catch(error => feedback('error', 'Camera kon niet stoppen', cameraError(error)));
+  showAuthView('login');
   loginMessage(message);
 }
 
@@ -52,7 +56,9 @@ async function connect(name = $('#roomName').value.trim(), password = $('#secret
         $('#app').classList.remove('hidden');
         $('#mobileNav').classList.remove('hidden');
         $('#logout').classList.remove('hidden');
+        $('#status').classList.remove('hidden');
         status('Live', true);
+        rememberRoom(state.title);
         render();
         feedback(
           'ready',
@@ -129,7 +135,6 @@ async function connect(name = $('#roomName').value.trim(), password = $('#secret
   } catch (error) {
     status('Niet aangemeld');
     loginMessage(error.message);
-    toast(error.message);
   }
 }
 

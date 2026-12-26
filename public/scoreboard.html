@@ -47,12 +47,11 @@
     </svg>
 
     <main class="display-main">
-      <form id="auth" class="displayauth">
-        <span class="tag">Publiek scherm</span>
-        <h1>Verbind met het spel</h1>
+      <form id="auth" class="displayauth hidden">
+        <h1>Groot scherm koppelen</h1>
         <p>
-          Voer de koppelcode in die de spelmeester op het bedieningsscherm toont met <strong>Scherm koppelen</strong>.
-          De code is 10 minuten geldig en kan maar één keer worden gebruikt. Dit scherm kan alleen meekijken.
+          De spelmeester vindt de code onder <strong>Meer</strong>, met de knop <strong>Scherm koppelen</strong>. Ze
+          werkt één keer en blijft 10 minuten geldig.
         </p>
         <label class="field">
           <span>Koppelcode</span>
@@ -70,8 +69,9 @@
         </label>
         <p id="authMessage" class="form-note hidden" role="status"></p>
         <button id="connect" class="primary" type="submit">
-          <svg class="icon" aria-hidden="true"><use href="#i-arrow" /></svg>Scorebord openen
+          <svg class="icon" aria-hidden="true"><use href="#i-arrow" /></svg>Scherm koppelen
         </button>
+        <p>Bedien je zelf het spel? <a href="/">Ga naar aanmelden</a></p>
       </form>
 
       <!-- One thing at a time: the room name, the question or the points. -->

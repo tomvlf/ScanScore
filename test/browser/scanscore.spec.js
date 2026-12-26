@@ -63,9 +63,12 @@ test('the host creates a room in the browser', async ({ browser }) => {
   ctx.hostPage = page;
   await page.goto('/');
   await expect(page.locator('#login')).toBeVisible();
-  await page.fill('#roomName', roomName);
-  await page.fill('#secret', secret);
-  await page.click('#create');
+  await page.click('#showCreate');
+  await expect(page.locator('#newSecret')).toHaveValue(/^[a-z]+(-[a-z]+){3}-\d\d$/);
+  await page.fill('#newRoomName', roomName);
+  await page.fill('#newSecret', secret);
+  // Enter does what the only visible button does.
+  await page.press('#newSecret', 'Enter');
   await expect(page.locator('#app')).toBeVisible();
   await expect(page.locator('#status')).toContainText('Live');
   await expect(page.locator('#roomTitle')).toHaveText(roomName);
@@ -186,7 +189,7 @@ test('the quiz image really loads on the scoreboard', async ({ browser }) => {
     null,
     { timeout: 15000 }
   );
-  expect(await display.locator('#stageImage').getAttribute('src')).toBe(ctx.imageSrc);
+  expect(await display.locator('#stageImage').getAttribute('src')).toBe(`${ctx.imageSrc}?role=display`);
 });
 
 test('players and a winner added over WebSocket update the scoreboard', async () => {
@@ -314,12 +317,28 @@ test('the display cannot perform host actions', async () => {
   expect(state.players.some(player => player.name === 'Intruder')).toBe(false);
 });
 
+test('the host opens the big screen in the same browser and stays signed in', async () => {
+  const page = ctx.hostPage;
+  await page.click('[data-page="more"]:visible');
+  const [screen] = await Promise.all([ctx.context.waitForEvent('page'), page.click('#displayMore')]);
+  watchConsole(screen, 'own display');
+  await expect(screen.locator('#board')).toBeVisible();
+  await expect(screen.locator('#auth')).toBeHidden();
+  await page.reload();
+  await expect(page.locator('#app')).toBeVisible();
+
+  await screen.mouse.move(200, 200);
+  await screen.click('#logout');
+  await expect(screen.locator('#app')).toBeVisible();
+  await screen.close();
+  await page.reload();
+  await expect(page.locator('#app')).toBeVisible();
+});
+
 test('no CSP errors or page errors in the console', async () => {
   /* Only "Failed to load resource: 401" entries are tolerated: the
      session-restore probe without a cookie and the deliberate display-refusal
-     check both answer 401 by design. Every CSP violation (the login hero
-     board uses classes instead of inline styles since the CSP fix), every
-     other failed resource (a 403 from a P0-2 regression for example) and
+     check both answer 401 by design. Every CSP violation every other failed resource (a 403 from a P0-2 regression for example) and
      every uncaught page error fails the suite. */
   const unexpected = consoleProblems.filter(entry => {
     if (entry.includes('Failed to load resource: the server responded with a status of 401')) return false;

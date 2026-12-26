@@ -38,7 +38,10 @@ function render(next) {
   $('#title').classList.toggle('hidden', questionView || standingsView);
 
   if (questionView) {
-    const imageUrl = question.imageUrl || (question.imageId ? `/api/images/${question.imageId}` : null);
+    const image = question.imageUrl || (question.imageId ? `/api/images/${question.imageId}` : null);
+    // Without the role the server could look in the room of a host session in
+    // this same browser.
+    const imageUrl = image && `${image}?role=display`;
     renderStage(
       $('#questionStage'),
       { ...question, imageUrl },
@@ -121,19 +124,21 @@ $('#fullscreen').onclick = () => {
   else document.exitFullscreen?.();
 };
 
+roomSession.role = 'display';
+
 const displayReconnect = roomSession.reconnector('display', {
   connect: session => connect(session),
   expired: () => showPairing('De koppeling is verlopen. Koppel het scherm opnieuw met een nieuwe code.')
 });
 
-function showPairing(message) {
+function showPairing(message = '') {
   state = null;
   stopStandings();
   setStatus('Offline');
   $('#auth').classList.remove('hidden');
   $('#board').classList.add('hidden');
   $('#logout').classList.add('hidden');
-  $('#authMessage').classList.remove('hidden');
+  $('#authMessage').classList.toggle('hidden', !message);
   $('#authMessage').textContent = message;
 }
 
@@ -187,13 +192,28 @@ $('#auth').onsubmit = event => {
   return connect();
 };
 
-roomSession
-  .restore('display')
-  .then(session => {
-    if (session) return connect(session);
-  })
-  .catch(error => {
-    $('#authMessage').classList.remove('hidden');
-    $('#authMessage').textContent = 'De koppeling wordt automatisch opnieuw geprobeerd. ' + error.message;
+/* "Groot scherm openen" on the host screen puts the room name after the #. */
+function requestedRoom() {
+  try {
+    return decodeURIComponent((location.hash || '').slice(1));
+  } catch {
+    return '';
+  }
+}
+
+/* Boot: restore the saved screen. Without one, or when it belongs to another
+   room than the host just asked for, pair with the host of this browser. */
+async function boot() {
+  const room = requestedRoom();
+  if (room && typeof history !== 'undefined') history.replaceState(null, '', location.pathname);
+  try {
+    let session = await roomSession.restore('display');
+    if (!session || (room && session.roomName !== room)) session = await roomSession.pairHere();
+    if (session) return await connect(session);
+    showPairing();
+  } catch (error) {
+    showPairing('De koppeling wordt automatisch opnieuw geprobeerd. ' + error.message);
     displayReconnect.lost();
-  });
+  }
+}
+boot();

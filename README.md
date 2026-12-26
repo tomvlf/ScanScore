@@ -256,22 +256,22 @@ appbestanden gecachet; nieuwe versies worden bij het openen opgehaald.
 
 ## Een spelruimte maken
 
-Vul in het startscherm in:
-
-- een unieke ruimtenaam van maximaal 80 tekens, bijvoorbeeld `Familiequiz`;
-- een hostwachtwoord of wachtzin van minstens 16 tekens.
+Klik op het startscherm op **Nieuwe ruimte maken** en vul een unieke ruimtenaam
+van maximaal 80 tekens in, bijvoorbeeld `Familiequiz`. De app stelt een wachtwoord
+voor, zoals `sneeuw-lamp-koffie-tak-42`. Schrijf het op, vraag een ander voorstel
+of kies zelf een wachtwoord van minstens 16 tekens.
 
 Klik op **Ruimte maken**. Je wordt automatisch aangemeld met de gekozen
 ruimtenaam en het wachtwoord. Je blijft op dit apparaat maximaal 24 uur aangemeld,
-ook na vernieuwen of het heropenen van de browser. Daarna vul je dezelfde naam en
-hetzelfde wachtwoord in en klik je op **Aanmelden**. Hoofdletters in de
+ook na vernieuwen of het heropenen van de browser. Daarna meld je je opnieuw aan
+met hetzelfde wachtwoord; de laatst gebruikte ruimtenaam staat al ingevuld. Hoofdletters in de
 ruimtenaam maken geen verschil; spaties aan het begin en einde worden genegeerd.
 
 Bestaat de ruimtenaam al? Kies een andere naam voor een nieuwe ruimte, of meld
 je aan met het wachtwoord van die ruimte.
 
 Vraagt de server een uitnodigingscode (instelling `ROOM_INVITE_CODE` in `.env`),
-dan verschijnt er op het startscherm een veld **Uitnodigingscode**. Vul die in;
+dan verschijnt er bij **Nieuwe ruimte maken** een veld **Uitnodigingscode**. Vul die in;
 zonder geldige code kan geen nieuwe ruimte worden gemaakt. Staat de instelling
 leeg (standaard), dan kan iedereen een ruimte maken.
 
@@ -284,7 +284,8 @@ combinatie databasegewijs begrensd, zodat herstarten of meerdere app-instanties
 de limiet niet resetten. Veel mislukte pogingen van verschillende clients samen
 vertragen de ruimte tijdelijk (oplopend tot 8 seconden) in plaats van ze te
 blokkeren, zodat een echte quizmaster ook tijdens een aanval kan blijven
-aanmelden. **Afmelden** trekt deze browsersessie en alle open tickets in.
+aanmelden. **Afmelden** trekt deze browsersessie en haar open tickets in. Een groot
+scherm in dezelfde browser blijft gekoppeld tot je daar op **Ontkoppelen** klikt.
 Gebruik dit op gedeelde apparaten; privévensters en het wissen van cookies kunnen
 de aanmelding eerder verwijderen.
 
@@ -331,7 +332,12 @@ stoppen** onder de winnaarslijst voor eerdere vragen en het beëindigen van het 
 
 ## Publiek scorebord openen
 
-Open op het andere apparaat:
+Op het toestel waarop je aangemeld bent, klik je onder **Meer** op **Groot scherm
+openen**. Het scherm koppelt zichzelf en je blijft aangemeld; sleep het venster naar
+de aangesloten tv of beamer.
+
+Open op een ander toestel dit adres, of klik op het startscherm op **Dit toestel is
+het grote scherm**:
 
 ```text
 https://quiz.jouwdomein.be/scoreboard.html

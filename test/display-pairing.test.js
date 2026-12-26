@@ -143,7 +143,7 @@ function application() {
   function rememberCookie(res, role) {
     const cookie = res.headers['set-cookie'];
     if (!cookie) return;
-    const token = /scorescan_session=([A-Za-z0-9_-]{43})/.exec(cookie)?.[1];
+    const token = /scorescan_(?:session|display)=([A-Za-z0-9_-]{43})/.exec(cookie)?.[1];
     if (token) tokenRoles.set(built.context.hmac('browser-session:' + token).toString('hex'), role);
   }
 
@@ -180,7 +180,7 @@ test('a code exchanges once for a display session and then is spent', async () =
   assert.equal(first.statusCode, 200);
   assert.equal(first.body.roomName, ROOM_TITLE);
   assert.match(first.body.socketTicket, /^[A-Za-z0-9_-]{43}$/);
-  assert.match(first.headers['set-cookie'], /scorescan_session=/);
+  assert.match(first.headers['set-cookie'], /^scorescan_display=/, 'the host cookie of this browser stays');
   const second = await exchange(app, code);
   assert.equal(second.statusCode, 403);
   assert.equal(second.body.error, 'pair_invalid', 'a spent code gets the same error as a wrong one');

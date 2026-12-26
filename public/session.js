@@ -1,5 +1,7 @@
 'use strict';
 const roomSession = {
+  /* 'host' or 'display': set by the script of the page. */
+  role: undefined,
   async request(method, body, role) {
     let response;
     try {
@@ -50,6 +52,18 @@ const roomSession = {
     if (response.status === 429) throw Error('Te veel pogingen. Probeer het later opnieuw.');
     if (!response.ok) throw Error('Koppelen kon niet worden verwerkt. Probeer opnieuw.');
     return response.json();
+  },
+  /* The big screen on the host's own device: the host session of this browser
+     issues a code and the screen uses it at once. Null when no host is signed
+     in here. */
+  async pairHere() {
+    try {
+      const response = await fetch('/api/display/pairing', { method: 'POST', credentials: 'same-origin' });
+      if (!response.ok) return null;
+      return await this.pair((await response.json()).code);
+    } catch {
+      return null;
+    }
   },
   restore(role) {
     return this.request('GET', undefined, role);
@@ -124,8 +138,10 @@ const roomSession = {
     const response = await fetch('/api/session/all', { method: 'DELETE', credentials: 'same-origin' });
     if (!response.ok) throw Error('Sessies konden niet worden ingetrokken.');
   },
+  /* Ends only the session of this page: signing out the host controls leaves a
+     big screen in the same browser connected, and the other way round. */
   async logout() {
-    await this.request('DELETE');
+    await this.request('DELETE', undefined, this.role);
     location.href = '/';
   }
 };
