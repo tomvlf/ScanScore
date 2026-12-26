@@ -15,6 +15,7 @@ let ws,
 let cameraTask = Promise.resolve();
 let draftQuiz = null,
   quizSaving = false;
+let inviteRequired = false;
 
 /* ---------- Small helpers ---------- */
 
@@ -842,15 +843,17 @@ async function importQuizzesFile(file) {
     const data = await response.json().catch(() => ({}));
     if (!response.ok) {
       const message =
-        response.status === 413
-          ? 'Het back-upbestand is te groot (max. 32 MB).'
-          : data.error === 'invalid_export'
-            ? 'Dit bestand is geen geldige quizback-up.'
-            : response.status === 401
-              ? 'Je sessie is verlopen. Meld je opnieuw aan.'
-              : response.status === 429
-                ? 'Te veel importpogingen. Probeer het later opnieuw.'
-                : 'Importeren mislukt. Controleer het bestand.';
+        data.error === 'quota_exceeded'
+          ? 'De opslaglimiet van deze ruimte is bereikt. De import is niet uitgevoerd.'
+          : response.status === 413
+            ? 'Het back-upbestand is te groot (max. 32 MB).'
+            : data.error === 'invalid_export'
+              ? 'Dit bestand is geen geldige quizback-up.'
+              : response.status === 401
+                ? 'Je sessie is verlopen. Meld je opnieuw aan.'
+                : response.status === 429
+                  ? 'Te veel importpogingen. Probeer het later opnieuw.'
+                  : 'Importeren mislukt. Controleer het bestand.';
       throw Error(message);
     }
     toast(
@@ -938,9 +941,11 @@ async function uploadQuizImage(index, file) {
     const data = await response.json().catch(() => ({}));
     if (!response.ok) {
       throw Error(
-        response.status === 401
-          ? 'Je sessie is verlopen. Meld je opnieuw aan.'
-          : 'De afbeelding kon niet worden geüpload.'
+        data.error === 'quota_exceeded'
+          ? 'De opslaglimiet van deze ruimte is bereikt. Verwijder eerst afbeeldingen of quizzen.'
+          : response.status === 401
+            ? 'Je sessie is verlopen. Meld je opnieuw aan.'
+            : 'De afbeelding kon niet worden geüpload.'
       );
     }
     question.imageId = data.id;
@@ -1209,12 +1214,21 @@ $('#create').onclick = async () => {
     return;
   }
   $('#secret').setCustomValidity?.('');
+  if (inviteRequired && !$('#inviteCode').value) {
+    const message = 'Vul de uitnodigingscode in om een nieuwe ruimte te maken.';
+    loginMessage(message);
+    toast(message);
+    $('#inviteCode').focus();
+    return;
+  }
   $('#create').disabled = true;
   try {
+    const body = { roomName: name, hostSecret: password };
+    if (inviteRequired) body.inviteCode = $('#inviteCode').value;
     const response = await fetch('/api/rooms', {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ roomName: name, hostSecret: password })
+      body: JSON.stringify(body)
     });
     if (response.status === 409) {
       const message =
@@ -1224,20 +1238,22 @@ $('#create').onclick = async () => {
       $('#roomName').focus();
       return;
     }
-    const data = await response.json();
+    const data = await response.json().catch(() => ({}));
     if (!response.ok) {
       const message =
-        response.status === 429
-          ? 'Te veel ruimtecreatiepogingen. Wacht 15 seconden of meld je aan als de ruimte al bestaat.'
-          : response.status === 503
-            ? 'De server of database is nog niet gereed. Probeer over enkele ogenblikken opnieuw.'
-            : response.status === 403
-              ? 'Aanmelding geweigerd door de originbeveiliging. Controleer of je het juiste HTTPS-adres gebruikt.'
-              : data.error === 'invalid_input'
-                ? 'Vul een ruimtenaam van maximaal 80 tekens en een wachtwoord of wachtzin van minstens 16 tekens in.'
-                : data.error === 'weak_password'
-                  ? 'Kies een onvoorspelbare wachtzin: geen cijferreeksen, herhaling of de ruimtenaam. Gebruik minstens 16 tekens met letters en cijfers of symbolen.'
-                  : 'Ruimte kon niet worden aangemaakt. Probeer het later opnieuw.';
+        data.error === 'invite_required'
+          ? 'De uitnodigingscode is onjuist of ontbreekt. Vraag de code aan de beheerder van deze server.'
+          : response.status === 429
+            ? 'Te veel ruimtecreatiepogingen. Wacht 15 seconden of meld je aan als de ruimte al bestaat.'
+            : response.status === 503
+              ? 'De server of database is nog niet gereed. Probeer over enkele ogenblikken opnieuw.'
+              : response.status === 403
+                ? 'Aanmelding geweigerd door de originbeveiliging. Controleer of je het juiste HTTPS-adres gebruikt.'
+                : data.error === 'invalid_input'
+                  ? 'Vul een ruimtenaam van maximaal 80 tekens en een wachtwoord of wachtzin van minstens 16 tekens in.'
+                  : data.error === 'weak_password'
+                    ? 'Kies een onvoorspelbare wachtzin: geen cijferreeksen, herhaling of de ruimtenaam. Gebruik minstens 16 tekens met letters en cijfers of symbolen.'
+                    : 'Ruimte kon niet worden aangemaakt. Probeer het later opnieuw.';
       loginMessage(message);
       toast(message);
       return;
@@ -1573,6 +1589,20 @@ $('#pair').onclick = async () => {
 };
 
 /* ---------- Boot ---------- */
+
+/* The host form only shows the invite field when the server requires a code.
+   Without this signal the form keeps working without an invite field. */
+async function loadInviteRequirement() {
+  try {
+    const response = await fetch('/api/rooms/invite');
+    const data = await response.json();
+    inviteRequired = Boolean(data && data.required);
+    $('#inviteField').classList.toggle('hidden', !inviteRequired);
+  } catch {
+    /* keep the field hidden */
+  }
+}
+loadInviteRequirement();
 
 roomSession
   .restore('host')
