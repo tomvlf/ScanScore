@@ -19,6 +19,10 @@ function application({ production = false, trustProxyHops = 0 } = {}) {
         rooms.set(login_name, room);
         return { rows: [room], rowCount: 1 };
       }
+      if (sql.startsWith('SELECT host_secret_hash FROM rooms')) {
+        const room = [...rooms.values()].find(r => r.id === values[0]);
+        return { rows: room ? [{ host_secret_hash: room.host_secret_hash }] : [], rowCount: room ? 1 : 0 };
+      }
       if (sql.startsWith('SELECT * FROM rooms')) {
         const room = sql.includes('WHERE id=$1')
           ? [...rooms.values()].find(r => r.id === values[0])
