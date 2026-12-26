@@ -33,3 +33,27 @@ jobs:
           EOF
           sh scripts/preflight.sh
           COMPOSE_FILE=compose.yml:compose.ghcr.example.yml sh scripts/preflight.sh
+  integration:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - name: Generate throwaway secrets
+        run: |
+          sh scripts/generate-secrets.sh
+          sed -i 's|^ALLOWED_ORIGINS=.*|ALLOWED_ORIGINS=https://quiz.example.test|' .env
+      - name: Validate Compose wiring
+        run: sh scripts/preflight.sh
+      - name: Start the stack
+        run: docker compose up -d --build --wait
+      - name: Check readiness from the runner
+        run: curl --fail --silent http://127.0.0.1:8088/readyz
+      - name: End-to-end suite
+        run: npm run test:e2e
+      - name: Runtime privilege suite
+        run: npm run test:privileges
+      - name: Show stack logs on failure
+        if: failure()
+        run: docker compose logs
+      - name: Tear down the stack
+        if: always()
+        run: docker compose down -v

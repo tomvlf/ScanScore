@@ -52,6 +52,10 @@ Voor een productie-installatie heb je nodig:
 
 De app wordt lokaal aangeboden op `127.0.0.1:8088`. PostgreSQL publiceert geen poort naar de Docker-host.
 
+De hostpoort is instelbaar met `APP_PORT` in `.env` (standaard `8088`). Draai je
+meerdere stacks naast elkaar, geef dan elke stack een eigen `COMPOSE_PROJECT_NAME`
+en `APP_PORT` in de `.env` van die stack.
+
 ---
 
 # Snelle installatie
@@ -184,6 +188,8 @@ Laat je reverse proxy HTTPS en WebSocketverbindingen doorsturen naar:
 http://127.0.0.1:8088
 ```
 
+Dit is de standaardhostpoort; gebruik de waarde van `APP_PORT` in `.env` als je die hebt gewijzigd.
+
 Sta voor quizafbeeldingen een request body van minstens 6 MB toe
 (bijvoorbeeld `client_max_body_size 6m` in nginx). De applicatie weigert
 afbeeldingen groter dan 5 MB en accepteert alleen JPG, PNG en WebP.
@@ -194,7 +200,7 @@ publieke client en de app staan (standaard `1`). De proxy moet de ontvangen
 een willekeurig clientheader laten vervangen. Bij een rechtstreeks verbinding
 zonder proxy zet je de waarde op `0`.
 
-Publiceer poort `8088` niet rechtstreeks op internet. Gebruik de toepassing in productie uitsluitend via HTTPS/WSS, anders is de camerafunctie op veel mobiele browsers niet beschikbaar.
+Publiceer de app-poort (standaard `8088`, zie `APP_PORT`) niet rechtstreeks op internet. Gebruik de toepassing in productie uitsluitend via HTTPS/WSS, anders is de camerafunctie op veel mobiele browsers niet beschikbaar.
 
 ## 8. Eerste functionele test
 

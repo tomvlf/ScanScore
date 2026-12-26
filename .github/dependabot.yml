@@ -12,6 +12,11 @@ updates:
     directory: /
     schedule:
       interval: weekly
+    ignore:
+      # A major PostgreSQL upgrade needs a dump and restore; keep it a deliberate project.
+      - dependency-name: postgres
+        update-types:
+          - version-update:semver-major
   - package-ecosystem: github-actions
     directory: /
     schedule:
