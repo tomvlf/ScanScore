@@ -68,7 +68,12 @@ services:
       ROOM_INVITE_CODE: ${ROOM_INVITE_CODE:-}
       ROOM_IMAGE_QUOTA_MB: ${ROOM_IMAGE_QUOTA_MB:-250}
       DB_POOL_MAX: "10"
-    networks: [backend]
+    # The app sits on both networks: `backend` stays internal (db isolation),
+    # while `edge` is non-internal so Docker actually wires the published port
+    # — ports on a container attached ONLY to an internal network are silently
+    # not exposed (moby/moby#44986). CI checks readiness and the browser suite
+    # via 127.0.0.1:${APP_PORT:-8088} on the host.
+    networks: [backend, edge]
     ports: ["127.0.0.1:${APP_PORT:-8088}:8080"]
     healthcheck:
       test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8080/readyz"]
@@ -115,4 +120,9 @@ services:
 
 volumes: {pgdata_v2: {}}
 networks:
+  # Internal by design: db and schema-upgrade are unreachable from outside.
+  # Validated as an invariant by scripts/validate-compose-env.py and
+  # test/feature-contract.test.js — do not flip this flag.
   backend: {internal: true}
+  # Non-internal front side for the app only, so the published port works.
+  edge: {}
