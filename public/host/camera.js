@@ -7,13 +7,14 @@
    page) and host/session.js call into this file at runtime, after every script
    has loaded. */
 
-/* Camera state: the scoring scanner, the pairing scanner, the scan dedupe
-   window and the serialized camera task queue. */
+/* Camera state: the scoring scanner, the pairing scanner, the cards in view
+   and the serialized camera task queue. */
 
-let scanner,
-  pairScanner,
-  lastScan = '',
-  lastAt = 0;
+let scanner, pairScanner;
+/* When each QR code was last seen by the scoring camera. A card counts once until
+   it has been out of view for CARD_GONE_MS, also across a question change. */
+const CARD_GONE_MS = 1500;
+const cardsInView = new Map();
 let cameraTask = Promise.resolve();
 
 /* ---------- Camera helpers ---------- */
@@ -120,9 +121,9 @@ $('#start').onclick = async () => {
         },
         code => {
           const now = Date.now();
-          if (code === lastScan && now - lastAt < 1200) return;
-          lastScan = code;
-          lastAt = now;
+          const stillInView = now - (cardsInView.get(code) ?? -Infinity) < CARD_GONE_MS;
+          cardsInView.set(code, now);
+          if (stillInView) return;
           gameAction('scan.award', { code, idempotencyKey: crypto.randomUUID() });
         },
         () => {}
