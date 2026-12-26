@@ -168,3 +168,41 @@ test('a quiz with rounds ends on the podium', async () => {
   app.show({ displayMode: 'podium' });
   assert.equal(app.button(), 'Quiz afronden');
 });
+
+test('the console shows the theme, the standings and the podium while the big screen does', () => {
+  const winners = [{ playerId: 'a', points: 10 }];
+  const players = [
+    { id: 'a', name: 'Alice', score: 10 },
+    { id: 'b', name: 'Bram', score: 0 }
+  ];
+  const app = host({ displayMode: 'round', game: rounds(2, { winners, roundImageId: 'img' }), players });
+  const visible = () =>
+    ['#currentQuestion', '#consoleBoard', '#boardRound', '#boardStandings', '#boardPodium'].filter(
+      id => !app.$(id).classList.contains('hidden')
+    );
+  assert.deepEqual(visible().slice(0, 2), ['#consoleBoard', '#boardRound']);
+  assert.equal(app.$('#boardRoundNumber').textContent, 'Ronde 1 van 2');
+  assert.equal(app.$('#boardRoundTitle').textContent, 'Film');
+  assert.equal(app.$('#boardRoundImage').src, '/api/images/img');
+
+  app.show({ displayMode: 'scores' });
+  assert.deepEqual(visible(), ['#consoleBoard', '#boardStandings']);
+  assert.match(app.$('#boardStandings').innerHTML, /class="leader"[\s\S]*Alice[\s\S]*\+10[\s\S]*Bram/);
+
+  app.show({ displayMode: 'podium' });
+  assert.deepEqual(visible(), ['#consoleBoard', '#boardPodium']);
+  assert.equal(app.$('#boardTitle').textContent, 'Top 3 na ronde 1');
+  assert.match(app.$('#boardPodium').innerHTML, /step-1[\s\S]*Alice/);
+
+  app.show({ displayMode: 'question' });
+  assert.equal(app.$('#consoleBoard').classList.contains('hidden'), true);
+  assert.equal(app.$('#currentQuestion').classList.contains('hidden'), false);
+});
+
+test('the console follows the big screen when there is no podium or no player to show', () => {
+  const app = host({ displayMode: 'podium' });
+  assert.equal(app.$('#boardStandings').classList.contains('hidden'), false, 'no points yet: the standings');
+  app.show({ players: [] });
+  assert.equal(app.$('#consoleBoard').classList.contains('hidden'), true);
+  assert.equal(app.$('#currentQuestion').classList.contains('hidden'), false);
+});

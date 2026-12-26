@@ -29,19 +29,17 @@ function render(next) {
 
   const game = next.game;
   const question = game?.questions?.find(entry => entry.ordinal === game.question);
-  // A game without prepared questions and a finished game show the points.
-  const questionView =
-    next.displayMode === 'question' && !game?.endedAt && !!(question && (question.prompt || question.imageId));
   const round = roundInfo(game);
-  const roundView = next.displayMode === 'round' && !game?.endedAt && !!round?.number;
-  // Without any points there is no podium yet.
-  const podiumView = next.displayMode === 'podium' && !!game && next.players.some(player => player.score > 0);
-  const standingsView = !questionView && !roundView && !podiumView && !!game && next.players.length > 0;
+  const view = boardView(next);
+  const questionView = view === 'question';
+  const roundView = view === 'round';
+  const podiumView = view === 'podium';
+  const standingsView = view === 'standings';
   $('#questionStage').classList.toggle('hidden', !questionView);
   $('#standings').classList.toggle('hidden', !standingsView);
   $('#roundStage').classList.toggle('hidden', !roundView);
   $('#podiumStage').classList.toggle('hidden', !podiumView);
-  $('#title').classList.toggle('hidden', questionView || standingsView || roundView || podiumView);
+  $('#title').classList.toggle('hidden', view !== 'title');
 
   if (questionView) {
     const image = question.imageUrl || (question.imageId ? `/api/images/${question.imageId}` : null);
@@ -74,7 +72,7 @@ $('#roundImage').onerror = () => showRoundImage(false);
 
 function renderRound(round, language) {
   const theme = stageLanguage(round.title, round.titleAlt, language);
-  $('#roundNumber').textContent = `Ronde ${round.number}${round.count > 1 ? ` van ${round.count}` : ''}`;
+  $('#roundNumber').textContent = roundLabel(round);
   $('#roundTitle').textContent = theme.main;
   $('#roundTitle').classList.toggle('long', theme.main.length > 36);
   $('#roundTitleAlt').textContent = theme.sub;
@@ -90,33 +88,9 @@ function renderRound(round, language) {
 
 /* ---------- Podium: the first three places ---------- */
 
-const PODIUM_NAMES = 3;
-
-/* Tied players share a step, and the place after them stays empty, as in the
-   standings (1, 1, 3). */
 function renderPodiumStage(next, round) {
-  $('#podiumTitle').textContent = next.game.endedAt
-    ? 'Eindstand'
-    : round?.number && round.isLastQuestion
-      ? `Top 3 na ronde ${round.number}`
-      : 'Top 3';
-  const ranked = standings(next);
-  const html = [2, 1, 3]
-    .map(place => {
-      const here = ranked.filter(entry => entry.rank === place);
-      if (!here.length) return '';
-      const names = here
-        .slice(0, here.length > PODIUM_NAMES ? PODIUM_NAMES - 1 : PODIUM_NAMES)
-        .map(({ player }) => `<span class="podium-player">${scoreEscape(player.name)}</span>`);
-      if (here.length > PODIUM_NAMES)
-        names.push(`<span class="podium-more">en ${here.length - names.length} anderen</span>`);
-      return `<li class="step-${place}${here.length > 1 ? ' shared' : ''}">
-      <div class="podium-names">${names.join('')}</div>
-      <b class="podium-score">${formatPoints(here[0].player.score)}</b>
-      <span class="podium-step" aria-label="${place}e plaats">${place}</span>
-    </li>`;
-    })
-    .join('');
+  $('#podiumTitle').textContent = podiumTitle(next, round);
+  const html = podiumSteps(next);
   // Unchanged steps stay in place, so a broadcast does not replay the reveal.
   const list = $('#podiumSteps');
   if (list.podiumHtml !== html) list.innerHTML = list.podiumHtml = html;
@@ -140,21 +114,11 @@ function renderStandings(next, question) {
   const portrait = typeof innerWidth === 'number' && innerWidth < innerHeight;
   const columns = ranked.length > 10 && !portrait ? 2 : 1;
   const rows = pages > 1 ? STANDINGS_PER_PAGE / columns : Math.ceil(ranked.length / columns);
-  const gained = new Map((question?.winners || []).map(winner => [winner.playerId, winner.points]));
 
   const list = $('#scoreList');
   list.classList.toggle('two-columns', columns === 2);
   list.style?.setProperty('--rows', String(rows));
-  list.innerHTML = visible
-    .map(
-      ({ player, rank }) => `<li${rank === 1 ? ' class="leader"' : ''}>
-      <span class="rank" aria-label="${rank ? `${rank}e plaats` : 'Geen punten'}">${rank || '–'}</span>
-      <span class="name">${scoreEscape(player.name)}</span>
-      <span class="gained">${gained.get(player.id) ? `+${formatPoints(gained.get(player.id))}` : ''}</span>
-      <b class="points">${formatPoints(player.score)}</b>
-    </li>`
-    )
-    .join('');
+  list.innerHTML = standingsRows(visible, question);
   $('#standingsPage').textContent = pages > 1 ? `${first + 1}–${first + visible.length} van ${ranked.length}` : '';
 
   if (pages < 2) stopStandings();

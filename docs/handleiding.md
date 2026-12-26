@@ -37,6 +37,7 @@ rode knop op het speelscherm leidt de ronde (bij een quiz met rondes ook langs h
 thema en het podium): **Toon antwoord**, **Toon stand**,
 **Volgende vraag**. Onder **Menu** kiest de quizmaster zelf wat het grote scherm
 toont en in welke taal: eerste taal, tweede taal of beide.
+Het speelscherm toont het rondethema, de stand en het podium mee, op de plaats van de vraag.
 Het grote scherm volgt die keuzes via de ruimte, ook op een ander toestel, en
 wisselt automatisch mee naar de volgende vraag. De vraagweergave vult het
 scherm; alleen het vraagnummer staat klein in de hoek. De puntenweergave toont

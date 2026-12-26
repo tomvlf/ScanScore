@@ -312,7 +312,8 @@ spelhistoriek staan. Een vrijgekomen QR-code kan opnieuw worden gekoppeld.
 ## Spelen en punten verdelen
 
 Tijdens een spel staat alles op één scherm: de vraag met het juiste antwoord, de
-camera, de winnaars en één rode knop. Die knop leidt de ronde en het grote scherm
+camera, de winnaars en één rode knop. Toont het grote scherm het rondethema, de stand of
+het podium, dan zie je dat ook hier, op de plaats van de vraag. De knop leidt de ronde en het grote scherm
 volgt: **Toon antwoord**, **Toon stand**, **Volgende vraag**. Met **Stand overslaan**
 ga je meteen verder. Op een laptop werkt ook de spatiebalk. Scannen kan in elke stap
 en de camera blijft aan bij de volgende vraag.

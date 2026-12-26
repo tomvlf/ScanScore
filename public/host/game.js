@@ -165,6 +165,7 @@ function renderPlay(game, question) {
   if (!editable) $('#gameMenu').close?.();
 
   renderCurrentQuestion(question);
+  renderConsoleBoard(game, question);
   renderRoundButton(game, question);
   renderWinners(question, winners, editable);
   renderDisplayMenu(game, question);
@@ -252,6 +253,47 @@ function renderCurrentQuestion(question) {
 }
 
 $('#questionImage').onerror = () => $('#questionMedia').classList.add('hidden');
+
+/* The round theme, the standings or the podium take the place of the question
+   while the big screen shows them. */
+function renderConsoleBoard(game, question) {
+  const view = boardView(state);
+  const shown = ['round', 'podium', 'standings'].includes(view);
+  $('#consoleBoard').classList.toggle('hidden', !shown);
+  if (!shown) return;
+  $('#currentQuestion').classList.add('hidden');
+  $('#boardRound').classList.toggle('hidden', view !== 'round');
+  $('#boardTitle').classList.toggle('hidden', view === 'round');
+  $('#boardPodium').classList.toggle('hidden', view !== 'podium');
+  $('#boardStandings').classList.toggle('hidden', view !== 'standings');
+
+  const round = roundInfo(game);
+  if (view === 'round') return renderConsoleRound(round);
+  $('#boardTitle').textContent = view === 'podium' ? podiumTitle(state, round) : 'Stand';
+  const list = $(view === 'podium' ? '#boardPodium' : '#boardStandings');
+  const html = view === 'podium' ? podiumSteps(state) : standingsRows(standings(state), question);
+  // Unchanged rows stay in place, so a broadcast does not move a scrolled list.
+  if (list.boardHtml !== html) list.innerHTML = list.boardHtml = html;
+}
+
+function renderConsoleRound(round) {
+  const theme = stageLanguage(round.title, round.titleAlt, state.displayLanguage || 'primary');
+  $('#boardRoundNumber').textContent = roundLabel(round);
+  $('#boardRoundTitle').textContent = theme.main;
+  $('#boardRoundAlt').textContent = theme.sub;
+  $('#boardRoundAlt').classList.toggle('hidden', !theme.sub);
+  const image = $('#boardRoundImage');
+  const src = round.imageId && `/api/images/${round.imageId}`;
+  if (!src) {
+    image.classList.add('hidden');
+    image.removeAttribute?.('src');
+  } else if (!image.getAttribute || image.getAttribute('src') !== src) {
+    image.classList.remove('hidden');
+    image.src = src;
+  }
+}
+
+$('#boardRoundImage').onerror = () => $('#boardRoundImage').classList.add('hidden');
 
 function renderWinners(question, winners, editable) {
   const names = winners.map(

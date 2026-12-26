@@ -9,6 +9,7 @@
   "live score state",
   "one thing at a time: the room name, the question or the points",
   "the public screen follows the active or most recent game",
+  "the host console shows the round theme, the standings or the podium in place of the question while the big screen does",
   "display cannot mutate",
   "standings with rank, name, points and what the current question added",
   "tied players share a rank",
