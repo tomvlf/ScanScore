@@ -4,11 +4,12 @@ const test = require('node:test'),
   { EventEmitter } = require('node:events');
 const { application: buildApp } = require('./helper-app.js');
 
-function application({ production = false, trustProxyHops = 0 } = {}) {
+function application({ production = false, trustProxyHops = 0, countConnections = false } = {}) {
   const rooms = new Map(),
     sessions = new Map(),
     tickets = new Map(),
-    attempts = new Map();
+    attempts = new Map(),
+    poolState = { open: 0, maxOpen: 0 };
   const client = {
     async query(sql, values = []) {
       if (sql.startsWith('INSERT INTO rooms')) {
@@ -122,7 +123,15 @@ function application({ production = false, trustProxyHops = 0 } = {}) {
   class Pool {
     on() {}
     async connect() {
-      return client;
+      if (!countConnections) return client;
+      poolState.open++;
+      poolState.maxOpen = Math.max(poolState.maxOpen, poolState.open);
+      return {
+        query: (sql, values) => client.query(sql, values),
+        release() {
+          poolState.open--;
+        }
+      };
     }
   }
   class WebSocketServer extends EventEmitter {
@@ -143,9 +152,11 @@ function application({ production = false, trustProxyHops = 0 } = {}) {
     context,
     wss,
     client,
+    rooms,
     sessions,
     tickets,
     attempts,
+    poolState,
     async request(method, url, body, headers = {}) {
       const request = new EventEmitter();
       Object.assign(request, {
@@ -529,4 +540,88 @@ test('room creation is origin-protected and rate-limited per effective client', 
     { 'x-forwarded-for': '192.0.2.1, 203.0.113.12' }
   );
   assert.equal(throttled.statusCode, 429);
+});
+
+test('no database connection is held while a password is hashed', async () => {
+  const app = application({ countConnections: true }),
+    sec = app.context.sec,
+    openDuringHash = [];
+  const originalPassOk = sec.passOk,
+    originalPassHash = sec.passHash;
+  sec.passOk = async (...args) => {
+    openDuringHash.push(app.poolState.open);
+    return originalPassOk(...args);
+  };
+  sec.passHash = async (...args) => {
+    openDuringHash.push(app.poolState.open);
+    return originalPassHash(...args);
+  };
+  await app.create({ roomName: 'Family Quiz', hostSecret: 'a long host password' });
+  const login = await app.signIn('Family Quiz', 'a long host password', 'host');
+  assert.equal(login.statusCode, 200);
+  // an unknown room still hashes against the dummy hash
+  assert.equal((await app.signIn('Unknown Room', 'a long host password', 'host')).statusCode, 401);
+  const changed = await app.rotatePassword(
+    'Family Quiz',
+    'a long host password',
+    'violet orchard rain 47!',
+    login.headers['set-cookie']
+  );
+  assert.equal(changed.statusCode, 200);
+  assert.equal(
+    openDuringHash.length,
+    5,
+    'room creation, login, dummy login, rotation verify and rotation hash all ran'
+  );
+  assert.deepEqual(openDuringHash, [0, 0, 0, 0, 0], 'hashing must run with zero open database connections');
+});
+
+test('a password rotated during a login keeps the old password rejected', async () => {
+  const app = application(),
+    oldPassword = 'a long host password',
+    newPassword = 'violet orchard rain 47!';
+  await app.create({ roomName: 'Family Quiz', hostSecret: oldPassword });
+  const sec = app.context.sec,
+    originalPassOk = sec.passOk;
+  let rotated = false;
+  sec.passOk = async (secret, hash) => {
+    if (!rotated) {
+      rotated = true;
+      // a concurrent password rotation lands while the login hash runs
+      app.rooms.get('family quiz').host_secret_hash = await sec.passHash(newPassword, 'Family Quiz');
+    }
+    return originalPassOk(secret, hash);
+  };
+  const login = await app.signIn('Family Quiz', oldPassword, 'host');
+  assert.equal(login.statusCode, 401);
+  assert.equal(login.body.error, 'denied');
+  assert.equal(app.sessions.size, 0, 'no session is created for the superseded password');
+  assert.equal((await app.signIn('Family Quiz', newPassword, 'host')).statusCode, 200);
+});
+
+test('a password rotated during a rotation is not overwritten by stale credentials', async () => {
+  const app = application(),
+    oldPassword = 'a long host password',
+    newPassword = 'violet orchard rain 47!',
+    otherPassword = 'another strong password 99!';
+  await app.create({ roomName: 'Family Quiz', hostSecret: oldPassword });
+  const login = await app.signIn('Family Quiz', oldPassword, 'host');
+  assert.equal(login.statusCode, 200);
+  const sec = app.context.sec,
+    originalPassOk = sec.passOk;
+  let rotated = false;
+  sec.passOk = async (secret, hash) => {
+    if (!rotated) {
+      rotated = true;
+      // a concurrent password rotation lands while this rotation verifies
+      app.rooms.get('family quiz').host_secret_hash = await sec.passHash(otherPassword, 'Family Quiz');
+    }
+    return originalPassOk(secret, hash);
+  };
+  const changed = await app.rotatePassword('Family Quiz', oldPassword, newPassword, login.headers['set-cookie']);
+  assert.equal(changed.statusCode, 401);
+  assert.equal(changed.body.error, 'denied');
+  // the concurrent rotation wins; the stale rotation must not overwrite it
+  assert.equal((await app.signIn('Family Quiz', otherPassword, 'host')).statusCode, 200);
+  assert.equal((await app.signIn('Family Quiz', newPassword, 'host')).statusCode, 401);
 });
