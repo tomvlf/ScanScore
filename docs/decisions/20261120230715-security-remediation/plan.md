@@ -1,4 +1,4 @@
-# ScanScore Security Remediation Plan
+# ScoreScan Security Remediation Plan
 
 - Upgrade session: `c9f35cbb-a67b-43d8-aff6-1ba88d95c71c`
 - Created: 2026-11-20 23:07

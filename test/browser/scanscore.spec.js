@@ -131,7 +131,7 @@ test('quiz export downloads valid JSON in the browser', async () => {
     page.waitForEvent('download', { timeout: 15000 }),
     page.click('#exportQuizzes')
   ]);
-  expect(download.suggestedFilename()).toMatch(/^scanscore-quizzen-\d{8}-\d{4}\.json$/);
+  expect(download.suggestedFilename()).toMatch(/^scorescan-quizzen-\d{8}-\d{4}\.json$/);
   const doc = JSON.parse(fs.readFileSync(await download.path(), 'utf8'));
   expect(doc.app).toBe('scanscore');
   expect(doc.format).toBe('scanscore-quiz-export');

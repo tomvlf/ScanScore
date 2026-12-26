@@ -216,7 +216,7 @@ test('export returns a versioned backup with embedded images and audits the read
   const app = application();
   const res = await exportAll(app);
   assert.equal(res.statusCode, 200);
-  assert.match(res.headers['content-disposition'], /^attachment; filename="scanscore-quizzen-\d{8}-\d{4}\.json"$/);
+  assert.match(res.headers['content-disposition'], /^attachment; filename="scorescan-quizzen-\d{8}-\d{4}\.json"$/);
   const doc = JSON.parse(res.body);
   assert.equal(doc.format, 'scanscore-quiz-export');
   assert.equal(doc.version, 1);

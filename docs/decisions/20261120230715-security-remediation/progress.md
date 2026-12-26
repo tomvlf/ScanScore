@@ -1,4 +1,4 @@
-# ScanScore Security Remediation Progress
+# ScoreScan Security Remediation Progress
 
 ## General
 
