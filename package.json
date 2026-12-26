@@ -10,6 +10,7 @@
     "format": "prettier --write \"server.js\" \"lib/**/*.js\" \"public/**/*.{js,css,html,webmanifest}\" \"test/**/*.js\"",
     "preflight": "sh scripts/preflight.sh",
     "repo:check": "sh scripts/repository-check.sh",
+    "typecheck": "tsc --noEmit",
     "test:unit": "node --test test/*.test.js",
     "test:watch": "node --test --watch test/*.test.js",
     "test:e2e": "docker compose --profile test run --rm functional-test",
@@ -29,6 +30,10 @@
   "license": "MIT",
   "devDependencies": {
     "@playwright/test": "^1.66.1",
-    "prettier": "^3.10.1"
+    "@types/node": "^26.6.12",
+    "@types/pg": "^8.23.1",
+    "@types/ws": "^8.18.2",
+    "prettier": "^3.10.1",
+    "typescript": "^7.1.2"
   }
 }
