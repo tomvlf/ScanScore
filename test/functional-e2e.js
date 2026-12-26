@@ -306,8 +306,22 @@ function close(...clients) {
       languagePrimary: 'Nederlands',
       languageSecondary: 'English',
       questions: [
-        { prompt: 'Eerste vraag?', promptAlt: 'First question?', points: 25, imageId: image.id },
-        { prompt: 'Tweede vraag?', promptAlt: 'Second question?', points: 75, imageId: image.id }
+        {
+          prompt: 'Eerste vraag?',
+          promptAlt: 'First question?',
+          answer: 'Oppenheimer',
+          answerAlt: 'Oppenheimer',
+          points: 25,
+          imageId: image.id
+        },
+        {
+          prompt: 'Tweede vraag?',
+          promptAlt: 'Second question?',
+          answer: 'Parijs',
+          answerAlt: 'Paris',
+          points: 75,
+          imageId: image.id
+        }
       ]
     })
   });
@@ -316,6 +330,7 @@ function close(...clients) {
   assert.ok(quiz.quizId);
   const quizList = await host.next(x => x.type === 'state' && x.state.quizzes?.some(q => q.id === quiz.quizId));
   assert.equal(quizList.state.quizzes[0].questions.length, 2);
+  assert.equal(quizList.state.quizzes[0].questions[0].answer, 'Oppenheimer');
   const quizGame = await stateAfter(host, 'game.start', { quizId: quiz.quizId });
   const quizGameId = quizGame.state.activeGameId,
     quizQ1 = quizGame.state.game.questions[0],
@@ -326,9 +341,34 @@ function close(...clients) {
   assert.equal(quizGame.state.game.languageSecondary, 'English');
   assert.equal(quizQ1.prompt, 'Eerste vraag?');
   assert.equal(quizQ1.promptAlt, 'First question?');
+  assert.equal(quizQ1.answer, 'Oppenheimer');
+  assert.equal(quizQ1.answerAlt, 'Oppenheimer');
+  assert.equal(quizQ1.answerRevealed, false);
   assert.equal(quizQ1.points, 25);
   assert.ok(quizQ1.imageId);
   assert.equal(quizQ2.points, 75);
+  assert.equal(quizQ2.answer, 'Parijs');
+  // Answers stay with the host until the host reveals them to the display.
+  const quizDisplay = new Client('display', hostSecret);
+  const quizDisplayAuth = await quizDisplay.open();
+  const displayQ1 = quizDisplayAuth.state.game.questions.find(q => q.id === quizQ1.id);
+  assert.equal(displayQ1.answer, undefined, 'the display snapshot withholds the answer');
+  assert.ok(!('answer' in displayQ1) && !('answer_alt' in displayQ1) && !('answer_revealed' in displayQ1));
+  assert.equal(displayQ1.answerRevealed, false);
+  st = await stateAfter(host, 'answer.reveal', { gameId: quizGameId, questionId: quizQ1.id });
+  assert.equal(st.state.game.questions.find(q => q.id === quizQ1.id).answerRevealed, true);
+  const displayRevealed = await quizDisplay.next(
+    x => x.type === 'state' && x.state.game.questions.find(q => q.id === quizQ1.id)?.answerRevealed
+  );
+  assert.equal(displayRevealed.state.game.questions.find(q => q.id === quizQ1.id).answer, 'Oppenheimer');
+  assert.equal(displayRevealed.state.game.questions.find(q => q.id === quizQ1.id).answerAlt, 'Oppenheimer');
+  st = await stateAfter(host, 'answer.reveal', { gameId: quizGameId, questionId: quizQ1.id, revealed: false });
+  assert.equal(st.state.game.questions.find(q => q.id === quizQ1.id).answerRevealed, false);
+  const displayHidden = await quizDisplay.next(
+    x => x.type === 'state' && !x.state.game.questions.find(q => q.id === quizQ1.id)?.answerRevealed
+  );
+  assert.equal(displayHidden.state.game.questions.find(q => q.id === quizQ1.id).answer, undefined);
+  close(quizDisplay);
   result = await scan(host, 'qr-alice', crypto.randomUUID(), quizGameId, quizQ1.id);
   assert.equal(result.ok, true);
   assert.equal(result.points, 25);

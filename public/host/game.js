@@ -96,6 +96,19 @@ function renderCurrentQuestion(game, question) {
       image.alt = question.prompt || 'Vraagafbeelding';
     }
   }
+  // The host always receives answers in the state snapshot; the public
+  // scoreboard only after the host reveals them (answer.reveal).
+  const answerBox = $('#questionAnswer');
+  const hasAnswer = !!question.answer;
+  answerBox.classList.toggle('hidden', !hasAnswer);
+  if (hasAnswer) {
+    $('#answerText').textContent = question.answer;
+    const alt = question.answerAlt || '';
+    $('#answerAlt').textContent = alt;
+    $('#answerAlt').classList.toggle('hidden', !alt);
+    $('#revealAnswerLabel').textContent = question.answerRevealed ? 'Verberg op scoreboard' : 'Toon op scoreboard';
+    $('#revealAnswer').classList.toggle('revealed', !!question.answerRevealed);
+  }
 }
 
 $('#questionImage').onerror = () => {
@@ -166,6 +179,11 @@ $('#gameHistory').onchange = () => {
   if (ws?.readyState === 1) send({ type: 'game.select', gameId: $('#gameHistory').value || null });
 };
 $('#undo').onclick = () => gameAction('award.undo');
+
+$('#revealAnswer').onclick = () => {
+  const question = currentQuestion();
+  if (question && question.answer) gameAction('answer.reveal', { revealed: !question.answerRevealed });
+};
 
 $('#winners').onclick = event => {
   const button = event.target.closest('[data-remove-winner]');

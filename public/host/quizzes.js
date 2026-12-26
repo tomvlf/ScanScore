@@ -61,7 +61,16 @@ const questionLayoutLabels = {
 };
 
 function blankQuizQuestion(points = 50) {
-  return { prompt: '', promptAlt: '', points, layout: 'stacked', imageId: null, imageUrl: null };
+  return {
+    prompt: '',
+    promptAlt: '',
+    answer: '',
+    answerAlt: '',
+    points,
+    layout: 'stacked',
+    imageId: null,
+    imageUrl: null
+  };
 }
 
 function newQuizEditor() {
@@ -89,6 +98,8 @@ function openQuizEditor(id) {
     questions: quiz.questions.map(question => ({
       prompt: question.prompt,
       promptAlt: question.promptAlt || '',
+      answer: question.answer || '',
+      answerAlt: question.answerAlt || '',
       points: question.points,
       layout: scoreLayout(question.layout),
       imageId: question.imageId,
@@ -106,7 +117,7 @@ function showQuizEditor() {
   $('#quizLanguageSecondary').value = draftQuiz.languageSecondary;
   $('#quizEditorTitle').textContent = draftQuiz.id ? 'Quiz bewerken' : 'Nieuwe quiz';
   $('#quizStatus').textContent =
-    'Elke vraag heeft een tekst in de eerste taal en een puntenaantal nodig; de vertaling, afbeelding en sjabloon zijn optioneel.';
+    'Elke vraag heeft een tekst in de eerste taal en een puntenaantal nodig; de vertaling, het antwoord, de afbeelding en het sjabloon zijn optioneel.';
   $('#quizEditor').classList.remove('hidden');
   $('#quizDirty').classList.add('hidden');
   renderQuizEditor();
@@ -137,6 +148,8 @@ function renderQuizEditor() {
       <div class="editor-fields">
         <label class="field"><span>Vraag (${scoreEscape(draftQuiz.languagePrimary || 'hoofdtaal')})</span><textarea data-prompt="${index}" maxlength="500" placeholder="Bijv. Welke film won de Oscar voor beste film in 2024?">${scoreEscape(question.prompt)}</textarea></label>
         <label class="field"><span>Vraag (${scoreEscape(draftQuiz.languageSecondary || 'tweede taal')}, optioneel)</span><textarea data-prompt-alt="${index}" maxlength="500" placeholder="Optional translation">${scoreEscape(question.promptAlt || '')}</textarea></label>
+        <label class="field"><span>Antwoord (${scoreEscape(draftQuiz.languagePrimary || 'hoofdtaal')}, optioneel)</span><textarea data-answer="${index}" maxlength="500" placeholder="Bijv. Oppenheimer">${scoreEscape(question.answer || '')}</textarea></label>
+        <label class="field"><span>Antwoord (${scoreEscape(draftQuiz.languageSecondary || 'tweede taal')}, optioneel)</span><textarea data-answer-alt="${index}" maxlength="500" placeholder="Optional answer translation">${scoreEscape(question.answerAlt || '')}</textarea></label>
       </div>
       <div class="editor-side">
         <label class="field"><span>Punten</span><input data-points="${index}" type="number" min="1" max="1000000" step="1" value="${question.points}"></label>
@@ -167,6 +180,8 @@ function readQuizInputs() {
     if (!question) continue;
     question.prompt = row.querySelector('[data-prompt]').value;
     question.promptAlt = row.querySelector('[data-prompt-alt]').value;
+    question.answer = row.querySelector('[data-answer]').value;
+    question.answerAlt = row.querySelector('[data-answer-alt]').value;
     question.points = Number(row.querySelector('[data-points]').value);
     const layoutSelect = row.querySelector('[data-layout]');
     if (layoutSelect) question.layout = scoreLayout(layoutSelect.value);
@@ -278,6 +293,8 @@ async function saveQuiz() {
       questions: draftQuiz.questions.map(question => ({
         prompt: question.prompt.trim(),
         promptAlt: question.promptAlt.trim() || null,
+        answer: question.answer.trim() || null,
+        answerAlt: question.answerAlt.trim() || null,
         points: question.points,
         layout: scoreLayout(question.layout),
         imageId: question.imageId
@@ -476,6 +493,8 @@ $('#quizQuestions').oninput = event => {
   if (!question) return;
   if (event.target.matches('[data-prompt]')) question.prompt = event.target.value;
   if (event.target.matches('[data-prompt-alt]')) question.promptAlt = event.target.value;
+  if (event.target.matches('[data-answer]')) question.answer = event.target.value;
+  if (event.target.matches('[data-answer-alt]')) question.answerAlt = event.target.value;
   if (event.target.matches('[data-points]')) question.points = Number(event.target.value);
   if (event.target.matches('[data-layout]')) question.layout = scoreLayout(event.target.value);
   markQuizDirty();

@@ -250,6 +250,45 @@ test('question stage renders in the slide template chosen per question', async (
   assert.equal(app.$('#questionStage').getAttribute('data-layout'), 'split');
 });
 
+test('the public stage reveals the answer only when the host revealed it', async () => {
+  const app = await scoreboard();
+  app.$('#pairCode').value = 'ABCDEFGH';
+  await app.$('#auth').onsubmit({ preventDefault() {} });
+  app.sockets[0].onopen();
+  const base = {
+    title: 'Family Quiz',
+    displayMode: 'question',
+    displayLanguage: 'both',
+    games: [],
+    players: [],
+    game: {
+      id: 'g1',
+      quizTitle: 'Filmavond',
+      question: 1,
+      questions: [{ id: 'q1', ordinal: 1, prompt: 'Welke film?', points: 50, layout: 'stacked', answerRevealed: false }]
+    }
+  };
+  app.sockets[0].onmessage({ data: JSON.stringify({ type: 'auth.ok', state: { ...base, revision: 1 } }) });
+  assert.equal(app.$('#stageAnswer').classList.contains('hidden'), true, 'no answer before the reveal');
+  const revealed = {
+    ...base,
+    game: {
+      ...base.game,
+      questions: [
+        { ...base.game.questions[0], answerRevealed: true, answer: 'Oppenheimer', answerAlt: 'Oppenheimer (2023)' }
+      ]
+    }
+  };
+  app.sockets[0].onmessage({ data: JSON.stringify({ type: 'state', state: { ...revealed, revision: 2 } }) });
+  assert.equal(app.$('#stageAnswer').classList.contains('hidden'), false);
+  assert.equal(app.$('#stageAnswerText').textContent, 'Oppenheimer');
+  assert.equal(app.$('#stageAnswerAlt').textContent, 'Oppenheimer (2023)');
+  assert.equal(app.$('#stageAnswer').classList.contains('answer-in'), true, 'the reveal animation runs');
+  app.sockets[0].onmessage({ data: JSON.stringify({ type: 'state', state: { ...base, revision: 3 } }) });
+  assert.equal(app.$('#stageAnswer').classList.contains('hidden'), true, 'hiding again hides the answer');
+  assert.equal(app.$('#stageAnswer').classList.contains('answer-in'), false);
+});
+
 test('scoreboard shows an invalid pairing code and returns to the form when a session expires', async () => {
   const invalid = await scoreboard({ pairStatus: 403 });
   invalid.$('#pairCode').value = 'WRONGCODE';

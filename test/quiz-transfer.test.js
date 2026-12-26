@@ -22,11 +22,22 @@ function sampleRows() {
           ordinal: 1,
           prompt: 'Eerste vraag?',
           promptAlt: 'First question?',
+          answer: 'Oppenheimer',
+          answerAlt: 'Oppenheimer',
           points: 25,
           layout: 'split',
           imageId: 'img-a'
         },
-        { ordinal: 2, prompt: 'Tweede vraag?', promptAlt: null, points: 75, layout: 'stacked', imageId: null }
+        {
+          ordinal: 2,
+          prompt: 'Tweede vraag?',
+          promptAlt: null,
+          answer: null,
+          answerAlt: null,
+          points: 75,
+          layout: 'stacked',
+          imageId: null
+        }
       ],
       images: [{ id: 'img-a', mime: 'image/png', data: PNG }]
     }
@@ -58,9 +69,21 @@ test('export then parse round-trips quizzes, questions and images', () => {
     ordinal: 1,
     prompt: 'Eerste vraag?',
     promptAlt: 'First question?',
+    answer: 'Oppenheimer',
+    answerAlt: 'Oppenheimer',
     points: 25,
     layout: 'split',
     image: 'img-1'
+  });
+  assert.deepEqual(parsed[0].questions[1], {
+    ordinal: 2,
+    prompt: 'Tweede vraag?',
+    promptAlt: null,
+    answer: null,
+    answerAlt: null,
+    points: 75,
+    layout: 'stacked',
+    image: null
   });
   assert.equal(parsed[0].images.length, 1);
   assert.equal(parsed[0].images[0].key, 'img-1');
@@ -88,6 +111,12 @@ test('parse applies quizSave-level validation to every question', () => {
   assert.throws(() => parseQuizExport(withQuestions([{ prompt: 'ok', points: 0 }])), { code: 'question' });
   assert.throws(() => parseQuizExport(withQuestions([{ prompt: 'ok', points: 1000001 }])), { code: 'question' });
   assert.throws(() => parseQuizExport(withQuestions([{ prompt: 'ok', points: 10, promptAlt: 42 }])), {
+    code: 'question'
+  });
+  assert.throws(() => parseQuizExport(withQuestions([{ prompt: 'ok', points: 10, answer: 42 }])), {
+    code: 'question'
+  });
+  assert.throws(() => parseQuizExport(withQuestions([{ prompt: 'ok', points: 10, answerAlt: 'x'.repeat(501) }])), {
     code: 'question'
   });
   // unknown layout falls back to stacked, like quizSave

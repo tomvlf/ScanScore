@@ -46,6 +46,10 @@ async function denied(sql) {
  has_table_privilege(current_user,'display_pairings','INSERT') insert_pairings,
  has_table_privilege(current_user,'display_pairings','UPDATE') update_pairings,
  has_table_privilege(current_user,'display_pairings','DELETE') delete_pairings,
+ has_table_privilege(current_user,'answer_reveals','SELECT') select_reveals,
+ has_table_privilege(current_user,'answer_reveals','INSERT') insert_reveals,
+ has_table_privilege(current_user,'answer_reveals','UPDATE') update_reveals,
+ has_table_privilege(current_user,'answer_reveals','DELETE') delete_reveals,
  has_table_privilege(current_user,'rounds','SELECT') select_rounds,
  has_table_privilege(current_user,'score_events','SELECT') select_score_events`)
   ).rows[0];
@@ -58,7 +62,10 @@ async function denied(sql) {
     'insert_audit',
     'select_pairings',
     'insert_pairings',
-    'delete_pairings'
+    'delete_pairings',
+    'select_reveals',
+    'insert_reveals',
+    'delete_reveals'
   ])
     assert.equal(checks[k], true, `${k} should be true`);
   for (const k of [
@@ -78,6 +85,7 @@ async function denied(sql) {
     'delete_scans',
     'update_tickets',
     'update_pairings',
+    'update_reveals',
     'select_rounds',
     'select_score_events'
   ])

@@ -25,6 +25,8 @@ function seedDb() {
         ordinal: 1,
         prompt: 'Eerste vraag?',
         prompt_alt: 'First question?',
+        answer: 'Oppenheimer',
+        answer_alt: 'Oppenheimer',
         points: 25,
         layout: 'split',
         image_id: 'im1'
@@ -34,6 +36,8 @@ function seedDb() {
         ordinal: 2,
         prompt: 'Tweede vraag?',
         prompt_alt: null,
+        answer: null,
+        answer_alt: null,
         points: 75,
         layout: 'stacked',
         image_id: null
@@ -74,7 +78,11 @@ function application(seed = seedDb(), { failOnQuizInsert = false } = {}) {
         return { rows: db.quizzes.filter(q => q.id === values[1]), rowCount: 1 };
       if (sql.startsWith('SELECT id,title,language_primary,language_secondary,updated_at FROM quizzes'))
         return { rows: db.quizzes, rowCount: db.quizzes.length };
-      if (sql.startsWith('SELECT quiz_id,ordinal,prompt,prompt_alt,points,layout,image_id FROM quiz_questions'))
+      if (
+        sql.startsWith(
+          'SELECT quiz_id,ordinal,prompt,prompt_alt,answer,answer_alt,points,layout,image_id FROM quiz_questions'
+        )
+      )
         return { rows: db.questions.filter(q => values[0].includes(q.quiz_id)), rowCount: 1 };
       if (sql.startsWith('SELECT id,mime,bytes,data FROM quiz_images'))
         return { rows: db.images.filter(i => values[1].includes(i.id)), rowCount: 1 };
@@ -95,9 +103,11 @@ function application(seed = seedDb(), { failOnQuizInsert = false } = {}) {
           ordinal: values[1],
           prompt: values[2],
           prompt_alt: values[3],
-          points: values[4],
-          layout: values[5],
-          image_id: values[6]
+          answer: values[4],
+          answer_alt: values[5],
+          points: values[6],
+          layout: values[7],
+          image_id: values[8]
         });
         return { rows: [], rowCount: 1 };
       }
@@ -190,6 +200,8 @@ function importableDoc() {
           ordinal: 1,
           prompt: 'Hoofdstad van Frankrijk?',
           promptAlt: 'Capital of France?',
+          answer: 'Parijs',
+          answerAlt: 'Paris',
           points: 10,
           layout: 'text',
           imageId: 'img-x'
@@ -214,6 +226,8 @@ test('export returns a versioned backup with embedded images and audits the read
     ordinal: 1,
     prompt: 'Eerste vraag?',
     promptAlt: 'First question?',
+    answer: 'Oppenheimer',
+    answerAlt: 'Oppenheimer',
     points: 25,
     layout: 'split',
     image: 'img-1'
@@ -252,6 +266,8 @@ test('import restores quizzes with remapped image ids in one transaction', async
   assert.equal(image.mime, 'image/png');
   const question = app.db.questions.at(-1);
   assert.equal(question.quiz_id, quiz.id);
+  assert.equal(question.answer, 'Parijs');
+  assert.equal(question.answer_alt, 'Paris');
   assert.equal(question.image_id, image.id, 'image key remapped to the new row id');
   assert.deepEqual(app.txLog, ['BEGIN', 'COMMIT']);
   assert.deepEqual(app.roomUpdates, ['room-id']);
@@ -349,10 +365,10 @@ test('export then import through the HTTP layer round-trips quiz content', async
   assert.equal(target.db.quizzes[0].title, 'Filmavond');
   assert.equal(target.db.questions.length, 2);
   assert.deepEqual(
-    target.db.questions.map(q => [q.ordinal, q.prompt, q.prompt_alt, q.points, q.layout]),
+    target.db.questions.map(q => [q.ordinal, q.prompt, q.prompt_alt, q.answer, q.answer_alt, q.points, q.layout]),
     [
-      [1, 'Eerste vraag?', 'First question?', 25, 'split'],
-      [2, 'Tweede vraag?', null, 75, 'stacked']
+      [1, 'Eerste vraag?', 'First question?', 'Oppenheimer', 'Oppenheimer', 25, 'split'],
+      [2, 'Tweede vraag?', null, null, null, 75, 'stacked']
     ]
   );
   assert.ok(target.db.images[0].data.equals(PNG));

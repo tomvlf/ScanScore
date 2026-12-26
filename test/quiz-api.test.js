@@ -13,7 +13,8 @@ function application(missingDisplayMode = false) {
     games = [],
     gameQuestions = [],
     roomUpdates = [],
-    languageUpdates = [];
+    languageUpdates = [],
+    revealUpdates = [];
   const client = {
     async query(sql, values = []) {
       if (/^(BEGIN|COMMIT|ROLLBACK)/.test(sql)) return { rows: [], rowCount: 0 };
@@ -32,14 +33,16 @@ function application(missingDisplayMode = false) {
           rows: [{ id: QUIZ, title: 'Filmavond', language_primary: 'Nederlands', language_secondary: 'English' }],
           rowCount: 1
         };
-      if (sql.startsWith('SELECT prompt,prompt_alt,points,layout,image_id FROM quiz_questions'))
+      if (sql.startsWith('SELECT prompt,prompt_alt,answer,answer_alt,points,layout,image_id FROM quiz_questions'))
         return {
           rows: stored.map(row => ({
             prompt: row[2],
             prompt_alt: row[3],
-            points: row[4],
-            layout: row[5],
-            image_id: row[6]
+            answer: row[4],
+            answer_alt: row[5],
+            points: row[6],
+            layout: row[7],
+            image_id: row[8]
           })),
           rowCount: stored.length
         };
@@ -74,6 +77,18 @@ function application(missingDisplayMode = false) {
         languageUpdates.push(values[0]);
         return { rows: [], rowCount: 1 };
       }
+      if (sql.startsWith('SELECT * FROM games WHERE room_id=$1 AND id=$2 AND ended_at IS NULL'))
+        return { rows: [{ id: 'game-id', room_id: 'room-id', current_question: 1 }], rowCount: 1 };
+      if (sql.startsWith('SELECT * FROM game_questions WHERE game_id=$1 AND ordinal=$2'))
+        return { rows: [{ id: 'q1', game_id: 'game-id', ordinal: 1, answer: 'Oppenheimer' }], rowCount: 1 };
+      if (sql.startsWith('INSERT INTO answer_reveals')) {
+        revealUpdates.push(['reveal', values[0]]);
+        return { rows: [], rowCount: 1 };
+      }
+      if (sql.startsWith('DELETE FROM answer_reveals')) {
+        revealUpdates.push(['hide', values[0]]);
+        return { rows: [], rowCount: 1 };
+      }
       if (sql.startsWith('UPDATE rooms')) return { rows: [], rowCount: 1 };
       if (sql.startsWith('INSERT INTO audit_events')) return { rows: [], rowCount: 1 };
       return { rows: [], rowCount: 0 };
@@ -93,7 +108,7 @@ function application(missingDisplayMode = false) {
     }
   }
   const built = buildApp({ env: { ALLOWED_ORIGINS: 'https://quiz.example.test' }, Pool, WebSocketServer });
-  return { context: built.context, stored, quizzes, games, gameQuestions, roomUpdates, languageUpdates };
+  return { context: built.context, stored, quizzes, games, gameQuestions, roomUpdates, languageUpdates, revealUpdates };
 }
 
 function request(body) {
@@ -142,7 +157,14 @@ test('quiz save stores ordered questions and validates image ownership', async (
     languagePrimary: 'Nederlands',
     languageSecondary: 'English',
     questions: [
-      { prompt: 'Eerste vraag?', promptAlt: 'First question?', points: 25, imageId: IMAGE },
+      {
+        prompt: 'Eerste vraag?',
+        promptAlt: 'First question?',
+        answer: 'Oppenheimer',
+        answerAlt: 'Oppenheimer',
+        points: 25,
+        imageId: IMAGE
+      },
       { prompt: 'Tweede vraag?', points: 75, layout: 'split', imageId: IMAGE }
     ]
   };
@@ -152,8 +174,8 @@ test('quiz save stores ordered questions and validates image ownership', async (
   assert.equal(
     JSON.stringify(app.stored.map(row => row.slice(1))),
     JSON.stringify([
-      [1, 'Eerste vraag?', 'First question?', 25, 'stacked', IMAGE],
-      [2, 'Tweede vraag?', null, 75, 'split', IMAGE]
+      [1, 'Eerste vraag?', 'First question?', 'Oppenheimer', 'Oppenheimer', 25, 'stacked', IMAGE],
+      [2, 'Tweede vraag?', null, null, null, 75, 'split', IMAGE]
     ])
   );
   const duplicate = await save(app, {
@@ -182,10 +204,34 @@ test('quiz save stores ordered questions and validates image ownership', async (
   assert.equal(
     JSON.stringify(app.gameQuestions),
     JSON.stringify([
-      ['game-id', 1, 25, 'Vraag 1', 'Eerste vraag?', 'First question?', 'stacked', IMAGE],
-      ['game-id', 2, 75, 'Vraag 2', 'Tweede vraag?', null, 'split', IMAGE]
+      ['game-id', 1, 25, 'Vraag 1', 'Eerste vraag?', 'First question?', 'Oppenheimer', 'Oppenheimer', 'stacked', IMAGE],
+      ['game-id', 2, 75, 'Vraag 2', 'Tweede vraag?', null, null, null, 'split', IMAGE]
     ])
   );
+});
+
+test('the host reveals and hides the answer on the public scoreboard', async () => {
+  const app = application(),
+    messages = [];
+  const socket = {
+    room: { id: 'room-id', slug: 'room-slug' },
+    role: 'host',
+    session: 'session-id',
+    req: { headers: {}, socket: { remoteAddress: 'test-client' } },
+    readyState: 1,
+    send(message) {
+      messages.push(JSON.parse(message));
+    }
+  };
+  await app.context.act(socket, { type: 'answer.reveal', gameId: 'game-id', questionId: 'q1' });
+  assert.deepEqual(app.revealUpdates, [['reveal', 'q1']]);
+  assert.ok(!messages.some(message => message.type === 'error'), JSON.stringify(messages));
+  await app.context.act(socket, { type: 'answer.reveal', gameId: 'game-id', questionId: 'q1', revealed: false });
+  assert.deepEqual(app.revealUpdates.at(-1), ['hide', 'q1']);
+  messages.length = 0;
+  await app.context.act(socket, { type: 'answer.reveal', gameId: 'game-id', questionId: 'q1', revealed: 'yes' });
+  assert.equal(messages[0].type, 'error');
+  assert.equal(messages[0].reason, 'input');
 });
 
 test('display mode is a room setting controlled by the quizmaster', async () => {
@@ -263,7 +309,7 @@ test('quiz save falls back to the stacked slide template for unknown layout valu
   });
   assert.equal(created.status, 201);
   assert.deepEqual(
-    app.stored.map(row => row[5]),
+    app.stored.map(row => row[7]),
     ['overlay', 'stacked', 'stacked']
   );
 });

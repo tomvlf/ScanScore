@@ -159,6 +159,7 @@ test('the server recognizes every game and display action type', async () => {
     { type: 'scan.award', gameId: 'game-id', questionId: 'q1', code: 'qr-alice', idempotencyKey: crypto.randomUUID() },
     { type: 'winner.remove', gameId: 'game-id', questionId: 'q1', playerId: 'p1' },
     { type: 'award.undo', gameId: 'game-id', questionId: 'q1' },
+    { type: 'answer.reveal', gameId: 'game-id', questionId: 'q1' },
     { type: 'display.mode', mode: 'question' },
     { type: 'display.language', language: 'both' }
   ];
@@ -188,6 +189,42 @@ test('the server recognizes every game and display action type', async () => {
   messages.length = 0;
   await act({ type: 'question.next', gameId: 'game-id', questionId: 'q1' });
   assert.equal(messages[0].reason, 'quiz_finished', 'advancing past the last question is rejected');
+});
+
+test('answers reach display clients only after the host reveals them', async () => {
+  const { context, state } = actionApp();
+  Object.assign(state.question, { answer: 'Oppenheimer', answer_alt: 'Oppenheimer', answer_revealed: false });
+  const messages = [];
+  const socket = role => ({
+    room: { id: 'room-id', slug: 'room-slug' },
+    role,
+    session: 'session-id',
+    req: { headers: {}, socket: { remoteAddress: 'test-client' } },
+    readyState: 1,
+    send(message) {
+      messages.push(JSON.parse(message));
+    }
+  });
+  const lastState = () => messages.filter(x => x.type === 'state').at(-1).state;
+  await context.act(socket('host'), { type: 'game.select', gameId: 'game-id' });
+  let q = lastState().game.questions[0];
+  assert.equal(q.answer, 'Oppenheimer', 'the host always receives answers');
+  assert.equal(q.answerAlt, 'Oppenheimer');
+  assert.equal(q.answerRevealed, false);
+  messages.length = 0;
+  await context.act(socket('display'), { type: 'game.select', gameId: 'game-id' });
+  q = lastState().game.questions[0];
+  assert.equal(q.answer, undefined, 'the display snapshot withholds the answer');
+  assert.equal(q.answerAlt, undefined);
+  assert.equal(q.answerRevealed, false);
+  assert.ok(!('answer' in q) && !('answer_alt' in q) && !('answer_revealed' in q), 'no raw answer columns leak');
+  state.question.answer_revealed = true;
+  messages.length = 0;
+  await context.act(socket('display'), { type: 'game.select', gameId: 'game-id' });
+  q = lastState().game.questions[0];
+  assert.equal(q.answer, 'Oppenheimer', 'a revealed answer reaches the display');
+  assert.equal(q.answerAlt, 'Oppenheimer');
+  assert.equal(q.answerRevealed, true);
 });
 
 test('responses carry security headers', async () => {
@@ -296,7 +333,11 @@ test('the quiz editor, question stage and display controls are wired in the UI',
     'importFile',
     'questionPreview',
     'questionPreviewLayout',
-    'previewStage'
+    'previewStage',
+    'questionAnswer',
+    'answerText',
+    'answerAlt',
+    'revealAnswer'
   ])
     has(html, `id="${id}"`);
   for (const x of [
@@ -308,6 +349,7 @@ test('the quiz editor, question stage and display controls are wired in the UI',
   ])
     has(html, x);
   for (const x of ['id="questionStage"', 'id="stageImage"', 'id="stagePrompt"', 'id="stagePromptAlt"']) has(board, x);
+  for (const x of ['id="stageAnswer"', 'id="stageAnswerText"', 'id="stageAnswerAlt"']) has(board, x);
   for (const x of [
     'quiz-card',
     'question-stage',
@@ -316,7 +358,10 @@ test('the quiz editor, question stage and display controls are wired in the UI',
     'stage-prompt-alt',
     'question-preview',
     'preview-stage',
-    'preview-toggle'
+    'preview-toggle',
+    'stage-answer',
+    'question-answer',
+    'answer-reveal'
   ])
     has(css, x);
 });
@@ -377,6 +422,7 @@ test('game and quiz model preserves legacy events and enforces a single active g
     'display_mode',
     'display_language',
     'prompt_alt',
+    'CREATE TABLE answer_reveals',
     'language_primary'
   ])
     has(schema, x);

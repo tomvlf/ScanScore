@@ -6,7 +6,7 @@ ScoreScan is een selfhosted webapp voor quizzen, spellen en activiteiten waarbij
 
 ## Wat kun je ermee?
 
-- quizzen maken met eigen vragen, afbeeldingen en punten per vraag;
+- quizzen maken met eigen vragen, antwoorden, afbeeldingen en punten per vraag;
 - dezelfde quiz hergebruiken voor meerdere spelsessies;
 - deelnemers of ploegen aan een fysieke QR-kaart koppelen;
 - winnaars scannen met de camera van een smartphone;
@@ -226,10 +226,12 @@ Open je publieke ScoreScan-adres en doorloop deze controle:
 
 1. Open **Quizzen** en kies **Nieuwe quiz**.
 2. Geef de quiz een titel en naam voor beide talen, bijvoorbeeld **Nederlands** en **English**.
-3. Voeg per vraag een tekst in de eerste taal, een puntenwaarde en optioneel een vertaling in de tweede taal en een afbeelding toe.
+3. Voeg per vraag een tekst in de eerste taal, een puntenwaarde en optioneel een vertaling in de tweede taal, een antwoord in beide talen en een afbeelding toe.
 4. Afbeeldingen mogen JPG, PNG of WebP zijn en maximaal 5 MB groot. De afbeelding wordt in de database bewaard en meegestuurd in back-ups. Elke ruimte heeft een opslaglimiet voor afbeeldingen: originelen en thumbnails samen maximaal 250 MB standaard (instelbaar met `ROOM_IMAGE_QUOTA_MB` in `.env`). Is die limiet bereikt, dan worden uploads, thumbnails en imports geweigerd zonder iets op te slaan.
 5. Voeg vragen toe, verplaats ze met de pijlen of verwijder ze. Kies **Quiz opslaan**.
-6. Een quiz blijft bewerkbaar en is opnieuw te spelen. Een gestarte sessie houdt een snapshot van de vraagteksten, afbeelding en punten, zodat spelhistoriek nooit verandert.
+6. Een quiz blijft bewerkbaar en is opnieuw te spelen. Een gestarte sessie houdt een snapshot van de vraagteksten, antwoorden, afbeelding en punten, zodat spelhistoriek nooit verandert.
+
+Het antwoord is alleen op het bedieningsscherm zichtbaar. Met **Toon op scoreboard** bij de actieve vraag toont de quizmaster het antwoord op het publieke scherm (met animatie); **Verberg op scoreboard** haalt het weer weg.
 
 Start een sessie met **Start** op de quizkaart, of kies de quiz op **Spelen**. De spelers, QR-kaarten en het scoreverloop werken zoals bij een snel spel.
 

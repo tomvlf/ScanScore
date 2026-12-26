@@ -19,5 +19,7 @@
   "import renames duplicate quiz titles",
   "import can skip duplicate quiz titles",
   "import rejects invalid, oversized or wrong-origin files",
-  "failed import rolls back all rows"
+  "failed import rolls back all rows",
+  "optional answer per question in the primary and secondary language",
+  "quiz export and import round-trip keeps the answers"
 ]

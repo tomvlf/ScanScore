@@ -19,6 +19,7 @@ Geen eindige testsuite kan letterlijk iedere mogelijke invoer, browser, netwerks
 - quiz-API voor opslaan en starten met gesimuleerde database;
 - quiz-export/import: versieformaat, strikte validatie, import met afbeelding-remapping, dubbele titels en rollback;
 - tweetalige vragen, taalkeuzes en automatische schema-upgrades;
+- tweetalige quizantwoorden, sessiesnapshots en het onthullen of verbergen van het antwoord op het publieke scherm;
 - afbeeldingsformaten, uploadroute en quiz-API;
 - health- en readinessroutes;
 - responsive en toegankelijke UI-elementen;
@@ -53,6 +54,7 @@ Voer deze extra integratietest lokaal uit met Docker/PostgreSQL:
 - quiz aanmaken, bewerken en verwijderen;
 - quizafbeelding uploaden, valideren, verkleinen en serveren;
 - quizsessie starten met eigen punten per vraag;
+- quizantwoorden die pas na onthulling door de quizmaster bij het display aankomen;
 - laatste vraag afronden en `quiz_finished` weigeren;
 - display aanmelden, de actieve vraag ontvangen en geen quizlijst ontvangen;
 - schermkeuze van de quizmaster via de ruimte naar een publiek scherm sturen;

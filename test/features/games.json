@@ -5,5 +5,7 @@
   "new game resets scores",
   "persistent room roster",
   "read-only previous games",
-  "legacy score preservation"
+  "legacy score preservation",
+  "quiz answers are snapshotted into the game session",
+  "the host reveals or hides the current question's answer with answer.reveal"
 ]

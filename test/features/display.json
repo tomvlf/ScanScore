@@ -11,5 +11,6 @@
   "podium for top three",
   "current question highlight",
   "question stage display mode",
-  "question slide rendered in the per-question template (stacked, split, overlay, text)"
+  "question slide rendered in the per-question template (stacked, split, overlay, text)",
+  "the public question stage shows the answer only after the host reveals it, with a reveal animation and both languages"
 ]

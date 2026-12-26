@@ -120,6 +120,33 @@ function renderQuestionStage(next, game, question) {
     stage.classList.remove('has-alt');
     $('#stageMeta').textContent = '';
   }
+  // The answer reaches this page only after the host revealed it; the state
+  // snapshot withholds it otherwise. Re-trigger the reveal animation whenever
+  // the answer transitions from hidden to visible.
+  const answerBox = $('#stageAnswer');
+  const showAnswer = !!(question && question.answerRevealed && question.answer);
+  const wasHidden = answerBox.classList.contains('hidden');
+  answerBox.classList.toggle('hidden', !showAnswer);
+  if (showAnswer) {
+    const language = next.displayLanguage || 'primary';
+    const primary = question.answer || '';
+    const alt = question.answerAlt || '';
+    let main = primary,
+      sub = '';
+    if (language === 'secondary' && alt) main = alt;
+    else if (language === 'both' && alt) sub = alt;
+    if (!main) main = alt;
+    $('#stageAnswerText').textContent = main;
+    $('#stageAnswerAlt').textContent = sub;
+    $('#stageAnswerAlt').classList.toggle('hidden', !sub);
+    if (wasHidden) {
+      answerBox.classList.remove('answer-in');
+      void answerBox.offsetWidth;
+      answerBox.classList.add('answer-in');
+    }
+  } else {
+    answerBox.classList.remove('answer-in');
+  }
   $('#stageFooter').textContent = game
     ? `${next.title} · ${players.length} ${players.length === 1 ? 'deelnemer' : 'deelnemers'} · ${questionCount} ${questionCount === 1 ? 'vraag' : 'vragen'}`
     : next.title;

@@ -17,20 +17,20 @@ voorkomt dat dezelfde scanrequest tweemaal wordt verwerkt.
 ## Quizzen en afbeeldingen
 Een ruimte kan meerdere quizzes bevatten. Elke quiz heeft een naam voor twee
 talen, bijvoorbeeld Nederlands en English. Elke vraag heeft een verplichte tekst
-in de eerste taal, een puntenwaarde en optioneel een vertaling en een
-afbeelding (JPG, PNG of WebP, maximaal 5 MB).
+in de eerste taal, een puntenwaarde en optioneel een vertaling, een antwoord in
+beide talen en een afbeelding (JPG, PNG of WebP, maximaal 5 MB).
 Afbeeldingen worden als onveranderlijke assets in PostgreSQL bewaard en zitten
 dus automatisch in de databaseback-up. De reverse proxy moet request bodies van
 minimaal 6 MB doorlaten.
 
 Via **Exporteren** op de Quizzen-pagina download je alle quizzen van de ruimte
-als JSON-back-upbestand (vragen, sjablonen, punten en afbeeldingen). Met het
+als JSON-back-upbestand (vragen, antwoorden, sjablonen, punten en afbeeldingen). Met het
 downloadicoon op een quizkaart exporteer je één quiz. Via **Importeren** lees je
 zo'n bestand weer in, bijvoorbeeld na het opschonen van een ruimte of op een
 nieuwe server. Bestaande quizzen blijven daarbij ongewijzigd; een titel die al
 bestaat krijgt ` (kopie)` erachter. Een back-upbestand is maximaal 32 MB.
 
-Bij het starten van een sessie worden de quizvraag, afbeelding en punten in het
+Bij het starten van een sessie worden de quizvraag, het antwoord, de afbeelding en punten in het
 spel gekopieerd. Later bewerken of verwijderen van de quiz verandert lopende of
 afgesloten sessies niet. Een quiz blijft herbruikbaar voor nieuwe sessies. Het
 quizmaster kiest op het bedieningsscherm tussen **Klassement** en
@@ -39,6 +39,11 @@ Het publieke scherm volgt die keuzes via de ruimte, ook op een ander toestel, en
 wisselt automatisch mee naar de volgende vraag. De vraagweergave vult het
 scherm; de ruimtenaam staat klein onder de vraag- en deelnemersinfo. Ontbreekt
 een tweede taal voor een vraag, dan wordt de eerste taal getoond.
+
+Het antwoord van een vraag is alleen op het bedieningsscherm zichtbaar, bij de
+actieve vraag. Met **Toon op scoreboard** toont de quizmaster het antwoord op het
+publieke scherm, met een animatie; **Verberg op scoreboard** haal het weer weg.
+Het antwoord volgt de taalkeuze van het scherm, net als de vraag zelf.
 
 ## Spellen en punten
 Per ruimte kan één spel tegelijk actief zijn. Bij een quizsessie komen de punten

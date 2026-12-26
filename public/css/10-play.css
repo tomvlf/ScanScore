@@ -170,6 +170,32 @@
   font-size: 13px;
   margin-top: 6px;
 }
+/* Answer on the host card — the quizmaster always sees it; the public
+   scoreboard only after pressing the reveal button. */
+.question-answer {
+  margin-top: 12px;
+  padding: 10px 14px;
+  background: var(--gold-soft);
+  border: 1px dashed var(--gold);
+  border-radius: var(--radius);
+}
+.question-answer .tag {
+  color: var(--gold);
+  border-color: rgba(217, 164, 33, 0.5);
+}
+.question-card-copy .question-answer p#answerText {
+  color: var(--ink);
+  font-size: 16px;
+  font-weight: 700;
+  margin-top: 4px;
+}
+#revealAnswer {
+  margin-top: 10px;
+}
+#revealAnswer.revealed {
+  color: var(--ok);
+  border-color: var(--ok);
+}
 
 /* start-game form */
 .game-start {

@@ -144,6 +144,8 @@ CREATE TABLE quiz_questions(
  ordinal integer NOT NULL CHECK(ordinal BETWEEN 1 AND 10000),
  prompt varchar(500) NOT NULL CHECK(length(btrim(prompt)) BETWEEN 1 AND 500),
  prompt_alt varchar(500) CHECK(prompt_alt IS NULL OR length(btrim(prompt_alt)) BETWEEN 1 AND 500),
+ answer varchar(500) CHECK(answer IS NULL OR length(btrim(answer)) BETWEEN 1 AND 500),
+ answer_alt varchar(500) CHECK(answer_alt IS NULL OR length(btrim(answer_alt)) BETWEEN 1 AND 500),
  layout varchar(12) NOT NULL DEFAULT 'stacked' CHECK(layout IN ('stacked','split','overlay','text')),
  points integer NOT NULL CHECK(points BETWEEN 1 AND 1000000),
  image_id uuid REFERENCES quiz_images(id) ON DELETE RESTRICT,
@@ -177,11 +179,21 @@ CREATE TABLE game_questions(
  label varchar(100),
  prompt varchar(500),
  prompt_alt varchar(500),
+ answer varchar(500),
+ answer_alt varchar(500),
  layout varchar(12) CHECK(layout IN ('stacked','split','overlay','text')),
  image_id uuid REFERENCES quiz_images(id) ON DELETE RESTRICT,
  UNIQUE(game_id,ordinal)
 );
 CREATE INDEX game_questions_image ON game_questions(image_id);
+
+/* A row means the host revealed that question's answer on the public
+   scoreboard. Separate from game_questions, which stays append-only for the
+   runtime role. */
+CREATE TABLE answer_reveals(
+ question_id uuid PRIMARY KEY REFERENCES game_questions ON DELETE CASCADE,
+ created_at timestamptz NOT NULL DEFAULT clock_timestamp()
+);
 
 CREATE TABLE question_winners(
  question_id uuid NOT NULL REFERENCES game_questions ON DELETE CASCADE,
@@ -217,6 +229,7 @@ GRANT SELECT,INSERT,UPDATE,DELETE ON quizzes TO scanscore_runtime;
 GRANT SELECT,INSERT,DELETE ON quiz_questions TO scanscore_runtime;
 GRANT SELECT,INSERT,UPDATE ON games TO scanscore_runtime;
 GRANT SELECT,INSERT ON game_questions TO scanscore_runtime;
+GRANT SELECT,INSERT,DELETE ON answer_reveals TO scanscore_runtime;
 GRANT SELECT,INSERT,DELETE ON question_winners TO scanscore_runtime;
 GRANT SELECT,INSERT ON game_scans TO scanscore_runtime;
 GRANT USAGE,SELECT ON SEQUENCE audit_events_id_seq TO scanscore_runtime;
