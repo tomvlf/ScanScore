@@ -3,6 +3,8 @@ const test = require('node:test'),
   assert = require('node:assert/strict'),
   fs = require('node:fs'),
   net = require('node:net'),
+  os = require('node:os'),
+  path = require('node:path'),
   { EventEmitter } = require('node:events'),
   { Writable } = require('node:stream'),
   WebSocket = require('ws');
@@ -186,13 +188,107 @@ test('image reads are rate limited: the 301st request within a minute gets 429',
   assert.equal(statuses[300], 429, 'the 301st read within a minute is rate limited');
 });
 
-test('server pins stream errors, timeouts and cookie hardening', () => {
-  assert(server.includes('server.headersTimeout = 10000'));
-  assert(server.includes('server.requestTimeout = 180000'));
-  assert(server.includes("vendor.on('error'"));
-  assert(server.includes("stream.on('error'"));
-  assert(server.includes('__Host-scorescan_session'));
-  assert(server.includes('Date.now() >= x.sessionExpiresAt'));
+test('the HTTP server is configured with hard timeouts and a connection cap', () => {
+  class Pool {
+    on() {}
+  }
+  const { app } = application({ Pool });
+  assert.equal(app.server.headersTimeout, 10000);
+  assert.equal(app.server.requestTimeout, 180000);
+  assert.equal(app.server.maxConnections, 256);
+});
+
+test('a missing vendor script returns 500 and the server keeps running', async () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'scorescan-static-'));
+  class Pool {
+    on() {}
+    async connect() {
+      return {
+        async query() {
+          return { rows: [], rowCount: 0 };
+        },
+        release() {}
+      };
+    }
+  }
+  try {
+    const { app } = application({ Pool, rootDir: dir });
+    const request = requester(app);
+    const missing = await request('/vendor/html5-qrcode.min.js');
+    assert.equal(missing.status, 500, 'a read stream error becomes a 500, not a crash');
+    assert.equal((await request('/healthz')).status, 200, 'the server keeps serving');
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test(
+  'an unreadable static file returns 404 instead of crashing the stream',
+  { skip: typeof process.getuid === 'function' && process.getuid() === 0 ? 'root can read any file' : false },
+  async () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'scorescan-static-'));
+    fs.mkdirSync(path.join(dir, 'public'));
+    const hidden = path.join(dir, 'public', 'hidden.html');
+    fs.writeFileSync(hidden, '<h1>secret</h1>');
+    fs.chmodSync(hidden, 0o000);
+    class Pool {
+      on() {}
+      async connect() {
+        return {
+          async query() {
+            return { rows: [], rowCount: 0 };
+          },
+          release() {}
+        };
+      }
+    }
+    try {
+      const { app } = application({ Pool, rootDir: dir });
+      const request = requester(app);
+      const response = await request('/hidden.html');
+      assert.equal(response.status, 404, 'a read stream error after stat becomes a 404');
+      assert.ok(!response.body.includes('secret'));
+      assert.equal((await request('/healthz')).status, 200, 'the server keeps serving');
+    } finally {
+      fs.rmSync(dir, { recursive: true, force: true });
+    }
+  }
+);
+
+test('an expired websocket session is closed on the next broadcast', async () => {
+  class Pool {
+    on() {}
+    async connect() {
+      return {
+        async query() {
+          return { rows: [], rowCount: 0 };
+        },
+        release() {}
+      };
+    }
+  }
+  const { context, wss } = application({ Pool });
+  const closed = [],
+    sent = [];
+  const socket = (roomSlug, sessionExpiresAt) => ({
+    authed: true,
+    room: { id: 'room-id' },
+    roomSlug,
+    role: 'host',
+    readyState: 1,
+    sessionExpiresAt,
+    send(message) {
+      sent.push(JSON.parse(message));
+    },
+    close(code, reason) {
+      closed.push([code, reason]);
+    }
+  });
+  wss.clients.add(socket('room-slug', Date.now() - 1000));
+  wss.clients.add(socket('other-slug', Date.now() + 60000));
+  await context.broadcastState('room-slug');
+  assert.deepEqual(closed, [[4401, 'authentication_expired']], 'the expired session is kicked');
+  assert.deepEqual(sent, [], 'no state is built for sockets that are being closed');
 });
 
 test('server resists slow-body and brute-force abuse', () => {
