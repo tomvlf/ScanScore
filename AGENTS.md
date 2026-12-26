@@ -14,7 +14,7 @@ docs are Dutch (nl-BE) — do not translate them.
 
 ```bash
 npm ci                  # install dependencies
-npm run check           # syntax-check all JS (server.js, lib/, public/, test/)
+npm run check           # syntax-check all JS (server.js, lib/, public/ incl. public/host/, test/)
 npm run lint            # prettier --check (JS/CSS/HTML; config in .prettierrc.json)
 npm run format          # prettier --write, same scope
 npm test                # unit tests (node --test test/*.test.js, no Docker needed)
@@ -38,14 +38,17 @@ need a generated `.env` first (`scripts/generate-secrets.sh`, then `preflight`).
   `routes.js` (route declarations as data), `router.js` (matching,
   enforcement, startup validation), `responses.js`, `staticFiles.js`;
   `index.js` aggregates the feature handlers into the api object the route
-  table references. `lib/ws/` — `actions.js` (action declarations as data),
+  table references. `lib/ws/` — `actions.js` (action declarations as data;
+  the run() implementations live in the features, see below),
   `dispatcher.js` (transaction, room lock, revision, audit, broadcast),
   `connection.js`, `authentication.js`, `broadcast.js`. `lib/features/` —
-  one directory per feature lane (P4-2): `sessions/`, `rooms/` and `quizzes/`
-  (including the pure `quizTransfer.js` export/import format) are in place;
-  `players/`, `games/` and `display/` follow in lanes C and D. Modules inside
-  one feature directory may import each other; features never import a
-  different feature.
+  one directory per feature lane (P4-2), all in place: `sessions/`, `rooms/`
+  (HTTP handlers), `quizzes/` (HTTP handlers plus the pure `quizTransfer.js`
+  export/import format), `players/` (player.add/player.remove run-functions),
+  `games/` (game/question/scan/winner run-functions) and `display/`
+  (display.mode/display.language run-functions). Modules inside one feature
+  directory may import each other; features never import a different
+  feature.
 - `public/` — vanilla JS/CSS/HTML PWA (host screen, public scoreboard). Shared
   helpers (`scoreEscape`, `formatPoints`, `scoreAvatarClass`, `scoreInitials`,
   rendering) live in `public/scores.js`, which every page loads first — reuse
@@ -56,15 +59,21 @@ need a generated `.env` first (`scripts/generate-secrets.sh`, then `preflight`).
   the host's Meer page. The public scoreboard is not themed. Styles are split
   by section into ordered files `public/css/NN-name.css`; every page loads all
   of them in that order (their concatenation is the old `app.css`, minus the
-  blank separator lines). `public/host/` holds the per-lane classic scripts in
-  lane order with `boot.js` last. Lanes A and B have moved their code out of
-  `public/app.js` into `host/login.js`, `host/session.js`, `host/quizzes.js`
-  and `host/transfer.js`; `public/app.js` still holds the shared helpers
-  (including the shared `ask()` confirm dialog), rendering and the
-  game/players/camera/display controller until lanes C and D move theirs
-  (P4-2) and `boot.js` takes over the bootstrap (P4-3). Classic scripts share
-  top-level names: never declare the same top-level name in two loaded
-  scripts.
+  blank separator lines). `public/app.js` is the shared host core, loaded
+  before the lane scripts: the `$`/`$$` helpers, the shared state (`ws`,
+  `state`), the small helpers (`send`, `toast`, `status`, `feedback`, `ask`,
+  …), the `page()` navigation and the `render()` coordinator. It has no
+  load-time side effects. `public/host/` holds the per-lane classic scripts
+  in lane order with `boot.js` last: `login.js` + `session.js` (lane A),
+  `quizzes.js` + `transfer.js` (lane B), `game.js` + `players.js` +
+  `camera.js` (lane C) and `display.js` (lane D) hold the per-lane code moved
+  out of the old monolithic `app.js`; `boot.js` holds the shared bootstrap
+  wiring (navigation, scores-page view switch, Meer page logout shortcut)
+  and loads last so every top-level name exists before it runs. Classic
+  scripts share top-level names: never declare the same top-level name in
+  two loaded scripts, and remember that a name declared with `let` in a
+  later-loaded script is only visible to other scripts at runtime, not at
+  their load time.
 - `postgres-init/` — fresh-database schema + security setup.
 - `scripts/schema-upgrades/` — idempotent migrations for existing volumes,
   applied in filename order by the one-shot `schema-upgrade` compose service on
@@ -90,8 +99,9 @@ need a generated `.env` first (`scripts/generate-secrets.sh`, then `preflight`).
   `req.maxBody`).
 - WebSocket actions are declared as data in `lib/ws/actions.js`
   (`{ type, roles, scope, run }`, plus `readOnly` for game.select); the
-  dispatcher keeps the transaction, the room lock, the revision bump, the
-  audit event and the broadcast in one place. Protocol (`/ws`): client sends
+  run() implementations live in `lib/features/` (players, games, display),
+  and the dispatcher keeps the transaction, the room lock, the revision
+  bump, the audit event and the broadcast in one place. Protocol (`/ws`): client sends
   `{type:'auth', role, socketTicket}`, then actions (`game.start`,
   `scan.award`, `player.add`, …). After each committed action the server
   broadcasts a full `state` snapshot to the room's sockets.

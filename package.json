@@ -5,7 +5,7 @@
   "scripts": {
     "start": "node server.js",
     "test": "npm run test:unit",
-    "check": "node --check server.js && find lib -name '*.js' -exec node --check {} \\; && node --check public/*.js && node --check test/*.js && node --check test/browser/*.js",
+    "check": "node --check server.js && find lib -name '*.js' -exec node --check {} \\; && node --check public/*.js && node --check public/host/*.js && node --check test/*.js && node --check test/browser/*.js",
     "lint": "prettier --check \"server.js\" \"lib/**/*.js\" \"public/**/*.{js,css,html,webmanifest}\" \"test/**/*.js\"",
     "format": "prettier --write \"server.js\" \"lib/**/*.js\" \"public/**/*.{js,css,html,webmanifest}\" \"test/**/*.js\"",
     "preflight": "sh scripts/preflight.sh",
