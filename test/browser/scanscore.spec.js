@@ -102,8 +102,12 @@ test('the host builds a quiz with an image in the editor', async () => {
   );
   await page.click('#saveQuiz');
   await expect(page.locator('#quizEditor')).toBeHidden();
-  await expect(page.locator('#quizList .quiz-card')).toBeVisible();
-  ctx.quizId = await page.locator('[data-start-quiz]').first().getAttribute('data-start-quiz');
+  // New rooms also contain the premade quiz, so target the quiz created here.
+  const quizCard = page
+    .locator('#quizList .quiz-card')
+    .filter({ has: page.getByRole('heading', { name: quizTitle, exact: true }) });
+  await expect(quizCard).toBeVisible();
+  ctx.quizId = await quizCard.locator('[data-start-quiz]').getAttribute('data-start-quiz');
   expect(ctx.quizId).toMatch(/^[0-9a-f-]{36}$/);
 });
 
