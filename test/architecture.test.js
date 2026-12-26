@@ -5,7 +5,8 @@
    Today lib/ is flat, so this test enforces the analogous layering:
    - the pure core helpers (util, constants, config, security) never require
      the store, HTTP, WS, feature or app modules;
-   - a feature module never requires another feature module;
+   - a feature never requires a different feature (modules inside one feature
+     directory may import each other);
    - the whole lib/ require graph is acyclic.
 
    When P4-1 creates lib/core, lib/http, lib/ws and lib/features, the target
@@ -46,11 +47,12 @@ const FLAT_FORBIDDEN = [
 ];
 
 /* Target layout (plan section 8, active once lib/core exists):
-   features may use core, http and ws but not each other; core uses no feature. */
-const TARGET_FORBIDDEN = [
-  ['core', 'feature'],
-  ['feature', 'feature']
-];
+   features may use core, http and ws but not each other; core uses no feature.
+   Modules inside one feature directory may import each other (for example
+   features/quizzes/quizzes.js next to quizTransfer.js); only cross-feature
+   imports are forbidden, so ['feature', 'feature'] is checked per feature
+   directory below instead of as a layer pair. */
+const TARGET_FORBIDDEN = [['core', 'feature']];
 
 function listLibFiles(dir = LIB_DIR) {
   const files = [];
@@ -126,6 +128,13 @@ function activeLayout() {
 
 const rel = file => path.relative(LIB_DIR, file);
 
+/* The feature directory of a lib/features/<name>/... module, or null for any
+   other lib/ module. */
+function featureDir(file) {
+  const parts = rel(file).split(path.sep);
+  return parts[0] === 'features' && parts.length > 2 ? parts[1] : null;
+}
+
 test('lib/ modules map to a layer', () => {
   const layout = activeLayout();
   const unmapped = listLibFiles()
@@ -154,6 +163,14 @@ test('layer import rules', () => {
       if (!fromLayer || !toLayer) continue;
       if (layout.forbidden.some(([a, b]) => a === fromLayer && b === toLayer))
         violations.push(`${rel(from)} (${fromLayer}) must not require ${rel(to)} (${toLayer})`);
+      // A feature may not require a different feature; modules inside one
+      // feature directory may import each other.
+      if (fromLayer === 'feature' && toLayer === 'feature') {
+        const fromFeature = featureDir(from),
+          toFeature = featureDir(to);
+        if (fromFeature && toFeature && fromFeature !== toFeature)
+          violations.push(`${rel(from)} (feature ${fromFeature}) must not require ${rel(to)} (feature ${toFeature})`);
+      }
     }
   }
   assert.deepEqual(violations, [], `layer rules of the ${layout.name} layout violated:\n${violations.join('\n')}`);

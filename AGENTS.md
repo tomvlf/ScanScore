@@ -36,13 +36,16 @@ need a generated `.env` first (`scripts/generate-secrets.sh`, then `preflight`).
   `lib/core/` — config, constants, util, security (headers, named rate-limit
   buckets, hashing) and store (DB access and state). `lib/http/` —
   `routes.js` (route declarations as data), `router.js` (matching,
-  enforcement, startup validation), `api.js` (feature handlers),
-  `responses.js`, `staticFiles.js`. `lib/ws/` — `actions.js` (action
-  declarations as data), `dispatcher.js` (transaction, room lock, revision,
-  audit, broadcast), `connection.js`, `authentication.js`, `broadcast.js`.
-  `lib/features/quizzes/quizTransfer.js` — pure quiz export/import format;
-  the feature lanes move their implementations into `lib/features/` during
-  P4-2.
+  enforcement, startup validation), `responses.js`, `staticFiles.js`;
+  `index.js` aggregates the feature handlers into the api object the route
+  table references. `lib/ws/` — `actions.js` (action declarations as data),
+  `dispatcher.js` (transaction, room lock, revision, audit, broadcast),
+  `connection.js`, `authentication.js`, `broadcast.js`. `lib/features/` —
+  one directory per feature lane (P4-2): `sessions/`, `rooms/` and `quizzes/`
+  (including the pure `quizTransfer.js` export/import format) are in place;
+  `players/`, `games/` and `display/` follow in lanes C and D. Modules inside
+  one feature directory may import each other; features never import a
+  different feature.
 - `public/` — vanilla JS/CSS/HTML PWA (host screen, public scoreboard). Shared
   helpers (`scoreEscape`, `formatPoints`, `scoreAvatarClass`, `scoreInitials`,
   rendering) live in `public/scores.js`, which every page loads first — reuse
