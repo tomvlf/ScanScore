@@ -98,8 +98,6 @@ function page(name) {
   });
 }
 
-$$('[data-page]').forEach(element => (element.onclick = () => page(element.dataset.page)));
-
 /* ---------- Render ---------- */
 
 function render() {
@@ -304,12 +302,3 @@ function ask(title, text, label = 'Verwijderen') {
     dialog.onclose = () => resolve(dialog.returnValue === 'confirm');
   });
 }
-
-/* ---------- Shared page wiring ---------- */
-
-$('#scoreView').onchange = renderScoreViews;
-
-$('#logoutMore').onclick = () => {
-  const button = $('#logout');
-  if (typeof button.click === 'function') button.click();
-};
