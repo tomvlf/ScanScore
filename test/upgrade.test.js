@@ -1,6 +1,7 @@
 'use strict';
 const test = require('node:test'),
   assert = require('node:assert/strict'),
+  { EventEmitter } = require('node:events'),
   net = require('node:net'),
   WebSocket = require('ws');
 const { startServer, ORIGIN } = require('./helper-server.js');
@@ -41,6 +42,15 @@ test('upgrades are refused for other paths and foreign origins', async t => {
   const { port } = await startServer(t);
   assert.equal(await rawUpgrade(port, '/other'), 'HTTP/1.1 403 Forbidden');
   assert.equal(await rawUpgrade(port, '/ws', 'https://evil.example'), 'HTTP/1.1 403 Forbidden');
+});
+
+test('a connection reset during a refused upgrade does not crash the server', async t => {
+  const { app } = await startServer(t);
+  const socket = Object.assign(new EventEmitter(), { write() {}, destroy() {} });
+  const request = { url: '/other', headers: { origin: ORIGIN }, socket: { remoteAddress: 'test-client' } };
+  app.server.emit('upgrade', request, socket, Buffer.alloc(0));
+  // Without a listener, an 'error' event throws and would end the process.
+  assert.doesNotThrow(() => socket.emit('error', Object.assign(Error('reset'), { code: 'ECONNRESET' })));
 });
 
 test('a valid upgrade on /ws still opens a WebSocket', async t => {
