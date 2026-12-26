@@ -1,7 +1,7 @@
 name: scanscore
 services:
   db:
-    image: postgres:19-alpine
+    image: postgres:17-alpine
     restart: unless-stopped
     environment:
       POSTGRES_DB: scanscore
@@ -11,10 +11,10 @@ services:
       POSTGRES_INITDB_ARGS: --auth-host=scram-sha-256 --auth-local=scram-sha-256
     volumes:
       - pgdata_v2:/var/lib/postgresql/data
-      - ./postgres-init:/docker-entrypoint-initdb.d:ro
+      - ./postgres-init:/docker-entrypoint-initdb.d:ro,z
     networks: [backend]
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U scanscore_owner -d scanscore"]
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U scanscore_owner -d scanscore"]
       interval: 10s
       timeout: 5s
       retries: 12
@@ -27,7 +27,7 @@ services:
     cap_add: [CHOWN, DAC_OVERRIDE, FOWNER, SETGID, SETUID]
 
   schema-upgrade:
-    image: postgres:19-alpine
+    image: postgres:17-alpine
     depends_on:
       db: {condition: service_healthy}
     environment:
@@ -37,7 +37,7 @@ services:
       PGUSER: scanscore_owner
       PGPASSWORD: ${DB_OWNER_PASSWORD:?Set DB_OWNER_PASSWORD in .env}
     volumes:
-      - ./scripts/schema-upgrades:/schema:ro
+      - ./scripts/schema-upgrades:/schema:ro,z
     entrypoint: ["sh", "-c"]
     command:
       - |
@@ -67,7 +67,7 @@ services:
       TRUST_PROXY_HOPS: "${TRUST_PROXY_HOPS:-1}"
       DB_POOL_MAX: "10"
     networks: [backend]
-    ports: ["127.0.0.1:8088:8080"]
+    ports: ["127.0.0.1:${APP_PORT:-8088}:8080"]
     healthcheck:
       test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8080/readyz"]
       interval: 15s
@@ -84,6 +84,7 @@ services:
     build: .
     profiles: [test]
     command: ["node", "test/functional-e2e.js"]
+    volumes: ["./test:/app/test:ro,z"]
     depends_on:
       app: {condition: service_healthy}
     environment:
@@ -99,6 +100,7 @@ services:
     build: .
     profiles: [test]
     command: ["node", "test/runtime-privileges.js"]
+    volumes: ["./test:/app/test:ro,z"]
     depends_on:
       db: {condition: service_healthy}
     environment:

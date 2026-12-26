@@ -123,7 +123,7 @@ When more than one agent works here at the same time:
   and `scripts/schema-upgrades/` (assign migration numbers up front and
   serialize schema changes — one agent owns migrations at a time). Record
   claims in a short note under `docs/decisions/`.
-- The Docker suites share fixed port `127.0.0.1:8088` and volume `pgdata_v2`.
-  Run them with a per-agent compose project (`COMPOSE_PROJECT_NAME=<name>` or
-  `docker compose -p <name> …`) and a per-worktree `.env` from
-  `scripts/generate-secrets.sh`, so parallel runs do not collide.
+- The Docker suites publish `127.0.0.1:${APP_PORT:-8088}` and use volume `pgdata_v2`.
+  Give every parallel run its own compose project (`COMPOSE_PROJECT_NAME=<name>` or
+  `docker compose -p <name> …`), its own `APP_PORT`, and a per-worktree `.env` from
+  `scripts/generate-secrets.sh`. The project name alone does not change the host port.
