@@ -8,8 +8,11 @@ function browser({ startGate, failOnce, secure = true, lateScanningFlag = false 
   const elements = new Map(),
     events = [],
     instances = [],
-    messages = [];
-  let active, requested;
+    messages = [],
+    clock = { now: 1_000_000 };
+  let active,
+    requested,
+    scans = 0;
   const started = new Promise(resolve => {
     requested = resolve;
   });
@@ -94,6 +97,8 @@ function browser({ startGate, failOnce, secure = true, lateScanningFlag = false 
     // order) gets a 401 on restore, like a first visit.
     fetch: async () => ({ status: 401, ok: false, json: async () => ({ error: 'session_expired' }) }),
     console: { warn() {} },
+    crypto: { randomUUID: () => `scan-${++scans}` },
+    clock,
     scrollTo() {},
     setTimeout() {},
     clearTimeout() {},
@@ -104,6 +109,7 @@ function browser({ startGate, failOnce, secure = true, lateScanningFlag = false 
       }
     }
   });
+  vm.runInContext('Date.now = () => clock.now', context);
   loadPageScripts(context, 'index.html');
   vm.runInContext(
     'ws=socket;state={activeGameId:"game",game:{id:"game",question:1,questions:[{id:"q1",ordinal:1}]}}',
@@ -117,6 +123,7 @@ function browser({ startGate, failOnce, secure = true, lateScanningFlag = false 
     events,
     instances,
     messages,
+    clock,
     started,
     get active() {
       return active;
@@ -225,4 +232,48 @@ test('advancing a question clears old scan feedback without restarting the camer
   assert.equal(app.active, scanner);
   assert.deepEqual(app.events, ['start:reader']);
   assert.match(app.$('#feedback').innerHTML, /Vraag 2.*Scan de eerste winnaar/);
+});
+
+/* Show a card to the scanner for a while: the library reports it every frame. */
+function hold(app, codes, ms) {
+  for (const end = app.clock.now + ms; app.clock.now < end; app.clock.now += 100)
+    for (const code of codes) app.active.onScan(code);
+}
+function goToQuestion(app, ordinal) {
+  vm.runInContext(
+    `state={games:[],players:[],activeGameId:"game",game:{id:"game",question:${ordinal},questions:[{id:"q${ordinal}",ordinal:${ordinal},points:50,winners:[]}]}};render()`,
+    app.context
+  );
+}
+const awards = app => app.messages.map(({ type, code, questionId }) => `${type}:${code}:${questionId}`);
+
+test('a card held in view is scanned once', async () => {
+  const app = browser();
+  goToQuestion(app, 1);
+  await app.$('#start').onclick();
+  hold(app, ['anna'], 10_000);
+  assert.deepEqual(awards(app), ['scan.award:anna:q1']);
+});
+
+test('a card still in view does not win the next question until it is shown again', async () => {
+  const app = browser();
+  goToQuestion(app, 1);
+  await app.$('#start').onclick();
+  hold(app, ['anna'], 3000);
+  goToQuestion(app, 2);
+  hold(app, ['anna'], 5000);
+  assert.deepEqual(awards(app), ['scan.award:anna:q1']);
+  app.clock.now += 2000;
+  hold(app, ['anna'], 1000);
+  assert.deepEqual(awards(app), ['scan.award:anna:q1', 'scan.award:anna:q2']);
+});
+
+test('several cards in view are each scanned once and none carries over', async () => {
+  const app = browser();
+  goToQuestion(app, 1);
+  await app.$('#start').onclick();
+  hold(app, ['anna', 'bram'], 3000);
+  goToQuestion(app, 2);
+  hold(app, ['anna', 'bram', 'zoe'], 3000);
+  assert.deepEqual(awards(app), ['scan.award:anna:q1', 'scan.award:bram:q1', 'scan.award:zoe:q2']);
 });

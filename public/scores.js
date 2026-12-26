@@ -40,8 +40,23 @@ function scoreLayout(value) {
   return QUESTION_LAYOUTS.includes(value) ? value : 'stacked';
 }
 
-function rankedPlayers(state) {
-  return [...state.players].sort((a, b) => b.score - a.score || a.name.localeCompare(b.name, 'nl'));
+/* Players in ranking order. Tied players share a rank and the next rank is
+   skipped (1, 1, 3); without points there is no rank (null). Totals are sums of
+   fractional shares, so compare them rounded to absorb floating-point noise. */
+function standings(state) {
+  const key = player => Math.round(player.score * 1e6);
+  const players = [...state.players].sort((a, b) => key(b) - key(a) || a.name.localeCompare(b.name, 'nl'));
+  return players.map(player => {
+    const same = players.filter(other => key(other) === key(player));
+    return { player, rank: key(player) > 0 ? players.indexOf(same[0]) + 1 : null, tied: same.length > 1 };
+  });
+}
+
+function placeLabel(rank, tied) {
+  if (!rank) return 'Geen punten';
+  const place = ['eerste', 'tweede', 'derde'][rank - 1];
+  if (tied) return `Gedeelde ${place} plaats`;
+  return rank === 1 ? 'Koploper' : `${place[0].toUpperCase()}${place.slice(1)} plaats`;
 }
 
 function playerLabel(player) {
@@ -58,7 +73,7 @@ function setMeters(root, selector) {
 
 function renderPodium(state, container) {
   if (!container) return;
-  const players = rankedPlayers(state).slice(0, 3);
+  const players = standings(state).slice(0, 3);
   container.classList.toggle('one', players.length === 1);
   container.classList.toggle('few', players.length === 2);
   if (!players.length) {
@@ -67,14 +82,14 @@ function renderPodium(state, container) {
   }
   const leader = Math.max(1, ...state.players.map(player => player.score));
   container.innerHTML = players
-    .map((player, index) => {
+    .map(({ player, rank, tied }) => {
       const percent = player.score > 0 ? Math.round((player.score / leader) * 100) : 0;
-      return `<article class="podium-card place-${index + 1}">
-      <span class="podium-medal" aria-hidden="true">${index + 1}</span>
+      return `<article class="podium-card place-${rank || 'none'}">
+      <span class="podium-medal" aria-hidden="true">${rank || '–'}</span>
       <span class="avatar podium-avatar ${scoreAvatarClass(player.name)}" aria-hidden="true">${scoreEscape(scoreInitials(player.name))}</span>
       <span class="podium-name">${playerLabel(player)}</span>
       <b class="podium-points">${formatPoints(player.score)}</b>
-      <span class="podium-sub">${index === 0 ? 'Koploper' : index === 1 ? 'Tweede plaats' : 'Derde plaats'}</span>
+      <span class="podium-sub">${placeLabel(rank, tied)}</span>
       <span class="podium-bar" aria-hidden="true"><i data-percent="${percent}"></i></span>
     </article>`;
     })
@@ -83,20 +98,20 @@ function renderPodium(state, container) {
 }
 
 function renderScores(state, view, list, table, from = 0) {
-  const players = rankedPlayers(state);
+  const ranked = standings(state);
+  const players = ranked.map(entry => entry.player);
   const leader = Math.max(1, ...players.map(player => player.score));
 
   list.classList.toggle('hidden', view !== 'total');
   table.classList.toggle('hidden', view !== 'questions');
 
-  const visible = players.slice(from);
+  const visible = ranked.slice(from);
   list.innerHTML =
     visible
-      .map((player, index) => {
-        const rank = from + index + 1;
+      .map(({ player, rank }) => {
         const percent = player.score > 0 ? Math.round((player.score / leader) * 100) : 0;
         return `<li>
-      <span class="rank" aria-label="${rank}e plaats">${rank}</span>
+      <span class="rank" aria-label="${rank ? `${rank}e plaats` : 'Geen punten'}">${rank || '–'}</span>
       <span class="avatar ${scoreAvatarClass(player.name)}" aria-hidden="true">${scoreEscape(scoreInitials(player.name))}</span>
       <span class="score-name">${playerLabel(player)}</span>
       <span class="score-meter" aria-hidden="true"><i data-percent="${percent}"></i></span>

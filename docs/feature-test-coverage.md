@@ -46,6 +46,8 @@ Voer deze extra integratietest lokaal uit met Docker/PostgreSQL:
 - deelnemers tijdens een spel toevoegen en na verwijderen QR opnieuw koppelen;
 - gelijke, live herverdeelde puntenpot, inclusief breukdelen;
 - dubbele winnaarscan blokkeren;
+- kaart die in beeld blijft niet meetellen voor de volgende vraag;
+- gedeelde plaatsen bij gelijke punten en geen koploper zonder punten;
 - winnaar uit huidige of eerdere vraag verwijderen;
 - eerdere vraag corrigeren en volgende vraag hervatten;
 - verouderde vraag-scan weigeren;

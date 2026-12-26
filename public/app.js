@@ -117,8 +117,6 @@ function render() {
       );
     }
     lastQuestionId = question?.id;
-    lastScan = '';
-    lastAt = 0;
   }
 
   const lastQuestion = !!(game?.questionCount && game.question >= game.questionCount);

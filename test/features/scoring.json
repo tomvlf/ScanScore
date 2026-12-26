@@ -3,6 +3,7 @@
   "fractional shares",
   "unknown QR",
   "duplicate scan prevention",
+  "card must leave the camera view before it counts again",
   "idempotency",
   "undo current question",
   "remove winner and redistribute",

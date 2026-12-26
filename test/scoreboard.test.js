@@ -97,6 +97,70 @@ test('podium shows the top three, highlights the leader and escapes names', () =
   assert.equal(box.classList.few, false);
 });
 
+function ranking(players) {
+  const box = element(),
+    list = element();
+  context.renderPodium({ players }, box);
+  context.renderScores({ players }, 'total', list, element());
+  return {
+    podium: [
+      ...box.innerHTML.matchAll(
+        /podium-card place-(\w+)[\s\S]*?podium-medal[^>]*>([^<]*)<[\s\S]*?podium-sub">([^<]*)</g
+      )
+    ].map(match => match.slice(1).join('|')),
+    ranks: [...list.innerHTML.matchAll(/class="rank"[^>]*>([^<]*)</g)].map(match => match[1])
+  };
+}
+test('tied players share a rank and the next rank is skipped', () => {
+  const { podium, ranks } = ranking([
+    { name: 'Anna', score: 25 },
+    { name: 'Bram', score: 50 },
+    { name: 'Zoë', score: 50 },
+    { name: 'Dirk', score: 25 },
+    { name: 'Els', score: 10 }
+  ]);
+  assert.deepEqual(podium, ['1|1|Gedeelde eerste plaats', '1|1|Gedeelde eerste plaats', '3|3|Gedeelde derde plaats']);
+  assert.deepEqual(ranks, ['1', '1', '3', '3', '5']);
+});
+test('distinct scores keep the plain podium labels', () => {
+  assert.deepEqual(
+    ranking([
+      { name: 'Anna', score: 30 },
+      { name: 'Bram', score: 20 },
+      { name: 'Zoë', score: 10 }
+    ]).podium,
+    ['1|1|Koploper', '2|2|Tweede plaats', '3|3|Derde plaats']
+  );
+});
+test('equal totals tie even when their fractional shares were summed in another order', () => {
+  const a = 0.1 + 0.2 + 0.3,
+    b = 0.3 + 0.2 + 0.1;
+  assert.notEqual(a, b);
+  assert.deepEqual(
+    ranking([
+      { name: 'Zoë', score: a },
+      { name: 'Anna', score: b }
+    ]).ranks,
+    ['1', '1']
+  );
+});
+test('players without points get no rank and nobody leads before the first score', () => {
+  assert.deepEqual(
+    ranking([
+      { name: 'Anna', score: 0 },
+      { name: 'Bram', score: 0 }
+    ]),
+    { podium: ['none|–|Geen punten', 'none|–|Geen punten'], ranks: ['–', '–'] }
+  );
+  assert.deepEqual(
+    ranking([
+      { name: 'Anna', score: 0 },
+      { name: 'Bram', score: 50 }
+    ]).podium,
+    ['1|1|Koploper', 'none|–|Geen punten']
+  );
+});
+
 async function scoreboard({ savedSession = null, pairStatus = 200, sessionResponse = null } = {}) {
   const elements = new Map(),
     sockets = [],

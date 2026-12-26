@@ -234,7 +234,10 @@ test('a correction updates the scoreboard', async () => {
 
   const display = ctx.displayPage;
   await expect(display.locator('#podium')).toContainText('Lena');
-  await expect(display.locator('#podium .place-1 .podium-points')).toHaveText('0');
+  const lena = display.locator('#podium .podium-card').filter({ hasText: 'Lena' });
+  await expect(lena.locator('.podium-points')).toHaveText('0');
+  await expect(lena.locator('.podium-sub')).toHaveText('Geen punten');
+  await expect(display.locator('#podium .place-1')).toHaveCount(0);
   await expect(ctx.hostPage.locator('#winnerCount')).toHaveText('0');
 });
 
