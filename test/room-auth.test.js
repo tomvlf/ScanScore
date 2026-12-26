@@ -179,8 +179,13 @@ function application({ production = false, trustProxyHops = 0, countConnections 
         }
       };
       const done = handle(request, response);
-      request.emit('data', Buffer.from(JSON.stringify(body)));
-      request.emit('end');
+      // Emit on the next tick: the router may await enforcement (session,
+      // rate limit) before the handler attaches its body listeners, so a
+      // synchronous emit here would be lost.
+      setImmediate(() => {
+        request.emit('data', Buffer.from(JSON.stringify(body)));
+        request.emit('end');
+      });
       await done;
       return response;
     },
