@@ -1,17 +1,25 @@
 version: 2
 updates:
+  # Cooldown delays regular version updates by 7 days; security updates
+  # bypass the cooldown automatically.
   - package-ecosystem: npm
     directory: /
     schedule:
       interval: weekly
+    cooldown:
+      days: 7
   - package-ecosystem: docker
     directory: /
     schedule:
       interval: weekly
+    cooldown:
+      days: 7
   - package-ecosystem: docker-compose
     directory: /
     schedule:
       interval: weekly
+    cooldown:
+      days: 7
     ignore:
       # A major PostgreSQL upgrade needs a dump and restore; keep it a deliberate project.
       - dependency-name: postgres
@@ -21,3 +29,5 @@ updates:
     directory: /
     schedule:
       interval: weekly
+    cooldown:
+      days: 7

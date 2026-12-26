@@ -1,0 +1,16 @@
+# Owner review is required for the deployment path and the security invariants.
+.github/ @tomvlf
+Dockerfile @tomvlf
+compose*.yml @tomvlf
+scripts/ @tomvlf
+postgres-init/ @tomvlf
+lib/security.js @tomvlf
+package*.json @tomvlf
+AGENTS.md @tomvlf
+# Tests that enforce the security invariants (see AGENTS.md).
+test/runtime-privileges.js @tomvlf
+test/upgrade.test.js @tomvlf
+test/browser-get.test.js @tomvlf
+test/room-auth.test.js @tomvlf
+test/static.test.js @tomvlf
+test/http-structure.test.js @tomvlf
