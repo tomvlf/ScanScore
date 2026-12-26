@@ -251,25 +251,13 @@ test('the display cannot perform host actions', async () => {
 });
 
 test('no CSP errors or page errors in the console', async () => {
-  /* Two expected sources of console noise are tolerated:
-     1. Known pre-existing bug, reported rather than fixed in this task (the
-        suite may not change public/): the login hero board in
-        public/index.html applies three inline style attributes that the
-        app's own style-src 'self' CSP blocks. These exact violations are
-        identified by their CSP hashes.
-     2. "Failed to load resource: 401" entries: the session-restore probe
-        without a cookie and the deliberate display-refusal check both
-        answer 401 by design.
-     Everything else — any other CSP violation, any other failed resource
-     (a 403 from a P0-2 regression for example) and every uncaught page
-     error — fails the suite. */
-  const knownViolations = [
-    'sha256-IOWYPccv4+GIAWz50PQ4hgBzwty+G8ckj9XrN5jdx6g=',
-    'sha256-uxMZP0XbxOKP9VoRq4QV80CtKJRH7gJVUPX+CYev8Wk=',
-    'sha256-e8zEkN8CatJMD+tH9UXRTekXDK4h050uVG2Je5bBAic='
-  ];
+  /* Only "Failed to load resource: 401" entries are tolerated: the
+     session-restore probe without a cookie and the deliberate display-refusal
+     check both answer 401 by design. Every CSP violation (the login hero
+     board uses classes instead of inline styles since the CSP fix), every
+     other failed resource (a 403 from a P0-2 regression for example) and
+     every uncaught page error fails the suite. */
   const unexpected = consoleProblems.filter(entry => {
-    if (knownViolations.some(hash => entry.includes(hash))) return false;
     if (entry.includes('Failed to load resource: the server responded with a status of 401')) return false;
     return true;
   });
