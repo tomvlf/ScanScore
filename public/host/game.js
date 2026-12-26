@@ -166,6 +166,7 @@ function renderPlay(game, question) {
 
   renderCurrentQuestion(question);
   renderConsoleBoard(game, question);
+  showTimer($('#consoleTimer'), state);
   renderRoundButton(game, question);
   renderWinners(question, winners, editable);
   renderDisplayMenu(game, question);

@@ -359,6 +359,8 @@ test('rounds: a theme before the first question and a podium after the last one'
   await page.click('#newQuiz');
   await page.fill('#quizTitleInput', 'Quiz met rondes');
   await page.fill('[data-prompt="0"]', 'Wie regisseerde Jaws?');
+  await expect(page.locator('[data-time-limit="0"]')).toHaveValue('60');
+  await page.locator('[data-time-limit="0"]').selectOption('90');
   await page.click('[data-start-round="0"]');
   await page.fill('[data-round-title="0"]', 'Film');
   await page.setInputFiles('[data-round-image-input="0"]', {
@@ -400,6 +402,10 @@ test('rounds: a theme before the first question and a podium after the last one'
   };
   await press('Toon vraag');
   await expect(display.locator('#stagePrompt')).toHaveText('Wie regisseerde Jaws?');
+  await expect(display.locator('#stageTimer')).toHaveText(/^1:2\d$/);
+  await expect(page.locator('#consoleTimer')).toHaveText(/^1:2\d$/);
+  await display.reload();
+  await expect(display.locator('#stageTimer')).toHaveText(/^1:[12]\d$/);
 
   state = await host.state();
   host.send({

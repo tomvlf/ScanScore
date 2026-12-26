@@ -87,6 +87,41 @@ function boardView(state) {
   return players.length ? 'standings' : 'title';
 }
 
+/* When this page received a state. The server sends how long the question has
+   been on the big screen, so both screens count down alike whatever their clocks
+   say. */
+const stateReceived = new WeakMap();
+
+/* Seconds left for the question on the big screen, or null without a timer: the
+   answer is out, the question has no limit or another view is shown. */
+function timeLeft(state) {
+  if (!stateReceived.has(state)) stateReceived.set(state, Date.now());
+  const { game } = state;
+  const question = game?.questions?.find(entry => entry.ordinal === game.question);
+  if (!question?.timeLimit || question.answerRevealed || typeof game.questionElapsed !== 'number') return null;
+  if (boardView(state) !== 'question') return null;
+  const elapsed = game.questionElapsed + (Date.now() - stateReceived.get(state)) / 1000;
+  return Math.max(0, Math.ceil(question.timeLimit - elapsed));
+}
+
+function formatTime(seconds) {
+  return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
+}
+
+/* Shows the countdown and keeps it going until it reaches 0:00. Nothing happens
+   by itself then: the host decides when the answer comes. */
+let timerTick;
+function showTimer(element, state) {
+  clearTimeout(timerTick);
+  const left = timeLeft(state);
+  element.classList.toggle('hidden', left === null);
+  if (left === null) return;
+  const text = formatTime(left);
+  if (element.textContent !== text) element.textContent = text;
+  element.classList.toggle('ending', left <= 10);
+  if (left > 0) timerTick = setTimeout(() => showTimer(element, state), 200);
+}
+
 function roundLabel(round) {
   return `Ronde ${round.number}${round.count > 1 ? ` van ${round.count}` : ''}`;
 }
@@ -331,11 +366,13 @@ function fitQuestionStage(stage) {
   const unit = portrait ? Math.min(width / 56, height / 100) : Math.min(width / 100, height / 56);
   stage.style.setProperty('--u', `${unit}px`);
   const copy = stage.querySelector('.stage-copy');
+  // The timer is taller than the question number.
+  const clear = stage.querySelector('.stage-timer:not(.hidden)') ? 5.6 : 3.2;
   for (let fit = 100; fit >= 30; fit -= 5) {
     stage.style.setProperty('--stage-fit', String(fit / 100));
-    // Stay clear of the question number at the top and of the screen edge.
+    // Stay clear of the number and the timer at the top and of the screen edge.
     const top = copy.offsetTop,
       bottom = height - top - copy.offsetHeight;
-    if (Math.min(top, bottom) >= unit * 3.2 && copy.scrollWidth <= copy.clientWidth) return;
+    if (Math.min(top, bottom) >= unit * clear && copy.scrollWidth <= copy.clientWidth) return;
   }
 }

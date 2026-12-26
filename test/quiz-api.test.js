@@ -15,7 +15,8 @@ function application(missingDisplayMode = false) {
     gameQuestions = [],
     roomUpdates = [],
     languageUpdates = [],
-    revealUpdates = [];
+    revealUpdates = [],
+    timers = [];
   const client = {
     async query(sql, values = []) {
       if (/^(BEGIN|COMMIT|ROLLBACK)/.test(sql)) return { rows: [], rowCount: 0 };
@@ -36,7 +37,7 @@ function application(missingDisplayMode = false) {
         };
       if (
         sql.startsWith(
-          'SELECT prompt,prompt_alt,answer,answer_alt,points,layout,image_id,round_title,round_title_alt,round_image_id FROM quiz_questions'
+          'SELECT prompt,prompt_alt,answer,answer_alt,points,layout,image_id,round_title,round_title_alt,round_image_id,time_limit FROM quiz_questions'
         )
       )
         return {
@@ -50,7 +51,8 @@ function application(missingDisplayMode = false) {
             image_id: row[8],
             round_title: row[9],
             round_title_alt: row[10],
-            round_image_id: row[11]
+            round_image_id: row[11],
+            time_limit: row[12]
           })),
           rowCount: stored.length
         };
@@ -91,6 +93,10 @@ function application(missingDisplayMode = false) {
         return { rows: [{ id: 'q1', game_id: 'game-id', ordinal: 1, answer: 'Oppenheimer' }], rowCount: 1 };
       if (sql.startsWith('SELECT 1 FROM game_questions WHERE game_id=$1 AND ordinal=$2 AND round_title'))
         return { rows: [], rowCount: opensRound.has(values[1]) ? 1 : 0 };
+      if (sql.startsWith('UPDATE games SET question_started_at')) {
+        timers.push(sql.includes('CASE') ? (values[1] ? 'restart' : 'clear') : 'start');
+        return { rows: [], rowCount: 1 };
+      }
       if (sql.startsWith('INSERT INTO answer_reveals')) {
         revealUpdates.push(['reveal', values[0]]);
         return { rows: [], rowCount: 1 };
@@ -127,7 +133,8 @@ function application(missingDisplayMode = false) {
     gameQuestions,
     roomUpdates,
     languageUpdates,
-    revealUpdates
+    revealUpdates,
+    timers
   };
 }
 
@@ -194,8 +201,8 @@ test('quiz save stores ordered questions and validates image ownership', async (
   assert.equal(
     JSON.stringify(app.stored.map(row => row.slice(1))),
     JSON.stringify([
-      [1, 'Eerste vraag?', 'First question?', 'Oppenheimer', 'Oppenheimer', 25, 'stacked', IMAGE, null, null, null],
-      [2, 'Tweede vraag?', null, null, null, 75, 'split', IMAGE, null, null, null]
+      [1, 'Eerste vraag?', 'First question?', 'Oppenheimer', 'Oppenheimer', 25, 'stacked', IMAGE, null, null, null, 60],
+      [2, 'Tweede vraag?', null, null, null, 75, 'split', IMAGE, null, null, null, 60]
     ])
   );
   const duplicate = await save(app, {
@@ -237,9 +244,10 @@ test('quiz save stores ordered questions and validates image ownership', async (
         IMAGE,
         null,
         null,
-        null
+        null,
+        60
       ],
-      ['game-id', 2, 75, 'Vraag 2', 'Tweede vraag?', null, null, null, 'split', IMAGE, null, null, null]
+      ['game-id', 2, 75, 'Vraag 2', 'Tweede vraag?', null, null, null, 'split', IMAGE, null, null, null, 60]
     ])
   );
 });
@@ -273,12 +281,12 @@ test('a round title and its picture are stored with the first question and copie
     ['Muziek', null, null]
   ];
   assert.deepEqual(
-    app.stored.map(row => [...row.slice(9)]),
+    app.stored.map(row => [...row.slice(9, 12)]),
     rounds
   );
   await app.context.act(hostSocket(), { type: 'game.start', quizId: QUIZ });
   assert.deepEqual(
-    app.gameQuestions.map(row => [...row.slice(10)]),
+    app.gameQuestions.map(row => [...row.slice(10, 13)]),
     rounds
   );
   assert.deepEqual(app.roomUpdates, ['round'], 'the game opens with the theme of the first round');
@@ -289,6 +297,39 @@ test('a round title and its picture are stored with the first question and copie
   const foreign = [{ ...question, roundTitle: 'Film', roundImageId: IMAGE.replace(/^1/, '2') }];
   const refused = await save(app, { title: 'Fout', questions: foreign });
   assert.deepEqual([refused.status, refused.body.error], [400, 'invalid_image']);
+});
+
+test('every question has a time limit: a minute unless the host chose another or none', async () => {
+  const app = application();
+  const question = { prompt: 'Vraag?', points: 10 };
+  const questions = [question, { ...question, timeLimit: 90 }, { ...question, timeLimit: 0 }];
+  assert.equal((await save(app, { title: 'Met tijd', questions })).status, 201);
+  assert.deepEqual(
+    app.stored.map(row => row[12]),
+    [60, 90, 0]
+  );
+  await app.context.act(hostSocket(), { type: 'game.start', quizId: QUIZ });
+  assert.deepEqual(
+    app.gameQuestions.map(row => row[13]),
+    [60, 90, 0]
+  );
+  for (const timeLimit of [-1, 3601, 1.5, '60', {}])
+    assert.equal((await save(app, { title: 'Fout', questions: [{ ...question, timeLimit }] })).status, 400);
+});
+
+test('the timer starts when the question comes on the big screen', async () => {
+  const app = application();
+  const socket = hostSocket();
+  const next = { type: 'question.next', gameId: 'game-id', questionId: 'q1' };
+  await app.context.act(socket, next);
+  assert.deepEqual(app.timers, ['clear'], 'the big screen shows the standings');
+  await app.context.act(socket, { type: 'display.mode', mode: 'question' });
+  assert.deepEqual(app.timers, ['clear', 'start']);
+  await app.context.act(socket, next);
+  assert.deepEqual(app.timers.slice(2), ['restart'], 'the next question is shown at once');
+  app.opensRound.add(2);
+  await app.context.act(socket, next);
+  assert.deepEqual(app.timers.slice(3), ['clear'], 'the theme comes first');
 });
 
 test('the first question of a round puts its theme on the big screen', async () => {

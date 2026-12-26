@@ -206,3 +206,30 @@ test('the console follows the big screen when there is no podium or no player to
   assert.equal(app.$('#consoleBoard').classList.contains('hidden'), true);
   assert.equal(app.$('#currentQuestion').classList.contains('hidden'), false);
 });
+
+test('the console counts down while the question is on the big screen', () => {
+  const app = host();
+  const timer = app.$('#consoleTimer');
+  const timed = (extra = {}, elapsed = 15) => ({
+    ...app.game,
+    questionElapsed: elapsed,
+    questions: [question(1, { timeLimit: 60, ...extra }), question(2)]
+  });
+  const hidden = () => timer.classList.contains('hidden');
+  assert.equal(hidden(), true, 'no limit, no timer');
+  app.show({ game: timed() });
+  assert.deepEqual([hidden(), timer.textContent, timer.classList.contains('ending')], [false, '0:45', false]);
+  app.clock.now += 37000;
+  app.run('render()');
+  assert.deepEqual([timer.textContent, timer.classList.contains('ending')], ['0:08', true]);
+  app.clock.now += 60000;
+  app.run('render()');
+  assert.equal(timer.textContent, '0:00', 'it stops at zero');
+  assert.equal(app.messages.length, 0, 'and nothing happens by itself');
+  app.show({ game: timed({ answerRevealed: true }) });
+  assert.equal(hidden(), true, 'the answer ends the timer');
+  app.show({ game: timed({}, null) });
+  assert.equal(hidden(), true, 'the question was not on the big screen yet');
+  app.show({ game: timed(), displayMode: 'scores' });
+  assert.equal(hidden(), true);
+});

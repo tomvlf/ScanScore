@@ -20,6 +20,7 @@
   "import can skip duplicate quiz titles",
   "import rejects invalid, oversized or wrong-origin files",
   "failed import rolls back all rows",
+  "every question has a time limit: a minute by default, another time, or no timer",
   "optional answer per question in the primary and secondary language",
   "quiz export and import round-trip keeps the answers",
   "a quiz can have rounds: a round theme in both languages on the first question of the round",

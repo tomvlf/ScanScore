@@ -179,6 +179,16 @@ body.playing .console {
 .console-top p {
   font-size: 13px;
 }
+.console-timer {
+  margin-left: auto;
+  font-family: var(--font-display);
+  font-size: 26px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+.console-timer.ending {
+  color: var(--accent);
+}
 .console-prompt {
   display: flex;
   gap: 14px;

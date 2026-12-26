@@ -86,7 +86,7 @@ function application(seed = seedDb(), { failOnQuizInsert = false } = {}) {
         return { rows: db.quizzes, rowCount: db.quizzes.length };
       if (
         sql.startsWith(
-          'SELECT quiz_id,ordinal,prompt,prompt_alt,answer,answer_alt,points,layout,image_id,round_title,round_title_alt,round_image_id FROM quiz_questions'
+          'SELECT quiz_id,ordinal,prompt,prompt_alt,answer,answer_alt,points,layout,image_id,round_title,round_title_alt,round_image_id,time_limit FROM quiz_questions'
         )
       )
         return { rows: db.questions.filter(q => values[0].includes(q.quiz_id)), rowCount: 1 };
@@ -116,7 +116,8 @@ function application(seed = seedDb(), { failOnQuizInsert = false } = {}) {
           image_id: values[8],
           round_title: values[9],
           round_title_alt: values[10],
-          round_image_id: values[11]
+          round_image_id: values[11],
+          time_limit: values[12]
         });
         return { rows: [], rowCount: 1 };
       }
@@ -239,6 +240,7 @@ test('export returns a versioned backup with embedded images and audits the read
     answerAlt: 'Oppenheimer',
     points: 25,
     layout: 'split',
+    timeLimit: 60,
     roundTitle: 'Film',
     roundTitleAlt: 'Movies',
     roundImage: 'img-2',

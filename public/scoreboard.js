@@ -41,6 +41,8 @@ function render(next) {
   $('#podiumStage').classList.toggle('hidden', !podiumView);
   $('#title').classList.toggle('hidden', view !== 'title');
 
+  // Before the question: its text leaves room for the timer.
+  showTimer($('#stageTimer'), next);
   if (questionView) {
     const image = question.imageUrl || (question.imageId ? `/api/images/${question.imageId}` : null);
     // Without the role the server could look in the room of a host session in
@@ -166,6 +168,7 @@ const displayReconnect = roomSession.reconnector('display', {
 /* Without a server there is no code to show yet: the reconnector comes back. */
 function showPairing(message = '', offline = false) {
   state = null;
+  clearTimeout(timerTick);
   if (offline) stopScreenCode();
   else startScreenCode();
   stopStandings();

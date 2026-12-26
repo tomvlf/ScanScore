@@ -76,7 +76,8 @@ test('export then parse round-trips quizzes, questions and images', () => {
     image: 'img-1',
     roundTitle: null,
     roundTitleAlt: null,
-    roundImage: null
+    roundImage: null,
+    timeLimit: 60
   });
   assert.deepEqual(parsed[0].questions[1], {
     ordinal: 2,
@@ -89,7 +90,8 @@ test('export then parse round-trips quizzes, questions and images', () => {
     image: null,
     roundTitle: null,
     roundTitleAlt: null,
-    roundImage: null
+    roundImage: null,
+    timeLimit: 60
   });
   assert.equal(parsed[0].images.length, 1);
   assert.equal(parsed[0].images[0].key, 'img-1');
@@ -210,4 +212,17 @@ test('rounds survive an export, and files from before rounds still import', () =
   assert.throws(() => parseQuizExport(lost), { code: 'image_ref' });
   old.quizzes[0].questions[0].roundTitle = 'x'.repeat(81);
   assert.throws(() => parseQuizExport(old), { code: 'question' });
+});
+
+test('the time limit survives an export, and files from before timers get a minute', () => {
+  const question = { ordinal: 1, prompt: 'Vraag?', points: 10, layout: 'stacked' };
+  const doc = buildQuizExport([
+    { title: 'Tijd', questions: [{ ...question, timeLimit: 90 }, { ...question, timeLimit: 0 }, question] }
+  ]);
+  const limits = value => parseQuizExport(value)[0].questions.map(entry => entry.timeLimit);
+  assert.deepEqual(limits(doc), [90, 0, 60]);
+  for (const entry of doc.quizzes[0].questions) delete entry.timeLimit;
+  assert.deepEqual(limits(doc), [60, 60, 60]);
+  doc.quizzes[0].questions[0].timeLimit = 4000;
+  assert.throws(() => parseQuizExport(doc), { code: 'question' });
 });
