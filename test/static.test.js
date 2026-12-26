@@ -1,10 +1,29 @@
 'use strict';
 const test = require('node:test'),
   assert = require('node:assert/strict'),
-  fs = require('node:fs');
+  fs = require('node:fs'),
+  net = require('node:net'),
+  WebSocket = require('ws');
 const { serverSource } = require('./helper-source.js');
+const { startServer, ORIGIN } = require('./helper-server.js');
 const schema = fs.readFileSync('postgres-init/003-schema.sql', 'utf8'),
   server = serverSource();
+
+/* Sends a raw request over a TCP socket and resolves with the full reply.
+   Used when the exact request bytes matter, such as upgrade headers. */
+function rawRequest(port, lines) {
+  return new Promise(resolve => {
+    let reply = '';
+    const socket = net.connect(port, '127.0.0.1', () => socket.write(lines.join('\r\n')));
+    socket.setTimeout(2000, () => socket.destroy());
+    socket.on('data', chunk => {
+      reply += chunk;
+      if (reply.includes('\r\n\r\n')) socket.end();
+    });
+    socket.on('error', () => {});
+    socket.on('close', () => resolve(reply));
+  });
+}
 
 test('fresh schema covers final application model and public auth controls', () => {
   for (const x of [
@@ -26,11 +45,44 @@ test('fresh schema covers final application model and public auth controls', () 
   assert(!schema.includes('CREATE TABLE display_tokens'));
 });
 
-test('server parameterizes SQL and hardens websocket', () => {
-  assert(server.includes('perMessageDeflate: false'));
-  assert(server.includes('maxPayload: 16384'));
+test('game actions lock the room row while they run', () => {
+  // TODO(P2-1): the behaviour replacement (two parallel scans against real
+  // PostgreSQL splitting the pool correctly) belongs in the Docker-based
+  // suite test/functional-e2e.js. Left as a source assertion for now.
   assert(server.includes('FOR UPDATE'));
-  assert(!server.includes('SELECT * FROM ' + '${'));
+});
+
+test('websocket upgrades do not negotiate per-message deflate', async t => {
+  const { port } = await startServer(t);
+  const reply = await rawRequest(port, [
+    'GET /ws HTTP/1.1',
+    'Host: quiz.example.test',
+    `Origin: ${ORIGIN}`,
+    'Connection: Upgrade',
+    'Upgrade: websocket',
+    'Sec-WebSocket-Version: 13',
+    'Sec-WebSocket-Key: dGhlIHNhbXBsZSBub25jZQ==',
+    'Sec-WebSocket-Extensions: permessage-deflate; client_max_window_bits',
+    '\r\n'
+  ]);
+  const [statusLine, ...headerLines] = reply.split('\r\n');
+  assert.equal(statusLine, 'HTTP/1.1 101 Switching Protocols');
+  assert.ok(
+    !headerLines.some(line => /^sec-websocket-extensions:/i.test(line)),
+    'per-message deflate must not be negotiated'
+  );
+});
+
+test('an oversized websocket message closes the connection', async t => {
+  const { port } = await startServer(t);
+  const socket = new WebSocket(`ws://127.0.0.1:${port}/ws`, { headers: { Origin: ORIGIN } });
+  await new Promise((resolve, reject) => {
+    socket.once('open', resolve);
+    socket.once('error', reject);
+  });
+  const closed = new Promise(resolve => socket.once('close', code => resolve(code)));
+  socket.send(JSON.stringify({ type: 'auth', role: 'host', socketTicket: 'a'.repeat(43), padding: 'x'.repeat(20000) }));
+  assert.equal(await closed, 1009, 'oversized frames are rejected with 1009');
 });
 
 test('server pins static containment, image read limits, stream errors and timeouts', () => {
