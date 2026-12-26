@@ -6,7 +6,7 @@
     <meta name="theme-color" content="#c2402a" />
     <meta
       name="description"
-      content="Scan persoonlijke QR-kaarten, verdeel de punten en toon het klassement live op een groot scherm."
+      content="Scan persoonlijke QR-kaarten, verdeel de punten en toon de stand live op een groot scherm."
     />
     <title>ScoreScan</title>
     <link rel="manifest" href="/manifest.webmanifest" />
@@ -166,14 +166,14 @@
     <header>
       <a class="brand" href="/">
         <span class="brand-mark" aria-hidden="true">S</span>
-        <span class="brand-copy"><strong>ScoreScan</strong><small id="roomTitle">Spelbediening</small></span>
+        <strong class="brand-name">ScoreScan</strong>
       </a>
       <div class="header-actions">
         <span id="status" class="status hidden" role="status" aria-live="polite"
           ><i class="status-dot"></i><span class="status-label">Offline</span></span
         >
-        <button id="logout" class="ghost hidden" type="button">
-          <svg class="icon" aria-hidden="true"><use href="#i-lock" /></svg>Afmelden
+        <button id="openRoomMenu" class="room-button hidden" type="button" aria-haspopup="dialog">
+          <span id="roomTitle">Ruimte</span><svg class="icon" aria-hidden="true"><use href="#i-chevron" /></svg>
         </button>
       </div>
     </header>
@@ -279,77 +279,88 @@
           <span class="live-dot" aria-hidden="true"></span>
           <span id="liveBannerText">Er loopt een spel in deze ruimte.</span>
           <button id="returnToGame" class="secondary hidden" type="button">
-            <svg class="icon" aria-hidden="true"><use href="#i-play" /></svg>Naar het actieve spel
+            <svg class="icon" aria-hidden="true"><use href="#i-play" /></svg>Naar het lopende spel
           </button>
         </div>
         <aside class="rail" aria-label="Hoofdnavigatie">
-          <span class="rail-label">Spelstudio</span>
           <button class="nav active" type="button" data-page="play" aria-current="page">
             <svg class="icon" aria-hidden="true"><use href="#i-play" /></svg><span>Spelen</span>
           </button>
           <button class="nav" type="button" data-page="players">
-            <svg class="icon" aria-hidden="true"><use href="#i-users" /></svg><span>Deelnemers</span>
+            <svg class="icon" aria-hidden="true"><use href="#i-users" /></svg><span>Spelers</span>
           </button>
           <button class="nav" type="button" data-page="quizzes">
             <svg class="icon" aria-hidden="true"><use href="#i-list" /></svg><span>Quizzen</span>
           </button>
-          <button class="nav" type="button" data-page="scores">
-            <svg class="icon" aria-hidden="true"><use href="#i-trophy" /></svg><span>Scores</span>
-          </button>
-          <button class="nav" type="button" data-page="more">
-            <svg class="icon" aria-hidden="true"><use href="#i-more" /></svg><span>Meer</span>
-          </button>
-          <a id="display" class="nav nav-link" target="_blank" rel="noopener"
-            ><svg class="icon" aria-hidden="true"><use href="#i-tv" /></svg><span>Publiek scherm</span
-            ><svg class="icon" aria-hidden="true"><use href="#i-external" /></svg
-          ></a>
-          <div class="rail-tip">
-            <b>Tip voor de quizmaster</b
-            ><small>Laat de camera aan staan tussen vragen. Eén scan is genoeg; de pot verdeelt zichzelf.</small>
-          </div>
         </aside>
 
         <div class="work">
           <section id="play" class="page active">
             <div id="playHead" class="pagehead">
               <div class="pagehead-copy">
-                <h1>Start een spel</h1>
-                <p id="gameStatus" class="muted">Kies een quiz, of speel zonder voorbereide vragen.</p>
+                <h1>Nieuw spel</h1>
+                <p id="gameStatus" class="muted"></p>
+                <button id="lastScores" class="text-link hidden" type="button" data-page="scores">
+                  Bekijk de scores
+                </button>
               </div>
             </div>
 
-            <form id="gameForm" class="card game-start">
-              <label class="field quiz-pick"
-                ><span>Quiz</span
-                ><select id="quizSelect"></select
-              ></label>
-              <p id="quizHint" class="hint">
-                Kies een quiz, of laat dit leeg voor een snel spel zonder voorbereide vragen.
-              </p>
-              <div class="game-start-row">
-                <label class="field" id="pointsField"
-                  ><span>Puntenpot per vraag</span
-                  ><span class="input-wrap"
-                    ><input
-                      id="pointsPerQuestion"
-                      type="number"
-                      min="1"
-                      max="1000000"
-                      step="1"
-                      required
-                      placeholder="Bijv. 50" /></span
-                ></label>
-                <div class="presets" id="presets" role="group" aria-label="Snelle puntenkeuzes">
-                  <button class="chip" type="button" data-points="25">25</button>
-                  <button class="chip" type="button" data-points="50">50</button>
-                  <button class="chip" type="button" data-points="75">75</button>
-                  <button class="chip" type="button" data-points="100">100</button>
+            <!-- Everything a game needs, top to bottom, with Start below. -->
+            <form id="gameForm" class="card start-list">
+              <div id="startPlayersRow" class="start-row">
+                <span class="start-icon"
+                  ><svg class="icon" aria-hidden="true"><use href="#i-users" /></svg
+                ></span>
+                <div class="start-copy">
+                  <h2>Spelers</h2>
+                  <p id="startPlayers" class="muted"></p>
                 </div>
-                <button id="startGame" class="primary" type="submit">
-                  <svg class="icon" aria-hidden="true"><use href="#i-play" /></svg
-                  ><span id="startGameLabel">Spel starten</span>
-                </button>
+                <button id="startAddPlayer" class="secondary" type="button">Toevoegen</button>
               </div>
+              <div id="startQuizRow" class="start-row">
+                <span class="start-icon"
+                  ><svg class="icon" aria-hidden="true"><use href="#i-list" /></svg
+                ></span>
+                <div class="start-copy">
+                  <h2><label for="quizSelect">Quiz</label></h2>
+                  <div class="field"><select id="quizSelect"></select></div>
+                  <p id="quizHint" class="muted"></p>
+                  <div id="pointsField" class="start-points">
+                    <label class="field"
+                      ><span>Punten per vraag</span
+                      ><input
+                        id="pointsPerQuestion"
+                        type="number"
+                        min="1"
+                        max="1000000"
+                        step="1"
+                        required
+                        placeholder="Bijv. 50"
+                    /></label>
+                    <div class="presets" id="presets" role="group" aria-label="Snelle puntenkeuzes">
+                      <button class="chip" type="button" data-points="25">25</button>
+                      <button class="chip" type="button" data-points="50">50</button>
+                      <button class="chip" type="button" data-points="75">75</button>
+                      <button class="chip" type="button" data-points="100">100</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div id="startScreenRow" class="start-row">
+                <span class="start-icon"
+                  ><svg class="icon" aria-hidden="true"><use href="#i-tv" /></svg
+                ></span>
+                <div class="start-copy">
+                  <h2>Groot scherm</h2>
+                  <p class="muted" data-screen-state></p>
+                </div>
+                <button id="startScreen" class="secondary" type="button" data-open-screens>Verbinden</button>
+              </div>
+              <button id="startGame" class="primary wide" type="submit">
+                <svg class="icon" aria-hidden="true"><use href="#i-play" /></svg
+                ><span id="startGameLabel">Spel starten</span>
+              </button>
             </form>
 
             <!-- The console: everything for one round on one screen. The red
@@ -411,14 +422,12 @@
           <section id="players" class="page">
             <div class="pagehead">
               <div class="pagehead-copy">
-                <span class="tag">Registratie</span>
-                <h1>Deelnemers</h1>
-                <p class="muted">Spelers en ploegen blijven gekoppeld aan deze ruimte, ook na een spel.</p>
+                <h1>Spelers</h1>
+                <p id="playerCount" class="muted">0 spelers</p>
               </div>
               <div class="pagehead-actions">
-                <span id="playerCount" class="pill">0 deelnemers</span>
                 <button id="openPlayerDialog" class="primary" type="button">
-                  <svg class="icon" aria-hidden="true"><use href="#i-plus" /></svg>Nieuwe deelnemer
+                  <svg class="icon" aria-hidden="true"><use href="#i-plus" /></svg>Speler toevoegen
                 </button>
               </div>
             </div>
@@ -430,13 +439,9 @@
                   type="search"
                   placeholder="Zoek op naam…"
                   autocomplete="off"
-                  aria-label="Deelnemers zoeken"
+                  aria-label="Spelers zoeken"
                 />
               </span>
-              <p class="muted small-note">
-                Verwijderen laat behaalde punten in de spelhistoriek staan. Een vrijgekomen QR-kaart kun je opnieuw
-                koppelen.
-              </p>
             </div>
             <div id="playerCards" class="playergrid"></div>
           </section>
@@ -444,18 +449,14 @@
           <section id="quizzes" class="page">
             <div class="pagehead">
               <div class="pagehead-copy">
-                <span class="tag">Quizbouwer</span>
                 <h1>Quizzen</h1>
-                <p class="muted">
-                  Bouw quizzes met eigen vragen, afbeeldingen en punten. Je kunt ze daarna steeds opnieuw spelen.
-                  Exporteer ze als back-upbestand en importeer ze later opnieuw, ook in een andere ruimte.
-                </p>
+                <p class="muted">Maak een quiz één keer en speel ze zo vaak je wilt.</p>
               </div>
               <div class="pagehead-actions">
-                <button id="importQuizzes" type="button">
+                <button id="importQuizzes" class="secondary" type="button">
                   <svg class="icon" aria-hidden="true"><use href="#i-upload" /></svg>Importeren
                 </button>
-                <button id="exportQuizzes" type="button">
+                <button id="exportQuizzes" class="secondary" type="button">
                   <svg class="icon" aria-hidden="true"><use href="#i-download" /></svg>Exporteren
                 </button>
                 <button id="newQuiz" class="primary" type="button">
@@ -472,7 +473,6 @@
                     <svg class="icon" aria-hidden="true"><use href="#i-arrow-left" /></svg>Terug
                   </button>
                   <div>
-                    <span class="tag">Quizbewerker</span>
                     <h2 id="quizEditorTitle">Nieuwe quiz</h2>
                   </div>
                   <span id="quizDirty" class="dirty hidden">Niet-opgeslagen wijzigingen</span>
@@ -510,14 +510,7 @@
           <section id="scores" class="page">
             <div class="pagehead">
               <div class="pagehead-copy">
-                <span class="tag">Live klassement</span>
                 <h1>Scores</h1>
-                <p class="muted">Kies een spel en weergave. Breukdelen worden pas voor weergave afgerond.</p>
-              </div>
-              <div class="pagehead-actions">
-                <a id="displayTop" class="button secondary" target="_blank" rel="noopener"
-                  ><svg class="icon" aria-hidden="true"><use href="#i-tv" /></svg>Open op groot scherm</a
-                >
               </div>
             </div>
             <section class="card scores-card">
@@ -529,14 +522,10 @@
                 <label class="field"
                   ><span>Weergave</span
                   ><select id="scoreView">
-                    <option value="total">Totaalpunten</option>
+                    <option value="total">Totaal</option>
                     <option value="questions">Punten per vraag</option>
                   </select></label
                 >
-                <button id="viewGame" class="secondary" type="button">
-                  <svg class="icon" aria-hidden="true"><use href="#i-arrow" /></svg>Toon gekozen spel
-                </button>
-                <p class="muted">De puntentelling blijft exact; alleen de weergave rondt af op twee decimalen.</p>
               </div>
               <div id="podium" class="podium host-podium"></div>
               <ol id="scoreList" class="scorelist"></ol>
@@ -547,25 +536,12 @@
           <section id="more" class="page">
             <div class="pagehead">
               <div class="pagehead-copy">
-                <span class="tag">Ruimte &amp; instellingen</span>
-                <h1>Meer</h1>
-                <p class="muted">Het publieke scherm, het kleurenthema, je sessie en het ruimtewachtwoord.</p>
+                <h1>Instellingen</h1>
               </div>
             </div>
-            <section class="card theme-card" aria-labelledby="themeCardTitle">
-              <div class="theme-card-copy">
-                <span class="icon-tile"
-                  ><svg class="icon" aria-hidden="true"><use href="#i-spark" /></svg
-                ></span>
-                <div>
-                  <h2 id="themeCardTitle">Kleuren thema</h2>
-                  <p>
-                    Vijf thema's voor de bediening, plus automatisch (volgt de systeeminstelling). De keuze wordt op dit
-                    apparaat bewaard en direct toegepast — ook op het aanmeldscherm. Het publieke scherm houdt de vaste
-                    stage-weergave.
-                  </p>
-                </div>
-              </div>
+            <section class="card settings-card" aria-labelledby="themeCardTitle">
+              <h2 id="themeCardTitle">Kleuren</h2>
+              <p class="muted">Alleen voor dit toestel. Het grote scherm houdt zijn eigen kleuren.</p>
               <div class="segmented wrap theme-picker" id="themePicker" role="group" aria-label="Kies een kleurenthema">
                 <button type="button" data-theme="auto" class="active">Automatisch</button>
                 <button type="button" data-theme="poster">Poster</button>
@@ -574,94 +550,39 @@
                 <button type="button" data-theme="krijt">Krijt</button>
                 <button type="button" data-theme="neon">Neon</button>
               </div>
-              <div class="theme-swatches" aria-hidden="true">
-                <span class="sw-paper" title="Papier (achtergrond)"></span>
-                <span class="sw-surface" title="Oppervlak (kaarten)"></span>
-                <span class="sw-ink" title="Inkt (tekst en randen)"></span>
-                <span class="sw-line" title="Lijn (zachte randen)"></span>
-                <span class="sw-brand" title="Accentkleur"></span>
-                <span class="sw-gold" title="Goud (koploper)"></span>
-              </div>
             </section>
-            <div class="twocards">
-              <section class="card">
-                <span class="icon-tile"
-                  ><svg class="icon" aria-hidden="true"><use href="#i-tv" /></svg
-                ></span>
-                <h2>Publiek scorebord</h2>
-                <p class="muted">
-                  Voor tv, laptop of beamer. Op dit toestel opent het scherm meteen, ook op een aangesloten tv. Een
-                  ander toestel koppel je met een code.
-                </p>
-                <div class="url-box">
-                  <code id="displayUrl">/scoreboard.html</code
-                  ><button
-                    id="copyDisplay"
-                    class="icon-button"
-                    type="button"
-                    aria-label="Link naar het scorebord kopiëren"
-                  >
-                    <svg class="icon" aria-hidden="true"><use href="#i-copy" /></svg>
-                  </button>
-                </div>
-                <a id="displayMore" class="button primary wide" target="_blank" rel="noopener"
-                  ><svg class="icon" aria-hidden="true"><use href="#i-external" /></svg>Groot scherm openen</a
-                >
-                <button id="pairScreen" class="ghost wide" type="button">
-                  <svg class="icon" aria-hidden="true"><use href="#i-tv" /></svg>Scherm koppelen
-                </button>
-                <div id="pairCodeBox" class="url-box hidden">
-                  <code id="pairCodeValue" class="pair-code"></code>
-                </div>
-                <p id="pairScreenHint" class="muted hidden" role="status"></p>
-                <small class="muted"
-                  >Het scherm kan niets wijzigen en werkt ook op een oudere laptop of tv-browser.</small
-                >
-              </section>
-              <section class="card">
-                <span class="icon-tile"
-                  ><svg class="icon" aria-hidden="true"><use href="#i-lock" /></svg
-                ></span>
-                <h2>Deze sessie</h2>
-                <p class="muted">
-                  Meld je af op een gedeeld toestel. Een groot scherm op dit toestel blijft gekoppeld; dat stop je met
-                  <strong>Ontkoppelen</strong> op het scherm zelf.
-                </p>
-                <button id="logoutMore" class="ghost wide" type="button">
-                  <svg class="icon" aria-hidden="true"><use href="#i-lock" /></svg>Afmelden
-                </button>
-              </section>
-            </div>
-            <section class="card session-card">
-              <div>
-                <strong>Wachtwoord wijzigen</strong>
-                <p>Dit trekt alle actieve sessies in. Kies een sterke nieuwe wachtzin.</p>
-                <form id="passwordForm" class="stacked-form">
-                  <label class="field"
-                    ><span>Huidig wachtwoord</span
-                    ><input
-                      id="currentPassword"
-                      type="password"
-                      minlength="16"
-                      maxlength="128"
-                      required
-                      autocomplete="current-password"
-                  /></label>
-                  <label class="field"
-                    ><span>Nieuw wachtwoord</span
-                    ><input
-                      id="newPassword"
-                      type="password"
-                      minlength="16"
-                      maxlength="128"
-                      required
-                      autocomplete="new-password"
-                  /></label>
-                  <button class="secondary" type="submit">Wachtwoord wijzigen</button>
-                </form>
-                <p id="passwordMessage" class="form-note hidden" role="status"></p>
-              </div>
-              <button id="logoutAll" class="danger-ghost" type="button">Alle sessies afmelden</button>
+            <section class="card settings-card" aria-labelledby="passwordCardTitle">
+              <h2 id="passwordCardTitle">Wachtwoord wijzigen</h2>
+              <p class="muted">Alle andere toestellen worden meteen afgemeld, ook het grote scherm.</p>
+              <form id="passwordForm" class="stacked-form">
+                <label class="field"
+                  ><span>Huidig wachtwoord</span
+                  ><input
+                    id="currentPassword"
+                    type="password"
+                    minlength="16"
+                    maxlength="128"
+                    required
+                    autocomplete="current-password"
+                /></label>
+                <label class="field"
+                  ><span>Nieuw wachtwoord</span
+                  ><input
+                    id="newPassword"
+                    type="password"
+                    minlength="16"
+                    maxlength="128"
+                    required
+                    autocomplete="new-password"
+                /></label>
+                <button class="secondary" type="submit">Wachtwoord wijzigen</button>
+              </form>
+              <p id="passwordMessage" class="form-note hidden" role="status"></p>
+            </section>
+            <section class="card settings-card" aria-labelledby="logoutAllTitle">
+              <h2 id="logoutAllTitle">Overal afmelden</h2>
+              <p class="muted">Meldt elk toestel in deze ruimte af, ook dit toestel en het grote scherm.</p>
+              <button id="logoutAll" class="danger-ghost" type="button">Alle toestellen afmelden</button>
             </section>
           </section>
         </div>
@@ -678,13 +599,64 @@
       <button type="button" data-page="quizzes">
         <svg class="icon" aria-hidden="true"><use href="#i-list" /></svg>Quizzen
       </button>
-      <button type="button" data-page="scores">
-        <svg class="icon" aria-hidden="true"><use href="#i-trophy" /></svg>Scores
-      </button>
-      <button type="button" data-page="more">
-        <svg class="icon" aria-hidden="true"><use href="#i-more" /></svg>Meer
-      </button>
     </nav>
+
+    <!-- Behind the room name: what you do not need to start or play. -->
+    <dialog id="roomMenu" class="game-menu" aria-labelledby="roomMenuTitle">
+      <div class="game-menu-head">
+        <h2 id="roomMenuTitle">Ruimte</h2>
+        <button class="icon-button" type="button" aria-label="Menu sluiten" data-close-dialog>
+          <svg class="icon" aria-hidden="true"><use href="#i-x" /></svg>
+        </button>
+      </div>
+      <div class="menu-list">
+        <button type="button" data-page="scores">
+          <svg class="icon" aria-hidden="true"><use href="#i-trophy" /></svg>Scores
+        </button>
+        <button type="button" data-open-screens>
+          <svg class="icon" aria-hidden="true"><use href="#i-tv" /></svg>Groot scherm<small
+            class="muted"
+            data-screen-state
+          ></small>
+        </button>
+        <button type="button" data-page="more">
+          <svg class="icon" aria-hidden="true"><use href="#i-more" /></svg>Instellingen
+        </button>
+        <button id="logout" type="button">
+          <svg class="icon" aria-hidden="true"><use href="#i-lock" /></svg>Afmelden
+        </button>
+      </div>
+    </dialog>
+
+    <dialog id="screenDialog" class="game-menu" aria-labelledby="screenDialogTitle">
+      <div class="game-menu-head">
+        <h2 id="screenDialogTitle">Groot scherm</h2>
+        <button class="icon-button" type="button" aria-label="Venster sluiten" data-close-dialog>
+          <svg class="icon" aria-hidden="true"><use href="#i-x" /></svg>
+        </button>
+      </div>
+      <p class="screen-state" data-screen-state role="status"></p>
+      <section>
+        <h3>Op dit toestel</h3>
+        <p class="muted">Handig als er een tv of beamer aan deze computer hangt.</p>
+        <a id="displayMore" class="button secondary wide" target="_blank" rel="noopener"
+          ><svg class="icon" aria-hidden="true"><use href="#i-external" /></svg>Groot scherm openen</a
+        >
+      </section>
+      <section>
+        <h3>Op een ander toestel</h3>
+        <p class="muted">Open daar dit adres:</p>
+        <div class="url-box">
+          <code id="displayUrl">/scoreboard.html</code
+          ><button id="copyDisplay" class="icon-button" type="button" aria-label="Adres kopiëren">
+            <svg class="icon" aria-hidden="true"><use href="#i-copy" /></svg>
+          </button>
+        </div>
+        <button id="pairScreen" class="secondary wide" type="button">Toon koppelcode</button>
+        <div id="pairCodeBox" class="url-box hidden"><code id="pairCodeValue" class="pair-code"></code></div>
+        <p id="pairScreenHint" class="muted hidden" role="status"></p>
+      </section>
+    </dialog>
 
     <dialog id="gameMenu" class="game-menu" aria-labelledby="gameMenuTitle">
       <div class="game-menu-head">
@@ -728,10 +700,11 @@
       <section>
         <h3>Andere pagina</h3>
         <div class="game-menu-pages">
-          <button class="ghost" type="button" data-page="players">Deelnemers</button>
+          <button class="ghost" type="button" data-page="players">Spelers</button>
           <button class="ghost" type="button" data-page="quizzes">Quizzen</button>
           <button class="ghost" type="button" data-page="scores">Scores</button>
-          <button class="ghost" type="button" data-page="more">Meer</button>
+          <button class="ghost" type="button" data-page="more">Instellingen</button>
+          <button class="ghost wide" type="button" data-open-screens>Groot scherm verbinden</button>
         </div>
         <p class="muted">Het spel loopt door. Via Spelen kom je hier terug.</p>
       </section>
@@ -760,7 +733,7 @@
             ><svg class="icon" aria-hidden="true"><use href="#i-qr" /></svg
           ></span>
           <div>
-            <h2 id="playerDialogTitle">Nieuwe deelnemer</h2>
+            <h2 id="playerDialogTitle">Speler toevoegen</h2>
             <p>Vul een naam in en koppel meteen de persoonlijke QR-kaart.</p>
           </div>
           <button id="closePlayerDialog" class="ghost icon-button" type="button" aria-label="Sluiten">
@@ -793,7 +766,6 @@
       <div class="card question-preview-card">
         <div class="question-preview-head">
           <div class="question-preview-title">
-            <span class="tag">Publiek scherm</span>
             <h2 id="questionPreviewTitle">Voorbeeld vraag</h2>
           </div>
           <label class="field preview-layout-field"
@@ -812,7 +784,7 @@
         <section
           id="previewStage"
           class="question-stage preview-stage"
-          aria-label="Voorbeeld van de vraag op het publieke scherm"
+          aria-label="Voorbeeld van de vraag op het grote scherm"
         >
           <span id="stageNumber" class="stage-number"></span>
           <div id="stageMedia" class="stage-media hidden">
@@ -829,8 +801,8 @@
           </div>
         </section>
         <p class="hint">
-          Zo toont het publieke scherm deze vraag. Kies hierboven een ander sjabloon om te vergelijken; de vraag zelf
-          houdt het sjabloon dat je in de bewerker hebt gekozen.
+          Zo toont het grote scherm deze vraag. Kies hierboven een ander sjabloon om te vergelijken; de vraag zelf houdt
+          het sjabloon dat je in de bewerker hebt gekozen.
         </p>
       </div>
     </dialog>

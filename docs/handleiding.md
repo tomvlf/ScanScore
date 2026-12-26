@@ -34,9 +34,9 @@ Bij het starten van een sessie worden de quizvraag, het antwoord, de afbeelding 
 spel gekopieerd. Later bewerken of verwijderen van de quiz verandert lopende of
 afgesloten sessies niet. Een quiz blijft herbruikbaar voor nieuwe sessies. De
 rode knop op het speelscherm leidt de ronde: **Toon antwoord**, **Toon stand**,
-**Volgende vraag**. Onder **Menu** kiest de quizmaster zelf wat het publieke scherm
+**Volgende vraag**. Onder **Menu** kiest de quizmaster zelf wat het grote scherm
 toont en in welke taal: eerste taal, tweede taal of beide.
-Het publieke scherm volgt die keuzes via de ruimte, ook op een ander toestel, en
+Het grote scherm volgt die keuzes via de ruimte, ook op een ander toestel, en
 wisselt automatisch mee naar de volgende vraag. De vraagweergave vult het
 scherm; alleen het vraagnummer staat klein in de hoek. De puntenweergave toont
 enkel plaats, naam en punten. Eerdere spellen bekijk je onder **Scores**. Ontbreekt
@@ -44,8 +44,8 @@ een tweede taal voor een vraag, dan wordt de eerste taal getoond.
 
 Het antwoord van een vraag is alleen op het bedieningsscherm zichtbaar, bij de
 actieve vraag. Met **Toon antwoord** toont de quizmaster het op het
-publieke scherm; **Menu > Antwoord verbergen** haalt het weer weg. Toont het scherm
-op dat moment het klassement, dan schakelt het over naar de vraag. Staan de
+grote scherm; **Menu > Antwoord verbergen** haalt het weer weg. Toont het scherm
+op dat moment de stand, dan schakelt het over naar de vraag. Staan de
 keuzes onderaan de vraagtekst op eigen regels (`1.`, `2.`, … of `a)`, `b)`, …) en
 is het antwoord gelijk aan één keuze, dan licht die keuze op.
 Het antwoord volgt de taalkeuze van het scherm, net als de vraag zelf.
@@ -59,25 +59,38 @@ elke andere quiz. Ruimtes die al bestonden, krijgen de quiz één keer bij de
 eerstvolgende aanmelding van de quizmaster; na verwijderen komt hij niet terug.
 De meegeleverde afbeeldingen tellen niet mee voor de opslaglimiet van de ruimte.
 
+## Startscherm en menu
+Na het aanmelden toont **Spelen** drie regels: de spelers, de quiz en het grote
+scherm. Een groen icoon betekent dat die regel klaar is. De eerste quiz van de
+lijst staat al gekozen; kies **Snel spel zonder quiz** om zelf vragen te stellen.
+Alleen de quiz of de punten per vraag zijn nodig om te starten: spelers toevoegen en een groot
+scherm verbinden kan ook later.
+
+Er zijn drie tabbladen: **Spelen**, **Spelers** en **Quizzen**. Tik op de naam van de
+ruimte voor **Scores** (ook van vorige spellen), **Groot scherm**, **Instellingen**
+(kleuren, wachtwoord, overal afmelden) en **Afmelden**. Tijdens een spel staat dat
+allemaal, behalve afmelden, onder **Menu**. Valt het grote scherm weg, dan meldt het speelscherm
+**Groot scherm: niet verbonden**. Na een stroomonderbreking kan dat tot een minuut duren.
+
 ## Spellen en punten
 Per ruimte kan één spel tegelijk actief zijn. Bij een quizsessie komen de punten
-per vraag uit de quiz; bij een snel spel stelt de spelmeester één puntenpot in.
+per vraag uit de quiz; bij een snel spel stelt de quizmaster één puntenpot in.
 Nieuwe spellen beginnen met nul punten. De spelerslijst en persoonlijke
 QR-koppelingen blijven aan de ruimte verbonden.
 
-Winnaars worden per vraag bijgehouden. Hun aandeel is steeds de puntenpot van die vraag gedeeld door het aantal winnaars. Een nieuwe scan herverdeelt alle aandelen direct; breukdelen worden intern bewaard en op het scherm afgerond tot twee decimalen. De volgende vraag opent pas wanneer de spelmeester daarvoor kiest. Bij de laatste vraag rondt hij de quiz af. Een eerdere vraag kan tijdens het spel worden geopend, waarna winnaars kunnen worden verwijderd of opnieuw gescand.
+Winnaars worden per vraag bijgehouden. Hun aandeel is steeds de puntenpot van die vraag gedeeld door het aantal winnaars. Een nieuwe scan herverdeelt alle aandelen direct; breukdelen worden intern bewaard en op het scherm afgerond tot twee decimalen. De volgende vraag opent pas wanneer de quizmaster daarvoor kiest. Bij de laatste vraag rondt hij de quiz af. Een eerdere vraag kan tijdens het spel worden geopend, waarna winnaars kunnen worden verwijderd of opnieuw gescand.
 
-Gestopte spellen worden bewaard voor het scorebord en zijn alleen-lezen. Historische score-events uit oudere versies worden bij de database-upgrade als onveranderbare historische spelresultaten bewaard.
+Gestopte spellen worden bewaard onder **Scores** en zijn alleen-lezen. Historische score-events uit oudere versies worden bij de database-upgrade als onveranderbare historische spelresultaten bewaard.
 
 ## Back-up en herstel
 Maak een back-up met `./scripts/backup.sh`; de dump wordt versleuteld met `BACKUP_PASSPHRASE` uit `.env` en krijgt een SHA-256-controlebestand. Test herstel maandelijks in een afzonderlijke database (zie de README voor het exacte `openssl`- en `pg_restore`-commando). Bewaar back-ups en de passphrase buiten de host en definieer een passend RPO/RTO. Auditgebeurtenissen worden na 90 dagen opgeruimd via `./scripts/retention.sh` (dagelijks inplannen); een hele ruimte verwijder je met `./scripts/purge-room.sh '<ruimtenaam>'`.
 
 ## Aanmelden
 De spelbediening meldt je aan met de ruimtenaam en het wachtwoord van de
-ruimte. Op hetzelfde toestel open je het publieke scherm met **Meer > Groot scherm
-openen**; dat koppelt zichzelf. Een ander toestel gebruikt een eenmalige **koppelcode**:
-klik op het bedieningsscherm onder **Meer > Publiek scorebord** op **Scherm
-koppelen** en voer de getoonde code van 8 tekens in op het scorescherm. De code
+ruimte. Op hetzelfde toestel open je het grote scherm vanaf het
+startscherm met **Verbinden** en dan **Groot scherm openen**; dat koppelt zichzelf.
+Een ander toestel gebruikt een eenmalige **koppelcode**: kies in datzelfde venster
+**Toon koppelcode** en voer de getoonde code van 8 tekens in op het andere toestel. De code
 is 10 minuten geldig en kan maar één keer worden gebruikt; een nieuwe code vraag
 je eenvoudig opnieuw aan. Een intrekbare `Secure`, `HttpOnly`-cookie bewaart de
 aanmelding maximaal 24 uur. Na de login gebruikt de WebSocket alleen een
@@ -87,12 +100,12 @@ uitsluitend via HTTPS beschikbaar. De spelbediening en het grote scherm hebben e
 eigen cookie, zodat ze naast elkaar in één browser werken. **Afmelden** en
 **Ontkoppelen** trekken alleen de eigen sessie en haar open tickets in. Het
 wachtwoord wordt niet in browseropslag bewaard, de laatst gebruikte ruimtenaam
-wel. Het scorescherm blijft alleen-lezen, maar wie het gedeelde wachtwoord kent kan ook de
+wel. Het grote scherm blijft alleen-lezen, maar wie het gedeelde wachtwoord kent kan ook de
 spelbediening openen.
 
-Wijzig een vermoed gelekt wachtwoord via **Meer > Wachtwoord wijzigen**. Alle
+Wijzig een vermoed gelekt wachtwoord via **Instellingen > Wachtwoord wijzigen**, in het menu achter de ruimtenaam. Alle
 host- en displaysessies en open koppelcodes worden daarbij ingetrokken. Via
-**Alle sessies afmelden** kan alleen de host alle apparaten ontkoppelen zonder
+**Alle toestellen afmelden** kan alleen de host alle apparaten ontkoppelen zonder
 het wachtwoord te wijzigen.
 
 ## Extra hardening

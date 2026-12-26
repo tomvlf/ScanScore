@@ -4,22 +4,22 @@
 
 De quizmaster ziet tijdens het spel een rustige "live console": actieve vraag,
 camera en scanbevestiging in beeld, met bedieningsknoppen binnen duimbereik.
-Beheer (deelnemers, quizzen, instellingen) zit in eigen, kalmere pagina's.
-Het publieke scherm is een donkere stage die óf de vraag óf de punten toont.
+Beheer (spelers, quizzen, instellingen) zit in eigen, kalmere pagina's.
+Het grote scherm is een donkere stage die óf de vraag óf de punten toont.
 
 ## Visuele richting
 
 - **Concept "Quiznight poster":** pub-quiz-poster als leidend motief. De host-app
-  is warm papier (`#f6efe1`) met inkt (`#211d15`), harde 2px randen en offset
-  schaduwen; vermiljoen (`#c2402a`) is de actiekleur. Goud (`#d9a421`) is
+  is warm papier (`#f6efe1`) met inkt (`#211d15`), harde 2px randen. Alleen knoppen
+  hebben een offset schaduw, zodat je ziet waarop je kunt tikken; vermiljoen (`#c2402a`) is de actiekleur. Goud (`#d9a421`) is
   voorbehouden aan de koploper.
 - **Thema's:** de host-app kent vijf kleurenthema's — Poster (warm papier, licht), Inkt (warme donkere
   inkt), Stage (near-black met amber spotlight), Krijt (schoolbordgroen) en Neon (nachtquiz, violet + cyaan) —
-  plus "Automatisch", dat `prefers-color-scheme` volgt. Kiezen gebeurt onder Meer → Kleuren thema; de keuze
+  plus "Automatisch", dat `prefers-color-scheme` volgt. Kiezen gebeurt onder Instellingen → Kleuren; de keuze
   wordt per apparaat bewaard (`localStorage`) en door `public/theme.js` in `<head>` vóór de eerste render op
   `<html data-theme="…">` gezet. De thema's zijn pure `html[data-theme='…']`-overrides van de primitieve
-  tokens in `public/css/01-tokens.css`, dus alle componenten verkitualen mee. Het publieke scherm is niet gethematiseerd.
-- **Publiek scherm:** warm near-black (`#0e0c08`) met één ding tegelijk: de
+  tokens in `public/css/01-tokens.css`, dus alle componenten verkitualen mee. Het grote scherm is niet gethematiseerd.
+- **Groot scherm:** warm near-black (`#0e0c08`) met één ding tegelijk: de
   ruimtenaam, de vraag of de punten. Geen kopbalk, keuzelijsten, labels, balken of
   voettekst. Goud is voorbehouden aan de koploper en het juiste antwoord. Alles
   schaalt mee met het scherm (`--u`, `--stage-fit` en `--rows`) en niets scrolt.
@@ -27,7 +27,8 @@ Het publieke scherm is een donkere stage die óf de vraag óf de punten toont.
   CDN toe): _Bricolage Grotesque_ voor display (koppen, merk, grote punten) en
   _Inter_ voor UI; koppen in de host-app zijn fors en bovenkast. Cijfers in
   `tabular-nums`.
-- **Labels:** kleine outline pill-tags in bovenkast in plaats van eyebrows.
+- **Labels:** geen labels boven titels.
+- **Woorden:** overal dezelfde: groot scherm, stand, speler, quizmaster.
 - **Iconen:** één inline SVG-sprite per pagina, consistente lijndikte. Geen emoji
   als icoon.
 
@@ -47,14 +48,22 @@ Het publieke scherm is een donkere stage die óf de vraag óf de punten toont.
   ingevuld) en "Nieuwe ruimte maken" (met een voorgesteld wachtwoord). Een derde
   link leidt naar het grote scherm. Een dubbele ruimtenaam geeft een inline hint om
   aan te melden met het bestaande wachtwoord.
-- **Spelen:** zonder spel alleen het startformulier. Tijdens een spel vult de
+- **Startscherm:** Spelen zonder spel toont drie regels (spelers, quiz, groot scherm)
+  met "Starten" eronder. Een regel die klaar is, krijgt een groen icoon. De eerste
+  quiz staat gekozen.
+- **Navigatie:** drie tabbladen (Spelen, Spelers, Quizzen). Scores, groot scherm,
+  instellingen en afmelden zitten achter de ruimtenaam (`#roomMenu`).
+- **Groot scherm verbinden:** één venster (`#screenDialog`) voor dit toestel en voor een
+  ander toestel. De server meldt de bediening hoeveel schermen verbonden zijn
+  (`lib/ws/presence.js`); het venster sluit zodra er een bijkomt.
+- **Spelen:** tijdens een spel vult de
   console het scherm en verdwijnt de navigatie: vraag met het juiste antwoord,
   camera, winnaars en één rode knop onderaan. De knop volgt uit de serverstatus
   (`roundStep()`): Toon antwoord → Toon stand → Volgende vraag / Quiz afronden. De
   knop verspringt nooit van plaats. Alles wat niet elke ronde nodig is, zit in het
   `<dialog>` "Menu". Bekijk je onder Scores een ouder spel, dan toont een
-  banner "Naar het actieve spel"; Spelen opent altijd het lopende spel.
-- **Deelnemers:** doorzoekbare roster-kaarten; "Nieuwe deelnemer" opent een
+  banner "Naar het lopende spel"; Spelen opent altijd het lopende spel.
+- **Spelers:** doorzoekbare roster-kaarten; "Speler toevoegen" opent een
   `<dialog>` met eigen pair-scanner (expliciete camera-overdracht; sluiten
   stopt de scanner).
 - **Quizzen:** split-weergave op desktop (lijst links, bewerker rechts,
@@ -62,9 +71,7 @@ Het publieke scherm is een donkere stage die óf de vraag óf de punten toont.
   overzicht in `#quizStatus`; `#quizDirty` toont niet-opgeslagen wijzigingen.
   Afbeeldingen per vraag zijn optioneel.
 - **Scores:** spelkeuze (`#gameHistory`) en weergave staan direct op de pagina.
-- **Meer:** gegroepeerde kaarten — kleurenthema (segmented kiezer + swatches,
-  keert terug in `localStorage`), publiek scherm (link + kopiëren), sessie
-  afmelden, wachtwoord wijzigen / alle sessies intrekken.
+- **Instellingen:** kleurenthema, wachtwoord wijzigen en overal afmelden.
 
 ## Beweging (alleen transform/opacity, altijd uit bij `prefers-reduced-motion`)
 
@@ -79,7 +86,8 @@ op mobiel, bottom-nav op ≤ 650px.
 
 ## Integratie
 
-De WebSocket- en HTTP-contracten zijn ongewijzigd. `public/index.html`,
+De WebSocket- en HTTP-contracten zijn ongewijzigd, op één bericht na: de bediening
+krijgt `{type:'screens', connected}` als een groot scherm komt of gaat. `public/index.html`,
 `public/css/` (gesplitst in geordende bestanden), `public/app.js`, `public/theme.js`, `public/scoreboard.html`,
 `public/scoreboard.js` en `public/scores.js` vormen samen de interface. Enige
 serverwijziging: `quiz_questions.image_id` is nullable geworden

@@ -53,9 +53,9 @@
 
 ## 8. Functionele acceptatie
 - [ ] Maak een tijdelijke quizruimte.
-- [ ] Registreer twee testdeelnemers via QR-scan.
+- [ ] Registreer twee testspelers via QR-scan.
 - [ ] Test vaste punten, plaatsverdeling, dubbele-scanblokkering en undo.
-- [ ] Test het read-only scorescherm.
+- [ ] Test het read-only grote scherm.
 - [ ] Controleer dat een display-ticket geen hostacties kan uitvoeren of hergebruikt kan worden.
 - [ ] Controleer dat de ruimtecreatielimiet na 15 seconden opnieuw toelaat.
 - [ ] Controleer dat WebSocket-login zonder een eenmalige ticket wordt geweigerd.

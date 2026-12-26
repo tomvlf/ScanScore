@@ -41,7 +41,8 @@ need a generated `.env` first (`scripts/generate-secrets.sh`, then `preflight`).
   table references. `lib/ws/` — `actions.js` (action declarations as data;
   the run() implementations live in the features, see below),
   `dispatcher.js` (transaction, room lock, revision, audit, broadcast),
-  `connection.js`, `authentication.js`, `broadcast.js`. `lib/features/` —
+  `connection.js`, `authentication.js`, `broadcast.js`, `presence.js` (tells
+  hosts how many big screens are connected). `lib/features/` —
   one directory per feature lane (P4-2), all in place: `sessions/`, `rooms/`
   (HTTP handlers), `quizzes/` (HTTP handlers plus the pure `quizTransfer.js`
   export/import format), `players/` (player.add/player.remove run-functions),
@@ -57,7 +58,7 @@ need a generated `.env` first (`scripts/generate-secrets.sh`, then `preflight`).
   it loads synchronously in `<head>` (CSP forbids inline scripts) and applies
   the saved `data-theme` before first paint; the theme token overrides are
   `html[data-theme='…']` blocks in `public/css/01-tokens.css`, switchable on
-  the host's Meer page. The public scoreboard is not themed. Styles are split
+  the host's settings page. The public scoreboard is not themed. Styles are split
   by section into ordered files `public/css/NN-name.css`; every page loads all
   of them in that order (their concatenation is the old `app.css`, minus the
   blank separator lines). `public/app.js` is the shared host core, loaded
@@ -69,7 +70,7 @@ need a generated `.env` first (`scripts/generate-secrets.sh`, then `preflight`).
   `quizzes.js` + `transfer.js` (lane B), `game.js` + `players.js` +
   `camera.js` (lane C) and `display.js` (lane D) hold the per-lane code moved
   out of the old monolithic `app.js`; `boot.js` holds the shared bootstrap
-  wiring (navigation, scores-page view switch, Meer page logout shortcut)
+  wiring (navigation, scores-page view switch, room menu, closing menus)
   and loads last so every top-level name exists before it runs. Classic
   scripts share top-level names: never declare the same top-level name in
   two loaded scripts, and remember that a name declared with `let` in a
@@ -113,7 +114,8 @@ need a generated `.env` first (`scripts/generate-secrets.sh`, then `preflight`).
   bump, the audit event and the broadcast in one place. Protocol (`/ws`): client sends
   `{type:'auth', role, socketTicket}`, then actions (`game.start`,
   `scan.award`, `player.add`, …). After each committed action the server
-  broadcasts a full `state` snapshot to the room's sockets.
+  broadcasts a full `state` snapshot to the room's sockets. Hosts also receive
+  `{type:'screens', connected}` when they sign in and when a big screen comes or goes.
 - Module boundaries are enforced by `test/architecture.test.js`: features may
   use core, http and ws but not each other; core uses no feature.
 - `test/protection.test.js` loops over all route and action declarations:

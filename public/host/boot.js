@@ -3,7 +3,7 @@
 /* Integrator: host page bootstrap, loaded LAST (after every host/*.js file)
    so all top-level names exist before the boot code runs. Shared page wiring
    that no feature lane owns: the navigation buttons, the scores-page view
-   switch and the Meer page session shortcut. The per-lane wiring lives in the
+   switch, the room menu and closing a menu. The per-lane wiring lives in the
    lane files (host/login.js, host/session.js, host/quizzes.js,
    host/transfer.js, host/game.js, host/players.js, host/camera.js,
    host/display.js); the session-restore boot lives at the bottom of
@@ -16,8 +16,12 @@ $$('[data-page]').forEach(element => (element.onclick = () => page(element.datas
 /* Scores page: switch between totals and per-question views. */
 $('#scoreView').onchange = renderScoreViews;
 
-/* Meer page: the session card mirrors the header logout button. */
-$('#logoutMore').onclick = () => {
-  const button = $('#logout');
-  if (typeof button.click === 'function') button.click();
-};
+/* The room menu: scores, big screen, settings and signing out. */
+$('#openRoomMenu').onclick = () => $('#roomMenu').showModal?.();
+
+/* A menu closes with its X or with a tap next to it. */
+$$('.game-menu').forEach(menu => {
+  menu.onclick = event => {
+    if (event.target === menu || event.target.closest?.('[data-close-dialog]')) menu.close();
+  };
+});

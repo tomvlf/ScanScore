@@ -19,7 +19,7 @@ Geen eindige testsuite kan letterlijk iedere mogelijke invoer, browser, netwerks
 - quiz-API voor opslaan en starten met gesimuleerde database;
 - quiz-export/import: versieformaat, strikte validatie, import met afbeelding-remapping, dubbele titels en rollback;
 - tweetalige vragen, taalkeuzes en automatische schema-upgrades;
-- tweetalige quizantwoorden, sessiesnapshots en het onthullen of verbergen van het antwoord op het publieke scherm;
+- tweetalige quizantwoorden, sessiesnapshots en het onthullen of verbergen van het antwoord op het grote scherm;
 - validatie van de premade quiz en het eenmalig toevoegen ervan bij iedere ruimtecreatie en, voor bestaande ruimtes, bij de eerstvolgende hostaanmelding (een defecte premade quiz blokkeert geen van beide);
 - afbeeldingsformaten, uploadroute en quiz-API;
 - health- en readinessroutes;
@@ -39,11 +39,11 @@ Voer deze extra integratietest lokaal uit met Docker/PostgreSQL:
 - host aanmelden;
 - fout hostwachtwoord weigeren;
 - persoon en ploeg toevoegen;
-- ongeldige deelnemer weigeren;
+- ongeldige speler weigeren;
 - dubbele QR-koppeling weigeren;
 - onbekende QR-code weigeren;
 - precies één actief spel per ruimte;
-- deelnemers tijdens een spel toevoegen en na verwijderen QR opnieuw koppelen;
+- spelers tijdens een spel toevoegen en na verwijderen QR opnieuw koppelen;
 - gelijke, live herverdeelde puntenpot, inclusief breukdelen;
 - dubbele winnaarscan blokkeren;
 - kaart die in beeld blijft niet meetellen voor de volgende vraag;
@@ -60,7 +60,7 @@ Voer deze extra integratietest lokaal uit met Docker/PostgreSQL:
 - quizantwoorden die pas na onthulling door de quizmaster bij het display aankomen;
 - laatste vraag afronden en `quiz_finished` weigeren;
 - display aanmelden, de actieve vraag ontvangen en geen quizlijst ontvangen;
-- schermkeuze van de quizmaster via de ruimte naar een publiek scherm sturen;
+- schermkeuze van de quizmaster via de ruimte naar een groot scherm sturen;
 - displaymutatie weigeren.
 
 ### Databaseprivilegetest

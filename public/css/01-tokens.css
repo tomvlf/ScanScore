@@ -43,7 +43,6 @@
   --radius: 6px;
   --radius-lg: 10px;
   --hard: var(--ink);
-  --shadow-card: 4px 4px 0 var(--hard);
   --shadow-btn: 3px 3px 0 var(--hard);
   --shadow-pop: 8px 8px 0 rgba(33, 29, 21, 0.9);
   --ring: 0 0 0 3px rgba(194, 64, 42, 0.35);

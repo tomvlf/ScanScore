@@ -24,5 +24,8 @@
   "theme choice persisted per device and applied before first paint",
   "split quiz editor",
   "validation summary",
-  "optional quiz images"
+  "optional quiz images",
+  "start screen with three rows: players, quiz and big screen, each marked when ready",
+  "the first quiz with questions is chosen in advance and a quick game stays chosen",
+  "three tabs; scores, big screen, settings and signing out behind the room name"
 ]

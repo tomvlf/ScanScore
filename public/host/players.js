@@ -11,7 +11,12 @@
 
 function renderPlayers(query = '') {
   const players = (state?.players || []).filter(player => !player.deleted);
-  $('#playerCount').textContent = `${players.length} ${players.length === 1 ? 'deelnemer' : 'deelnemers'}`;
+  const count = `${players.length} ${players.length === 1 ? 'speler' : 'spelers'}`;
+  $('#playerCount').textContent = count;
+  $('#startPlayers').textContent = players.length
+    ? `${count} klaar`
+    : 'Nog geen spelers. Toevoegen kan ook tijdens het spel.';
+  $('#startPlayersRow').classList.toggle('ready', players.length > 0);
   const needle = String(query || '')
     .trim()
     .toLowerCase();
@@ -20,21 +25,16 @@ function renderPlayers(query = '') {
     ? visible
         .map(
           player => `<article class="playercard">
-        <div class="playercard-main">
-          <span class="avatar ${scoreAvatarClass(player.name)}" aria-hidden="true">${scoreEscape(scoreInitials(player.name))}</span>
-          <div class="playercard-copy"><h3>${scoreEscape(player.name)}</h3><p>${player.kind === 'team' ? 'Ploeg' : 'Persoon'}</p></div>
-          <span class="scoreline"><b>${formatPoints(player.score)}</b><small>pt</small></span>
-        </div>
-        <div class="playercard-foot">
-          <span class="kind-tag linked">${icon('check')}QR gekoppeld</span>
-          <button class="remove-player" type="button" data-remove-player="${player.id}" aria-label="${scoreEscape(player.name)} uit de ruimte verwijderen">${icon('trash')}Verwijderen</button>
-        </div>
+        <span class="avatar ${scoreAvatarClass(player.name)}" aria-hidden="true">${scoreEscape(scoreInitials(player.name))}</span>
+        <div class="playercard-copy"><h3>${scoreEscape(player.name)}</h3><p>${player.kind === 'team' ? 'Ploeg' : 'Persoon'}</p></div>
+        <span class="scoreline"><b>${formatPoints(player.score)}</b><small>pt</small></span>
+        <button class="remove-player" type="button" data-remove-player="${player.id}" aria-label="${scoreEscape(player.name)} verwijderen" title="Speler verwijderen">${icon('trash')}</button>
       </article>`
         )
         .join('')
     : players.length
-      ? `<div class="empty-state"><span class="icon-tile">${icon('search')}</span><strong>Geen deelnemers gevonden</strong><small>Pas je zoekopdracht aan.</small></div>`
-      : `<div class="empty-state"><span class="icon-tile">${icon('users')}</span><strong>Nog geen deelnemers</strong><small>Klik op "Nieuwe deelnemer" om een persoon of ploeg toe te voegen en de QR-kaart te koppelen.</small></div>`;
+      ? `<div class="empty-state"><span class="icon-tile">${icon('search')}</span><strong>Geen spelers gevonden</strong><small>Pas je zoekopdracht aan.</small></div>`
+      : `<div class="empty-state"><span class="icon-tile">${icon('users')}</span><strong>Nog geen spelers</strong><small>Voeg een persoon of ploeg toe en koppel meteen de QR-kaart.</small></div>`;
 }
 
 /* ---------- Add-player dialog and player list wiring ---------- */
@@ -44,6 +44,7 @@ $('#openPlayerDialog').onclick = () => {
   $('#playerDialog').showModal?.();
   $('#playerName').focus?.();
 };
+$('#startAddPlayer').onclick = () => $('#openPlayerDialog').onclick();
 $('#closePlayerDialog').onclick = () => $('#playerDialog').close?.();
 $('#playerDialog').addEventListener?.('close', () => {
   if (pairScanner) cameraAction(stopCameras).catch(() => {});
@@ -58,7 +59,7 @@ $('#playerCards').onclick = async event => {
   if (
     await ask(
       'Speler verwijderen?',
-      `${name} verdwijnt uit de deelnemerslijst. Behaalde punten blijven in de spelhistoriek bewaard.`,
+      `${name} verdwijnt uit de lijst. Behaalde punten blijven bewaard en de QR-kaart kun je opnieuw gebruiken.`,
       'Verwijderen'
     )
   ) {

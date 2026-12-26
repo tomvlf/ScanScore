@@ -7,7 +7,6 @@
   border: 2px solid var(--border);
   border-radius: var(--field-radius);
   overflow: hidden;
-  box-shadow: 2px 2px 0 var(--hard);
   background: var(--card);
 }
 .segmented button {
@@ -28,24 +27,82 @@
   color: var(--on-accent);
 }
 
-/* start-game form */
-.game-start {
-  margin-bottom: 18px;
+/* Start screen: three rows and Start. A row that is ready turns its icon green. */
+#play:not(.is-playing) {
+  max-width: 640px;
 }
-.quiz-pick {
-  max-width: 420px;
-  margin-bottom: 8px;
+#lastScores {
+  margin-left: -8px;
 }
-.game-start-row {
+.start-list {
   display: flex;
+  flex-direction: column;
+  padding: 6px 22px 22px;
+}
+.start-row {
+  display: flex;
+  align-items: center;
   gap: 14px;
-  align-items: flex-end;
+  padding: 18px 0;
+  border-bottom: 2px solid var(--border-soft);
+}
+.start-row h2 {
+  font-size: 19px;
+}
+.start-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--border-soft);
+  color: var(--text-muted);
+}
+.start-icon .icon {
+  width: 21px;
+  height: 21px;
+}
+.start-row.ready .start-icon {
+  background: var(--good);
+  color: var(--card);
+}
+.start-copy {
+  flex: 1;
+  min-width: 0;
+}
+.start-copy .muted {
+  margin-top: 3px;
+  font-size: 14px;
+}
+#startQuizRow {
+  align-items: flex-start;
+}
+#startQuizRow .field select {
+  margin-top: 8px;
+}
+.start-row .secondary {
+  flex: none;
+}
+.start-points {
+  display: flex;
   flex-wrap: wrap;
-  margin-top: 12px;
+  align-items: flex-end;
+  gap: 12px;
+  margin-top: 14px;
 }
-.game-start-row .field {
-  width: 200px;
+.start-points .field {
+  width: 150px;
 }
+.start-points.hidden {
+  display: none;
+}
+#startGame {
+  min-height: 60px;
+  margin-top: 20px;
+  font-size: 19px;
+}
+
 .presets {
   display: flex;
   gap: 8px;
@@ -470,6 +527,48 @@ body.playing .console {
   min-width: 0;
   min-height: 44px;
   justify-content: center;
+}
+.game-menu-pages .wide {
+  grid-column: 1 / -1;
+}
+.menu-list {
+  display: flex;
+  flex-direction: column;
+  margin: 0 -8px;
+}
+.menu-list button {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 54px;
+  padding: 8px;
+  border: none;
+  border-radius: var(--radius);
+  background: none;
+  font-size: 17px;
+  font-weight: 700;
+  text-align: left;
+}
+.menu-list button:hover {
+  background: var(--gold-soft);
+}
+.menu-list button + button {
+  border-top: 1px solid var(--border-soft);
+}
+.menu-list .icon {
+  width: 21px;
+  height: 21px;
+}
+.menu-list small {
+  margin-left: auto;
+  font-size: 14px;
+  font-weight: 400;
+}
+.screen-state {
+  font-weight: 700;
+}
+.screen-state:empty {
+  display: none;
 }
 .game-menu-pages {
   display: grid;

@@ -23,7 +23,6 @@
   border: 2px solid var(--border);
   border-radius: var(--field-radius);
   background: var(--card);
-  box-shadow: 2px 2px 0 var(--hard);
 }
 .playergrid {
   display: grid;
@@ -31,19 +30,13 @@
   gap: 16px;
 }
 .playercard {
-  padding: 16px;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  background: var(--card);
-  border: 2px solid var(--border);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-card);
-}
-.playercard-main {
   display: flex;
   align-items: center;
   gap: 12px;
+  padding: 10px 8px 10px 14px;
+  background: var(--card);
+  border: 2px solid var(--border);
+  border-radius: var(--radius-lg);
 }
 .playercard .avatar {
   width: 42px;
@@ -83,34 +76,16 @@
   letter-spacing: 0.07em;
   color: var(--text-muted);
 }
-.playercard-foot {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 10px;
-  border-top: 2px dashed var(--border-soft);
-  padding-top: 12px;
-}
-.kind-tag {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 12px;
-  font-weight: 700;
-  color: var(--good);
-}
 .remove-player {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  min-height: 40px;
-  padding: 7px 10px;
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  padding: 0;
   background: none;
   border: none;
-  box-shadow: none;
-  color: var(--danger);
-  font-weight: 700;
-  font-size: 13px;
+  color: var(--text-muted);
   border-radius: var(--btn-radius);
 }
 .remove-player:hover {

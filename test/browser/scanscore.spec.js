@@ -73,6 +73,17 @@ test('the host creates a room in the browser', async ({ browser }) => {
   await expect(page.locator('#status')).toContainText('Live');
   await expect(page.locator('#roomTitle')).toHaveText(roomName);
 
+  // A new room starts with three rows: players, quiz and big screen.
+  await expect(page.locator('#startPlayers')).toContainText('Nog geen spelers');
+  await expect(page.locator('#quizSelect option:checked')).toContainText('Trivia Time');
+  await expect(page.locator('#startScreenRow')).toContainText('Nog niet verbonden');
+  await expect(page.locator('.rail button')).toHaveText(['Spelen', 'Spelers', 'Quizzen']);
+  await page.click('#openRoomMenu');
+  await page.click('#roomMenu [data-page="more"]');
+  await expect(page.locator('#roomMenu')).toBeHidden();
+  await expect(page.locator('#themePicker')).toBeVisible();
+  await page.click('button.nav[data-page="play"]');
+
   // A second host session over WebSocket, used to add players and winners
   // the way the test instead of the camera would.
   ctx.hostClient = new WsClient(baseURL, roomName, secret, 'host');
@@ -354,11 +365,15 @@ test('the display cannot perform host actions', async () => {
 test('the host opens the big screen in the same browser and stays signed in', async () => {
   const page = ctx.hostPage;
   await page.click('#openMenu');
-  await page.click('#gameMenu [data-page="more"]');
+  await page.click('#gameMenu [data-open-screens]');
+  await expect(page.locator('#gameMenu')).toBeHidden();
   const [screen] = await Promise.all([ctx.context.waitForEvent('page'), page.click('#displayMore')]);
   watchConsole(screen, 'own display');
   await expect(screen.locator('#board')).toBeVisible();
   await expect(screen.locator('#auth')).toBeHidden();
+  // The host hears that the screen arrived.
+  await expect(page.locator('#screenDialog')).toBeHidden();
+  await expect(page.locator('#toast')).toHaveText('Het grote scherm is verbonden.');
   await page.reload();
   await expect(page.locator('#app')).toBeVisible();
 

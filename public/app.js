@@ -14,6 +14,8 @@ const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 
 let ws, state, lastQuestionId;
+/* Connected big screens as the server counts them; null until it tells. */
+let bigScreens = null;
 
 /* ---------- Small helpers ---------- */
 
@@ -98,7 +100,7 @@ function page(name) {
       if (active) element.setAttribute?.('aria-current', 'page');
       else element.removeAttribute?.('aria-current');
     });
-    $('#gameMenu').close?.();
+    for (const id of ['gameMenu', 'roomMenu', 'screenDialog']) $('#' + id).close?.();
     updatePlaying();
     scrollTo({ top: 0, behavior: 'smooth' });
   }).catch(error => {
@@ -133,19 +135,19 @@ function render() {
         : entry.quizTitle
           ? entry.quizTitle
           : `Spel ${state.games.length - index}`;
-      return `<option value="${entry.id}">${scoreEscape(name)} · ${scoreEscape(date)}${entry.endedAt ? ' (gestopt)' : ' (actief)'}</option>`;
+      return `<option value="${entry.id}">${scoreEscape(name)} · ${scoreEscape(date)}${entry.endedAt ? '' : ' (loopt nu)'}</option>`;
     })
     .join('');
   $('#gameHistory').value = state.games.some(entry => entry.id === selected) ? selected : game?.id || '';
-  $('#viewGame').disabled = !state.games.length;
 
   renderScoreViews();
   renderQuizPicker();
   renderQuizList();
 
   if ($('#displayUrl')) $('#displayUrl').textContent = displayUrl();
-  for (const id of ['display', 'displayTop', 'displayMore']) $('#' + id).href = displayLink();
-  $('#roomTitle').textContent = state.title || 'Spelbediening';
+  $('#displayMore').href = displayLink();
+  $('#roomTitle').textContent = $('#roomMenuTitle').textContent = state.title || 'Ruimte';
+  renderScreens();
 
   if (scanner && !canScore())
     cameraAction(stopCameras).catch(error => feedback('error', 'Camera kon niet stoppen', cameraError(error)));

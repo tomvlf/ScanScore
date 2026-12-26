@@ -29,7 +29,7 @@ async function exportQuizzes() {
   try {
     const response = await fetch('/api/quizzes/export');
     if (!response.ok)
-      throw Error(response.status === 401 ? 'Je sessie is verlopen. Meld je opnieuw aan.' : 'Exporteren mislukt.');
+      throw Error(response.status === 401 ? 'Je aanmelding is verlopen. Meld je opnieuw aan.' : 'Exporteren mislukt.');
     downloadText(dispositionFilename(response, 'scanscore-quizzen.json'), await response.text());
     toast('Quizzen geëxporteerd.');
   } catch (error) {
@@ -50,7 +50,7 @@ async function exportQuiz(id) {
         response.status === 404
           ? 'Deze quiz is niet meer beschikbaar.'
           : response.status === 401
-            ? 'Je sessie is verlopen. Meld je opnieuw aan.'
+            ? 'Je aanmelding is verlopen. Meld je opnieuw aan.'
             : 'Exporteren mislukt.'
       );
     const slug =
@@ -97,7 +97,7 @@ async function importQuizzesFile(file) {
             : data.error === 'invalid_export'
               ? 'Dit bestand is geen geldige quizback-up.'
               : response.status === 401
-                ? 'Je sessie is verlopen. Meld je opnieuw aan.'
+                ? 'Je aanmelding is verlopen. Meld je opnieuw aan.'
                 : response.status === 429
                   ? 'Te veel importpogingen. Probeer het later opnieuw.'
                   : 'Importeren mislukt. Controleer het bestand.';

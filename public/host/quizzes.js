@@ -38,12 +38,12 @@ function renderQuizList() {
           return `<article class="quiz-card">
           <div class="quiz-card-head">
             <div><h2>${scoreEscape(quiz.title)}</h2><p class="quiz-card-meta">${questions.length} ${questions.length === 1 ? 'vraag' : 'vragen'} · ${formatPoints(total)} punten · ${scoreEscape(quiz.languagePrimary || 'Nederlands')} + ${scoreEscape(quiz.languageSecondary || 'English')}${updated ? ` · ${scoreEscape(updated)}` : ''}</p></div>
-            <div class="quiz-card-tools"><button class="icon-button" type="button" data-export-quiz="${quiz.id}" aria-label="${scoreEscape(quiz.title)} exporteren" title="Quiz exporteren als bestand">${icon('download')}</button><button class="icon-button danger" type="button" data-delete-quiz="${quiz.id}" aria-label="${scoreEscape(quiz.title)} verwijderen" title="Quiz verwijderen">${icon('trash')}</button></div>
           </div>
           <div class="quiz-thumbs">${thumbs}${extra}</div>
           <div class="quiz-actions">
             <button class="primary" type="button" data-start-quiz="${quiz.id}">${icon('play')}Start</button>
-            <button type="button" data-edit-quiz="${quiz.id}">${icon('list')}Bewerken</button>
+            <button class="secondary" type="button" data-edit-quiz="${quiz.id}">${icon('list')}Bewerken</button>
+            <div class="quiz-card-tools"><button class="icon-button" type="button" data-export-quiz="${quiz.id}" aria-label="${scoreEscape(quiz.title)} exporteren" title="Quiz exporteren als bestand">${icon('download')}</button><button class="icon-button danger" type="button" data-delete-quiz="${quiz.id}" aria-label="${scoreEscape(quiz.title)} verwijderen" title="Quiz verwijderen">${icon('trash')}</button></div>
           </div>
         </article>`;
         })
@@ -153,11 +153,11 @@ function renderQuizEditor() {
       </div>
       <div class="editor-side">
         <label class="field"><span>Punten</span><input data-points="${index}" type="number" min="1" max="1000000" step="1" value="${question.points}"></label>
-        <label class="field"><span>Sjabloon</span><select data-layout="${index}" title="Hoe deze vraag op het publieke scherm verschijnt" aria-label="Sjabloon voor vraag ${index + 1} op het publieke scherm">${QUESTION_LAYOUTS.map(
+        <label class="field"><span>Sjabloon</span><select data-layout="${index}" title="Hoe deze vraag op het grote scherm verschijnt" aria-label="Sjabloon voor vraag ${index + 1} op het grote scherm">${QUESTION_LAYOUTS.map(
           layout =>
             `<option value="${layout}"${layout === scoreLayout(question.layout) ? ' selected' : ''}>${questionLayoutLabels[layout]}</option>`
         ).join('')}</select></label>
-        <button type="button" class="preview-toggle" data-preview-question="${index}" title="Bekijk hoe deze vraag met het gekozen sjabloon op het publieke scherm staat" aria-label="Voorbeeld van vraag ${index + 1} op het publieke scherm">${icon('eye')}Voorbeeld</button>
+        <button type="button" class="preview-toggle" data-preview-question="${index}" title="Bekijk hoe deze vraag met het gekozen sjabloon op het grote scherm staat" aria-label="Voorbeeld van vraag ${index + 1} op het grote scherm">${icon('eye')}Voorbeeld</button>
         <div class="editor-question-actions">
           <button type="button" data-move-up="${index}" aria-label="Vraag ${index + 1} omhoog verplaatsen"${index === 0 ? ' disabled' : ''}>↑</button>
           <button type="button" data-move-down="${index}" aria-label="Vraag ${index + 1} omlaag verplaatsen"${index === draftQuiz.questions.length - 1 ? ' disabled' : ''}>↓</button>
@@ -300,7 +300,7 @@ async function saveQuiz() {
           : data.error === 'invalid_image'
             ? 'Een afbeelding is niet meer beschikbaar. Upload ze opnieuw.'
             : response.status === 401
-              ? 'Je sessie is verlopen. Meld je opnieuw aan.'
+              ? 'Je aanmelding is verlopen. Meld je opnieuw aan.'
               : 'De quiz kon niet worden opgeslagen. Controleer de velden.';
       throw Error(message);
     }
@@ -321,7 +321,7 @@ async function deleteQuiz(id) {
   if (
     !(await ask(
       'Quiz verwijderen?',
-      `“${quiz.title}” verdwijnt uit de lijst. Lopende en eerdere sessies blijven werken.`,
+      `“${quiz.title}” verdwijnt uit de lijst. Lopende en eerdere spellen blijven werken.`,
       'Verwijderen'
     ))
   )
@@ -343,7 +343,7 @@ function startQuizSession(id) {
     return;
   }
   if (state.activeGameId) {
-    toast('Rond eerst het actieve spel af.');
+    toast('Rond eerst het lopende spel af.');
     page('play');
     return;
   }
@@ -417,7 +417,7 @@ async function uploadQuizImage(index, file) {
         data.error === 'quota_exceeded'
           ? 'De opslaglimiet van deze ruimte is bereikt. Verwijder eerst afbeeldingen of quizzen.'
           : response.status === 401
-            ? 'Je sessie is verlopen. Meld je opnieuw aan.'
+            ? 'Je aanmelding is verlopen. Meld je opnieuw aan.'
             : 'De afbeelding kon niet worden geüpload.'
       );
     }

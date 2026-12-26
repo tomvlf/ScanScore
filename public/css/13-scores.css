@@ -14,10 +14,6 @@
 .score-toolbar .field {
   width: 220px;
 }
-.score-toolbar .muted {
-  font-size: 12.5px;
-  margin-left: auto;
-}
 .podium {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -39,14 +35,10 @@
   background: var(--card);
   border: 2px solid var(--border);
   border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-card);
   min-width: 0;
 }
 .podium-card.place-1 {
   border-color: var(--leader);
-  box-shadow:
-    5px 5px 0 var(--leader),
-    var(--shadow-card);
 }
 .podium-medal {
   position: absolute;
@@ -137,7 +129,6 @@
   border: 2px solid var(--border);
   border-radius: var(--radius);
   background: var(--card);
-  box-shadow: 2px 2px 0 var(--hard);
 }
 .scorelist .rank {
   width: 26px;
@@ -186,7 +177,6 @@
   overflow-x: auto;
   border: 2px solid var(--border);
   border-radius: var(--radius);
-  box-shadow: var(--shadow-card);
 }
 .scoretable table {
   border-collapse: collapse;

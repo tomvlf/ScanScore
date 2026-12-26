@@ -34,41 +34,26 @@ body > header {
   font-weight: 800;
   font-size: 20px;
   border: 2px solid var(--border);
-  box-shadow: var(--shadow-btn);
 }
-.brand-copy {
-  display: flex;
-  flex-direction: column;
-  line-height: 1.15;
-  min-width: 0;
-}
-.brand-copy strong {
+.brand-name {
   font-family: var(--font-display);
   font-size: 17px;
   letter-spacing: -0.01em;
 }
-.brand-copy small {
-  color: var(--text-muted);
-  font-size: 12px;
-  font-weight: 600;
-}
 .header-actions {
+  min-width: 0;
   display: flex;
   align-items: center;
   gap: 10px;
 }
 .status {
+  flex: none;
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  font-size: 12.5px;
+  font-size: 13px;
   font-weight: 700;
   color: var(--text-muted);
-  border: 2px solid var(--border);
-  border-radius: var(--btn-radius);
-  padding: 5px 12px;
-  background: var(--card);
-  box-shadow: 2px 2px 0 var(--hard);
 }
 .status-dot {
   width: 8px;
@@ -81,10 +66,35 @@ body > header {
 }
 .status.online .status-dot {
   background: var(--good);
-  animation: pulse 1.8s ease-in-out infinite;
 }
 @keyframes pulse {
   50% {
     opacity: 0.35;
   }
+}
+/* The room name opens the menu with everything that is not playing. */
+.room-button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  min-height: 44px;
+  padding: 8px 14px;
+  border: 2px solid var(--border);
+  border-radius: var(--btn-radius);
+  background: var(--card);
+  box-shadow: 2px 2px 0 var(--hard);
+  font-weight: 700;
+}
+.room-button.hidden {
+  display: none;
+}
+.room-button:hover {
+  background: var(--gold-soft);
+}
+.room-button > span {
+  max-width: 260px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }

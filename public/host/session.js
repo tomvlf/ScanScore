@@ -17,12 +17,14 @@ const hostReconnect = roomSession.reconnector('host', {
 
 function showLogin(label, message) {
   state = null;
+  bigScreens = null;
   status(label);
   $('#status').classList.add('hidden');
   $('#login').classList.remove('hidden');
   $('#app').classList.add('hidden');
   $('#mobileNav').classList.add('hidden');
-  $('#logout').classList.add('hidden');
+  $('#openRoomMenu').classList.add('hidden');
+  $$('dialog').forEach(dialog => dialog.close?.());
   if (scanner || pairScanner)
     cameraAction(stopCameras).catch(error => feedback('error', 'Camera kon niet stoppen', cameraError(error)));
   showAuthView('login');
@@ -55,7 +57,7 @@ async function connect(name = $('#roomName').value.trim(), password = $('#secret
         $('#login').classList.add('hidden');
         $('#app').classList.remove('hidden');
         $('#mobileNav').classList.remove('hidden');
-        $('#logout').classList.remove('hidden');
+        $('#openRoomMenu').classList.remove('hidden');
         $('#status').classList.remove('hidden');
         status('Live', true);
         rememberRoom(state.title);
@@ -73,6 +75,8 @@ async function connect(name = $('#roomName').value.trim(), password = $('#secret
         if (message.state.revision < state.revision) return;
         state = message.state;
         render();
+      } else if (message.type === 'screens') {
+        screensChanged(message.connected);
       } else if (message.type === 'scan.result') {
         if (message.ok) {
           feedback(
@@ -99,7 +103,7 @@ async function connect(name = $('#roomName').value.trim(), password = $('#secret
             input: 'Controleer je invoer.',
             duplicate_qr: 'Deze QR-code is al gekoppeld aan een speler.',
             game_running: 'Er loopt al een spel in deze ruimte.',
-            no_active_game: 'Dit spel loopt niet meer. Open het actieve spel of start een nieuw spel.',
+            no_active_game: 'Dit spel loopt niet meer. Open het lopende spel of start een nieuw spel.',
             stale_question: 'De vraag is gewijzigd. Controleer de huidige vraag en scan opnieuw.',
             question_limit: 'Het maximum van 10.000 vragen is bereikt.',
             duplicate_request: 'Deze scan is al verwerkt.',
@@ -109,7 +113,7 @@ async function connect(name = $('#roomName').value.trim(), password = $('#secret
             quiz_finished: 'Dit was de laatste vraag. Rond de quiz af.',
             duplicate_quiz: 'Er bestaat al een quiz met deze titel.',
             invalid_image: 'De afbeelding kon niet worden gebruikt. Upload ze opnieuw.',
-            mode: 'Kies een geldige weergave voor het publieke scherm.',
+            mode: 'Kies een geldige weergave voor het grote scherm.',
             request_failed: 'De actie kon niet worden verwerkt. Probeer opnieuw.',
             nothing: 'Er is geen scan om ongedaan te maken.'
           }[message.reason] || 'Actie geweigerd. Vernieuw de pagina en probeer opnieuw.';
@@ -150,7 +154,7 @@ $('#passwordForm').onsubmit = async event => {
     await roomSession.rotatePassword($('#roomName').value.trim(), current, next);
     $('#currentPassword').value = '';
     $('#newPassword').value = '';
-    $('#passwordMessage').textContent = 'Wachtwoord gewijzigd. Alle andere sessies zijn ingetrokken.';
+    $('#passwordMessage').textContent = 'Wachtwoord gewijzigd. Alle andere toestellen zijn afgemeld.';
     $('#passwordMessage').classList.remove('hidden');
     location.reload();
   } catch (error) {
@@ -162,8 +166,8 @@ $('#passwordForm').onsubmit = async event => {
 $('#logoutAll').onclick = async () => {
   if (
     !(await ask(
-      'Alle sessies afmelden?',
-      'Alle bedienings- en scoreschermen worden onmiddellijk uitgelogd.',
+      'Overal afmelden?',
+      'Elk toestel in deze ruimte wordt meteen afgemeld, ook dit toestel en het grote scherm.',
       'Afmelden'
     ))
   )
