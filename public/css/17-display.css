@@ -323,6 +323,15 @@
   border-radius: var(--radius-lg);
   overflow: hidden;
 }
+/* The whole slide stays on screen: the image gives way first, then
+   fitQuestionStage() (scores.js) lowers --stage-fit to shrink the text. */
+.board.mode-question .question-stage {
+  height: calc(100vh - 140px);
+  min-height: 360px;
+}
+.question-stage > * {
+  flex-shrink: 0;
+}
 .stage-top {
   display: flex;
   flex-direction: column;
@@ -346,11 +355,15 @@
   justify-content: center;
   z-index: 1;
 }
+.question-stage > .stage-media {
+  flex: 0 1 auto;
+  min-height: 28%;
+}
 .stage-media img#stageImage {
   position: relative;
   z-index: 2;
   max-width: min(880px, 92vw);
-  max-height: 52vh;
+  max-height: min(52vh, 100%);
   object-fit: contain;
   border: 2px solid var(--stage-line);
   border-radius: var(--radius-lg);
@@ -367,9 +380,9 @@
 }
 #stagePrompt {
   z-index: 2;
-  font-size: clamp(28px, 4.6vw, 56px);
+  font-size: calc(clamp(28px, 4.6vw, 56px) * var(--stage-fit, 1));
   color: var(--stage-ink);
-  max-width: 24ch;
+  max-width: calc(24ch / var(--stage-fit, 1));
   text-transform: none;
   line-height: 1.05;
   white-space: pre-line;
@@ -377,8 +390,8 @@
 .stage-prompt-alt {
   z-index: 2;
   color: var(--stage-muted);
-  font-size: clamp(16px, 2.2vw, 26px);
-  max-width: 34ch;
+  font-size: calc(clamp(16px, 2.2vw, 26px) * var(--stage-fit, 1));
+  max-width: calc(34ch / var(--stage-fit, 1));
   white-space: pre-line;
 }
 /* Answer reveal — the host reveals the answer with the answer.reveal action;
@@ -388,9 +401,9 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 8px;
-  max-width: 34ch;
-  padding: 16px 24px;
+  gap: calc(8px * var(--stage-fit, 1));
+  max-width: min(100%, 900px);
+  padding: calc(16px * var(--stage-fit, 1)) 24px;
   background: var(--gold-soft);
   border: 1px solid rgba(217, 164, 33, 0.5);
   border-radius: var(--radius-lg);
@@ -401,7 +414,7 @@
 }
 #stageAnswerText {
   color: var(--stage-ink);
-  font-size: clamp(22px, 3.4vw, 40px);
+  font-size: calc(clamp(22px, 3.4vw, 40px) * var(--stage-fit, 1));
   font-weight: 700;
   line-height: 1.15;
 }
@@ -433,7 +446,7 @@
   font-size: clamp(20px, 3vw, 32px);
 }
 .question-stage.no-media #stagePrompt {
-  max-width: 26ch;
+  max-width: calc(26ch / var(--stage-fit, 1));
 }
 
 /* Question slide templates — picked per question in the quiz editor and
@@ -448,6 +461,7 @@
     'media top'
     'media prompt'
     'media alt'
+    'media answer'
     'media footer';
   align-items: center;
   column-gap: clamp(24px, 4vw, 64px);
@@ -467,11 +481,18 @@
 }
 .question-stage[data-layout='split'] #stagePrompt {
   grid-area: prompt;
-  max-width: 22ch;
+  max-width: calc(22ch / var(--stage-fit, 1));
 }
 .question-stage[data-layout='split'] .stage-prompt-alt {
   grid-area: alt;
-  max-width: 30ch;
+  max-width: calc(30ch / var(--stage-fit, 1));
+}
+.question-stage[data-layout='split'] .stage-answer {
+  grid-area: answer;
+  justify-self: start;
+}
+.question-stage[data-layout='split'] .stage-answer .stage-prompt-alt {
+  grid-area: auto;
 }
 .question-stage[data-layout='split'] .stage-footer {
   grid-area: footer;
@@ -484,8 +505,12 @@
       'media'
       'prompt'
       'alt'
+      'answer'
       'footer';
     text-align: center;
+  }
+  .question-stage[data-layout='split'] .stage-answer {
+    justify-self: center;
   }
   .question-stage[data-layout='split'] .stage-top {
     align-items: center;
@@ -500,8 +525,10 @@
     'top'
     'prompt'
     'alt'
+    'answer'
     'footer';
   text-align: center;
+  justify-items: center;
 }
 .question-stage[data-layout='split'].no-media .stage-top {
   align-items: center;
@@ -533,7 +560,7 @@
   background: linear-gradient(180deg, rgba(14, 12, 8, 0.6), rgba(14, 12, 8, 0.84));
 }
 .question-stage[data-layout='overlay'] #stagePrompt {
-  max-width: 26ch;
+  max-width: calc(26ch / var(--stage-fit, 1));
   text-shadow: 0 4px 30px rgba(14, 12, 8, 0.9);
 }
 
@@ -550,8 +577,8 @@
   filter: blur(60px) brightness(0.32) saturate(1.15);
 }
 .question-stage[data-layout='text'] #stagePrompt {
-  font-size: clamp(36px, 6.4vw, 88px);
-  max-width: 20ch;
+  font-size: calc(clamp(36px, 6.4vw, 88px) * var(--stage-fit, 1));
+  max-width: calc(20ch / var(--stage-fit, 1));
 }
 .question-stage[data-layout='text'] .stage-prompt-alt {
   max-width: 32ch;

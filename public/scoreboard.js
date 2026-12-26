@@ -150,9 +150,12 @@ function renderQuestionStage(next, game, question) {
   $('#stageFooter').textContent = game
     ? `${next.title} · ${players.length} ${players.length === 1 ? 'deelnemer' : 'deelnemers'} · ${questionCount} ${questionCount === 1 ? 'vraag' : 'vragen'}`
     : next.title;
+  fitQuestionStage(stage);
 }
 
 $('#stageImage').onerror = () => $('#stageMedia').classList.add('hidden');
+if (typeof window !== 'undefined') window.addEventListener?.('resize', () => fitQuestionStage($('#questionStage')));
+document.fonts?.ready?.then(() => fitQuestionStage($('#questionStage')));
 
 $('#scoreView').onchange = () => {
   if (state) render(state);
