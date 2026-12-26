@@ -164,6 +164,8 @@ CREATE TABLE quiz_questions(
  round_title varchar(80) CHECK(round_title IS NULL OR length(btrim(round_title)) BETWEEN 1 AND 80),
  round_title_alt varchar(80) CHECK(round_title_alt IS NULL OR length(btrim(round_title_alt)) BETWEEN 1 AND 80),
  round_image_id uuid REFERENCES quiz_images(id) ON DELETE RESTRICT,
+ -- Seconds to answer; 0 means no timer.
+ time_limit integer NOT NULL DEFAULT 60 CHECK(time_limit BETWEEN 0 AND 3600),
  UNIQUE(quiz_id,ordinal)
 );
 
@@ -180,6 +182,8 @@ CREATE TABLE games(
  language_primary varchar(40),
  language_secondary varchar(40),
  question_count integer CHECK(question_count BETWEEN 1 AND 10000),
+ -- When the current question first came on the big screen; null until then.
+ question_started_at timestamptz,
  CHECK((legacy AND ended_at IS NOT NULL) OR (NOT legacy AND points_per_question IS NOT NULL))
 );
 CREATE UNIQUE INDEX one_active_game_per_room ON games(room_id) WHERE ended_at IS NULL;
@@ -201,6 +205,7 @@ CREATE TABLE game_questions(
  round_title varchar(80),
  round_title_alt varchar(80),
  round_image_id uuid REFERENCES quiz_images(id) ON DELETE RESTRICT,
+ time_limit integer,
  UNIQUE(game_id,ordinal)
 );
 CREATE INDEX game_questions_image ON game_questions(image_id);

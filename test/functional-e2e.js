@@ -312,6 +312,7 @@ function close(...clients) {
           answer: 'Oppenheimer',
           answerAlt: 'Oppenheimer',
           points: 25,
+          timeLimit: 30,
           imageId: image.id
         },
         {
@@ -356,6 +357,10 @@ function close(...clients) {
   assert.equal(quizQ1.answerRevealed, false);
   assert.equal(quizQ1.points, 25);
   assert.ok(quizQ1.imageId);
+  assert.deepEqual([quizQ1.timeLimit, quizQ2.timeLimit], [30, 60], 'a question gets a minute by default');
+  assert.equal(quizGame.state.game.questionElapsed, null, 'the big screen does not show the question yet');
+  const shownQuestion = await stateAfter(host, 'display.mode', { mode: 'question' });
+  assert.ok(shownQuestion.state.game.questionElapsed >= 0 && shownQuestion.state.game.questionElapsed < 10);
   assert.equal(quizQ2.points, 75);
   assert.equal(quizQ2.answer, 'Parijs');
   // Answers stay with the host until the host reveals them to the display.
@@ -387,6 +392,7 @@ function close(...clients) {
   const quizNext = await stateAfter(host, 'question.next', { gameId: quizGameId, questionId: quizQ1.id });
   assert.equal(quizNext.state.game.question, 2);
   assert.equal(quizNext.state.displayMode, 'round', 'a new round opens with its theme');
+  assert.equal(quizNext.state.game.questionElapsed, null, 'the timer waits for the question');
   assert.equal(quizNext.state.game.questions[1].roundTitle, 'Steden');
   assert.equal(quizNext.state.game.questions[1].roundTitleAlt, 'Cities');
   assert.equal((await stateAfter(host, 'display.mode', { mode: 'podium' })).state.displayMode, 'podium');

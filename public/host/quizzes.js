@@ -60,11 +60,26 @@ const questionLayoutLabels = {
   text: 'Alleen tekst'
 };
 
+/* Seconds to answer a question; 0 is no timer. */
+const DEFAULT_TIME_LIMIT = 60;
+const TIME_LIMITS = [0, 15, 30, 45, 60, 90, 120, 180, 300];
+
+/* A quiz can carry another limit, for example from an import: keep it. */
+function timeLimitOptions(limit) {
+  return [...new Set([...TIME_LIMITS, limit])]
+    .sort((a, b) => a - b)
+    .map(
+      seconds =>
+        `<option value="${seconds}"${seconds === limit ? ' selected' : ''}>${seconds ? formatTime(seconds) : 'Geen timer'}</option>`
+    )
+    .join('');
+}
+
 /* What a question that opens a round carries besides its title. */
 const noRound = { roundTitle: null, roundTitleAlt: '', roundImageId: null, roundImageUrl: null, roundThumbUrl: null };
 const roundOf = question => Object.fromEntries(Object.keys(noRound).map(key => [key, question[key]]));
 
-function blankQuizQuestion(points = 50, roundTitle = null) {
+function blankQuizQuestion(points = 50, roundTitle = null, timeLimit = DEFAULT_TIME_LIMIT) {
   return {
     // null: no new round. A text, also an empty one: a round starts here.
     ...noRound,
@@ -74,6 +89,7 @@ function blankQuizQuestion(points = 50, roundTitle = null) {
     answer: '',
     answerAlt: '',
     points,
+    timeLimit,
     layout: 'stacked',
     imageId: null,
     imageUrl: null
@@ -113,6 +129,7 @@ function openQuizEditor(id) {
       answer: question.answer || '',
       answerAlt: question.answerAlt || '',
       points: question.points,
+      timeLimit: question.timeLimit ?? DEFAULT_TIME_LIMIT,
       layout: scoreLayout(question.layout),
       imageId: question.imageId,
       imageUrl: question.imageUrl || (question.imageId ? `/api/images/${question.imageId}` : null),
@@ -185,6 +202,7 @@ function renderQuizEditor() {
       </div>
       <div class="editor-side">
         <label class="field"><span>Punten</span><input data-points="${index}" type="number" min="1" max="1000000" step="1" value="${question.points}"></label>
+        <label class="field"><span>Tijd</span><select data-time-limit="${index}" aria-label="Tijd voor vraag ${index + 1}, in minuten en seconden">${timeLimitOptions(question.timeLimit)}</select></label>
         <label class="field"><span>Sjabloon</span><select data-layout="${index}" title="Hoe deze vraag op het grote scherm verschijnt" aria-label="Sjabloon voor vraag ${index + 1} op het grote scherm">${QUESTION_LAYOUTS.map(
           layout =>
             `<option value="${layout}"${layout === scoreLayout(question.layout) ? ' selected' : ''}>${questionLayoutLabels[layout]}</option>`
@@ -220,6 +238,7 @@ function readQuizInputs() {
     question.answer = row.querySelector('[data-answer]').value;
     question.answerAlt = row.querySelector('[data-answer-alt]').value;
     question.points = Number(row.querySelector('[data-points]').value);
+    question.timeLimit = Number(row.querySelector('[data-time-limit]').value);
     const layoutSelect = row.querySelector('[data-layout]');
     if (layoutSelect) question.layout = scoreLayout(layoutSelect.value);
   }
@@ -321,6 +340,7 @@ async function saveQuiz() {
         answer: question.answer.trim() || null,
         answerAlt: question.answerAlt.trim() || null,
         points: question.points,
+        timeLimit: question.timeLimit,
         layout: scoreLayout(question.layout),
         imageId: question.imageId,
         roundTitle: question.roundTitle?.trim() || null,
@@ -504,7 +524,7 @@ function addQuizQuestion(roundTitle = null) {
     return;
   }
   const last = draftQuiz.questions[draftQuiz.questions.length - 1];
-  draftQuiz.questions.push(blankQuizQuestion(last?.points || 50, roundTitle));
+  draftQuiz.questions.push(blankQuizQuestion(last?.points || 50, roundTitle, last?.timeLimit));
   renderQuizEditor();
 }
 
@@ -548,6 +568,7 @@ $('#quizQuestions').oninput = event => {
   if (event.target.matches('[data-answer]')) question.answer = event.target.value;
   if (event.target.matches('[data-answer-alt]')) question.answerAlt = event.target.value;
   if (event.target.matches('[data-points]')) question.points = Number(event.target.value);
+  if (event.target.matches('[data-time-limit]')) question.timeLimit = Number(event.target.value);
   if (event.target.matches('[data-layout]')) question.layout = scoreLayout(event.target.value);
   markQuizDirty();
 };

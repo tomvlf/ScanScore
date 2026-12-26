@@ -230,6 +230,7 @@ Open je publieke ScoreScan-adres en doorloop deze controle:
 3. Voeg per vraag een tekst in de eerste taal, een puntenwaarde en optioneel een vertaling in de tweede taal, een antwoord in beide talen en een afbeelding toe.
 4. Afbeeldingen mogen JPG, PNG of WebP zijn en maximaal 5 MB groot. De afbeelding wordt in de database bewaard en meegestuurd in back-ups. Elke ruimte heeft een opslaglimiet voor afbeeldingen: originelen en thumbnails samen maximaal 250 MB standaard (instelbaar met `ROOM_IMAGE_QUOTA_MB` in `.env`). Is die limiet bereikt, dan worden uploads, thumbnails en imports geweigerd zonder iets op te slaan.
 5. Voeg vragen toe, verplaats ze met de pijlen of verwijder ze. Kies **Quiz opslaan**.
+   - **Tijd:** elke vraag krijgt 1 minuut. Kies per vraag een andere tijd of **Geen timer**; een nieuwe vraag neemt de tijd van de vorige over.
    - **Rondes (optioneel):** met **Ronde toevoegen** begin je een nieuwe ronde met een eigen thema, bijvoorbeeld *Film en televisie*, en als je wilt een afbeelding. In een bestaande quiz kies je **Ronde hier** bij de vraag waarmee de ronde begint. Een ronde loopt tot de volgende begint; verplaats je vragen, dan blijft het begin van de ronde op zijn plaats.
 6. Een quiz blijft bewerkbaar en is opnieuw te spelen. Een gestarte sessie houdt een snapshot van de vraagteksten, antwoorden, afbeelding en punten, zodat spelhistoriek nooit verandert.
 
@@ -312,7 +313,8 @@ spelhistoriek staan. Een vrijgekomen QR-code kan opnieuw worden gekoppeld.
 ## Spelen en punten verdelen
 
 Tijdens een spel staat alles op één scherm: de vraag met het juiste antwoord, de
-camera, de winnaars en één rode knop. Die knop leidt de ronde en het grote scherm
+camera, de winnaars en één rode knop. Toont het grote scherm het rondethema, de stand of
+het podium, dan zie je dat ook hier, op de plaats van de vraag. De knop leidt de ronde en het grote scherm
 volgt: **Toon antwoord**, **Toon stand**, **Volgende vraag**. Met **Stand overslaan**
 ga je meteen verder. Op een laptop werkt ook de spatiebalk. Scannen kan in elke stap
 en de camera blijft aan bij de volgende vraag.
@@ -381,7 +383,9 @@ kiezen kan onder **Menu**. Daar kiest de quizmaster ook welke taal het grote sch
 toont: de eerste taal, de tweede taal of beide. Het grote scherm volgt die
 keuzes direct, ook op een ander toestel. In de vraagweergave vullen de afbeelding,
 de vraag en de keuzes het volledige scherm; alleen het vraagnummer staat klein in
-de hoek. De puntenweergave toont plaats, naam en punten, en wat de huidige vraag
+de hoek. Heeft de vraag een tijd, dan telt een klok af vanaf het moment dat ze in beeld
+komt, ook op **Spelen**. Op 0:00 gebeurt er niets vanzelf: de quizmaster toont het
+antwoord. De puntenweergave toont plaats, naam en punten, en wat de huidige vraag
 opleverde. Vanaf 11 spelers staan er twee kolommen, vanaf 21 spelers wisselen
 pagina's elkaar elke 10 seconden af. Een snel spel zonder vragen en een afgerond
 spel tonen altijd de punten. De vraag wisselt automatisch mee met de volgende

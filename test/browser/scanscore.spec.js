@@ -325,6 +325,8 @@ test('one button leads the round and the public screen follows', async () => {
   await press('Toon stand');
   await expect(display.locator('#standings')).toBeVisible();
   await expect(display.locator('#questionStage')).toBeHidden();
+  await expect(page.locator('#boardStandings li')).toHaveCount(await display.locator('#scoreList li').count());
+  await expect(page.locator('#currentQuestion')).toBeHidden();
   await press('Volgende vraag');
   await expect(display.locator('#questionStage')).toBeVisible();
   await expect(display.locator('#stageNumber')).toHaveText('2 van 72');
@@ -357,6 +359,8 @@ test('rounds: a theme before the first question and a podium after the last one'
   await page.click('#newQuiz');
   await page.fill('#quizTitleInput', 'Quiz met rondes');
   await page.fill('[data-prompt="0"]', 'Wie regisseerde Jaws?');
+  await expect(page.locator('[data-time-limit="0"]')).toHaveValue('60');
+  await page.locator('[data-time-limit="0"]').selectOption('90');
   await page.click('[data-start-round="0"]');
   await page.fill('[data-round-title="0"]', 'Film');
   await page.setInputFiles('[data-round-image-input="0"]', {
@@ -389,6 +393,8 @@ test('rounds: a theme before the first question and a podium after the last one'
     .poll(() => display.locator('#roundImage').evaluate(image => image.offsetHeight > 0 && image.naturalWidth))
     .toBe(64);
   await expect(display.locator('#questionStage')).toBeHidden();
+  await expect(page.locator('#boardRoundTitle')).toHaveText('Film');
+  await expect.poll(() => page.locator('#boardRoundImage').evaluate(image => image.naturalWidth)).toBe(64);
   const press = async (label, target = page.locator('#next')) => {
     await expect(target).toHaveText(label);
     await page.waitForTimeout(450);
@@ -396,6 +402,10 @@ test('rounds: a theme before the first question and a podium after the last one'
   };
   await press('Toon vraag');
   await expect(display.locator('#stagePrompt')).toHaveText('Wie regisseerde Jaws?');
+  await expect(display.locator('#stageTimer')).toHaveText(/^1:2\d$/);
+  await expect(page.locator('#consoleTimer')).toHaveText(/^1:2\d$/);
+  await display.reload();
+  await expect(display.locator('#stageTimer')).toHaveText(/^1:[12]\d$/);
 
   state = await host.state();
   host.send({
@@ -412,6 +422,7 @@ test('rounds: a theme before the first question and a podium after the last one'
   await expect(display.locator('#podiumTitle')).toHaveText('Top 3 na ronde 1');
   await expect(display.locator('#podiumSteps .step-1')).toContainText('Lena');
   await expect(display.locator('#podiumSteps li')).toHaveCount(1);
+  await expect(page.locator('#boardPodium .step-1')).toContainText('Lena');
   await press('Volgende ronde');
   await expect(display.locator('#roundTitle')).toHaveText('Muziek');
   await expect(display.locator('#roundMedia')).toBeHidden();

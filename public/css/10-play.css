@@ -179,6 +179,16 @@ body.playing .console {
 .console-top p {
   font-size: 13px;
 }
+.console-timer {
+  margin-left: auto;
+  font-family: var(--font-display);
+  font-size: 26px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+.console-timer.ending {
+  color: var(--accent);
+}
 .console-prompt {
   display: flex;
   gap: 14px;
@@ -237,6 +247,115 @@ body.playing .console {
 #answerText {
   font-size: 17px;
   font-weight: 800;
+}
+
+/* What the big screen shows, in place of the question. A long list scrolls
+   inside its own box, so the camera and the red button stay in view. */
+.board-round p:first-child {
+  color: var(--accent);
+  font-weight: 800;
+}
+.board-round h2 {
+  font-size: 26px;
+  line-height: 1.1;
+  overflow-wrap: break-word;
+}
+.board-round img {
+  display: block;
+  max-width: 100%;
+  max-height: 22vh;
+  margin-top: 10px;
+  border-radius: var(--radius);
+}
+#boardTitle {
+  font-size: 19px;
+}
+.board-standings,
+.board-podium {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+}
+.board-standings {
+  max-height: 30vh;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.board-standings li {
+  display: grid;
+  grid-template-columns: 1.8em minmax(0, 1fr) auto auto;
+  gap: 10px;
+  align-items: center;
+  min-height: 34px;
+  padding: 0 8px;
+  border-bottom: 1px solid var(--border-soft);
+  font-variant-numeric: tabular-nums;
+}
+.board-standings .rank {
+  color: var(--text-muted);
+}
+.board-standings .name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 700;
+}
+.board-standings .gained {
+  color: var(--good);
+  font-size: 14px;
+  font-weight: 700;
+}
+.board-standings .points {
+  min-width: 2.5em;
+  text-align: right;
+}
+.board-standings .leader {
+  background: var(--gold-soft);
+}
+.board-podium {
+  display: flex;
+  align-items: flex-end;
+  gap: 6px;
+  text-align: center;
+}
+.board-podium li {
+  flex: 0 1 200px;
+  min-width: 0;
+}
+.board-podium .podium-names span {
+  display: block;
+  -webkit-line-clamp: none;
+  color: var(--text);
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.25;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.board-podium .podium-names .podium-more {
+  color: var(--text-muted);
+}
+.board-podium .podium-score {
+  margin: 2px 0 6px;
+  font-size: 15px;
+}
+.board-podium .podium-step {
+  height: 36px;
+  padding-top: 6px;
+  border: 0;
+  border-radius: var(--radius) var(--radius) 0 0;
+  background: var(--border-soft);
+  color: var(--text-muted);
+  font-size: 20px;
+  font-weight: 800;
+}
+.board-podium .step-2 .podium-step {
+  height: 54px;
+}
+.board-podium .step-1 .podium-step {
+  height: 76px;
+  background: var(--gold);
+  color: #211d15;
 }
 
 /* The camera takes the space that is left. The video keeps its own shape and is
@@ -447,6 +566,18 @@ body.playing .console {
   .console-options {
     font-size: 17px;
   }
+  .board-round h2 {
+    font-size: 40px;
+  }
+  .board-round img {
+    max-height: 36vh;
+  }
+  #boardTitle {
+    font-size: 24px;
+  }
+  .board-standings {
+    max-height: 48vh;
+  }
 }
 /* Small and sideways phones: every line counts. */
 @media (max-height: 700px) and (max-width: 650px), (max-height: 500px) {
@@ -474,6 +605,30 @@ body.playing .console {
   .console-media img {
     width: 56px;
     height: 44px;
+  }
+  .board-round img {
+    max-height: 14vh;
+    margin-top: 6px;
+  }
+  .board-round h2 {
+    font-size: 22px;
+  }
+  .board-standings {
+    max-height: 23vh;
+  }
+  .board-standings,
+  .board-podium {
+    margin-top: 4px;
+  }
+  .board-podium .podium-step {
+    height: 26px;
+    padding-top: 2px;
+  }
+  .board-podium .step-2 .podium-step {
+    height: 36px;
+  }
+  .board-podium .step-1 .podium-step {
+    height: 48px;
   }
   .camera,
   .camera-view {

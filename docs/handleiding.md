@@ -37,6 +37,9 @@ rode knop op het speelscherm leidt de ronde: **Toon antwoord**, **Toon stand**,
 **Volgende vraag**. Bij een quiz met rondes komt daar vóór de eerste vraag het thema bij
 en na de stand van de laatste vraag het podium. Onder **Menu** kiest de quizmaster zelf wat het grote scherm
 toont en in welke taal: eerste taal, tweede taal of beide.
+Elke vraag heeft een tijd (standaard 1 minuut, per vraag aan te passen of uit te zetten); de klok
+loopt vanaf het moment dat de vraag op het grote scherm staat en is ook op het speelscherm te zien.
+Het speelscherm toont het rondethema, de stand en het podium mee, op de plaats van de vraag.
 Het grote scherm volgt die keuzes via de ruimte, ook op een ander toestel, en
 wisselt automatisch mee naar de volgende vraag. De vraagweergave vult het
 scherm; alleen het vraagnummer staat klein in de hoek. De puntenweergave toont

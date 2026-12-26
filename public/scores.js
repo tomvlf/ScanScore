@@ -74,6 +74,103 @@ function roundInfo(game) {
   };
 }
 
+/* What the big screen shows for a state. The host's console follows it, so both
+   screens decide here. A game without prepared questions and a finished game show
+   the points; without any points there is no podium yet. */
+function boardView(state) {
+  const { game, players, displayMode } = state;
+  if (!game) return 'title';
+  const question = game.questions?.find(entry => entry.ordinal === game.question);
+  if (displayMode === 'question' && !game.endedAt && (question?.prompt || question?.imageId)) return 'question';
+  if (displayMode === 'round' && !game.endedAt && roundInfo(game)?.number) return 'round';
+  if (displayMode === 'podium' && players.some(player => player.score > 0)) return 'podium';
+  return players.length ? 'standings' : 'title';
+}
+
+/* When this page received a state. The server sends how long the question has
+   been on the big screen, so both screens count down alike whatever their clocks
+   say. */
+const stateReceived = new WeakMap();
+
+/* Seconds left for the question on the big screen, or null without a timer: the
+   answer is out, the question has no limit or another view is shown. */
+function timeLeft(state) {
+  if (!stateReceived.has(state)) stateReceived.set(state, Date.now());
+  const { game } = state;
+  const question = game?.questions?.find(entry => entry.ordinal === game.question);
+  if (!question?.timeLimit || question.answerRevealed || typeof game.questionElapsed !== 'number') return null;
+  if (boardView(state) !== 'question') return null;
+  const elapsed = game.questionElapsed + (Date.now() - stateReceived.get(state)) / 1000;
+  return Math.max(0, Math.ceil(question.timeLimit - elapsed));
+}
+
+function formatTime(seconds) {
+  return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
+}
+
+/* Shows the countdown and keeps it going until it reaches 0:00. Nothing happens
+   by itself then: the host decides when the answer comes. */
+let timerTick;
+function showTimer(element, state) {
+  clearTimeout(timerTick);
+  const left = timeLeft(state);
+  element.classList.toggle('hidden', left === null);
+  if (left === null) return;
+  const text = formatTime(left);
+  if (element.textContent !== text) element.textContent = text;
+  element.classList.toggle('ending', left <= 10);
+  if (left > 0) timerTick = setTimeout(() => showTimer(element, state), 200);
+}
+
+function roundLabel(round) {
+  return `Ronde ${round.number}${round.count > 1 ? ` van ${round.count}` : ''}`;
+}
+
+function podiumTitle(state, round) {
+  if (state.game.endedAt) return 'Eindstand';
+  return round?.number && round.isLastQuestion ? `Top 3 na ronde ${round.number}` : 'Top 3';
+}
+
+const PODIUM_NAMES = 3;
+
+/* The steps of the podium as list items. Tied players share a step, and the place
+   after them stays empty, as in the standings (1, 1, 3). */
+function podiumSteps(state) {
+  const ranked = standings(state);
+  return [2, 1, 3]
+    .map(place => {
+      const here = ranked.filter(entry => entry.rank === place);
+      if (!here.length) return '';
+      const names = here
+        .slice(0, here.length > PODIUM_NAMES ? PODIUM_NAMES - 1 : PODIUM_NAMES)
+        .map(({ player }) => `<span class="podium-player">${scoreEscape(player.name)}</span>`);
+      if (here.length > PODIUM_NAMES)
+        names.push(`<span class="podium-more">en ${here.length - names.length} anderen</span>`);
+      return `<li class="step-${place}${here.length > 1 ? ' shared' : ''}">
+      <div class="podium-names">${names.join('')}</div>
+      <b class="podium-score">${formatPoints(here[0].player.score)}</b>
+      <span class="podium-step" aria-label="${place}e plaats">${place}</span>
+    </li>`;
+    })
+    .join('');
+}
+
+/* Entries of standings() as list items: rank, name, what the question added and
+   the points. */
+function standingsRows(entries, question) {
+  const gained = new Map((question?.winners || []).map(winner => [winner.playerId, winner.points]));
+  return entries
+    .map(
+      ({ player, rank }) => `<li${rank === 1 ? ' class="leader"' : ''}>
+      <span class="rank" aria-label="${rank ? `${rank}e plaats` : 'Geen punten'}">${rank || '–'}</span>
+      <span class="name">${scoreEscape(player.name)}</span>
+      <span class="gained">${gained.get(player.id) ? `+${formatPoints(gained.get(player.id))}` : ''}</span>
+      <b class="points">${formatPoints(player.score)}</b>
+    </li>`
+    )
+    .join('');
+}
+
 function placeLabel(rank, tied) {
   if (!rank) return 'Geen punten';
   const place = ['eerste', 'tweede', 'derde'][rank - 1];
@@ -269,11 +366,13 @@ function fitQuestionStage(stage) {
   const unit = portrait ? Math.min(width / 56, height / 100) : Math.min(width / 100, height / 56);
   stage.style.setProperty('--u', `${unit}px`);
   const copy = stage.querySelector('.stage-copy');
+  // The timer is taller than the question number.
+  const clear = stage.querySelector('.stage-timer:not(.hidden)') ? 5.6 : 3.2;
   for (let fit = 100; fit >= 30; fit -= 5) {
     stage.style.setProperty('--stage-fit', String(fit / 100));
-    // Stay clear of the question number at the top and of the screen edge.
+    // Stay clear of the number and the timer at the top and of the screen edge.
     const top = copy.offsetTop,
       bottom = height - top - copy.offsetHeight;
-    if (Math.min(top, bottom) >= unit * 3.2 && copy.scrollWidth <= copy.clientWidth) return;
+    if (Math.min(top, bottom) >= unit * clear && copy.scrollWidth <= copy.clientWidth) return;
   }
 }

@@ -69,7 +69,11 @@ Het grote scherm is een donkere stage die óf de vraag óf de punten toont.
   `round_image_id`) staat op haar eerste vraag
   (`roundInfo()` in `scores.js`). De server zet het thema zelf klaar bij de overgang,
   zodat de nieuwe vraag niet eerst flitst. De
-  knop verspringt nooit van plaats. Alles wat niet elke ronde nodig is, zit in het
+  knop verspringt nooit van plaats. Toont het grote scherm het thema, de stand of het
+  podium, dan staat dat in de console op de plaats van de vraag; beide schermen kiezen met
+  `boardView()` in `scores.js`. De klok van een vraag (`timeLeft()`) rekent met de
+  verstreken tijd die de server meestuurt, zodat beide schermen gelijk aftellen, en
+  stopt op 0:00 zonder iets te doen. Alles wat niet elke ronde nodig is, zit in het
   `<dialog>` "Menu". Bekijk je onder Scores een ouder spel, dan toont een
   banner "Naar het lopende spel"; Spelen opent altijd het lopende spel.
 - **Spelers:** doorzoekbare roster-kaarten; "Speler toevoegen" opent een

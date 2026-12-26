@@ -487,6 +487,20 @@ test('revealing lights up the right choice instead of repeating the answer', asy
   assert.doesNotMatch(app.$('#stageOptions').innerHTML, /correct/);
 });
 
+test('the big screen counts down for a question with a time limit', async () => {
+  const app = await pairedBoard();
+  const show = (question, displayMode = 'question') =>
+    app.show({
+      displayMode,
+      game: { id: 'g1', question: 1, questionElapsed: 30, questions: [{ ...choice, ...question }] }
+    });
+  show({ timeLimit: 90 });
+  assert.equal(app.$('#stageTimer').textContent, '1:00');
+  assert.equal(app.$('#stageTimer').classList.contains('hidden'), false);
+  show({ timeLimit: 0 });
+  assert.equal(app.$('#stageTimer').classList.contains('hidden'), true);
+});
+
 test('splitPrompt only recognises choices that count up at the end', () => {
   const split = text => JSON.parse(JSON.stringify(context.splitPrompt(text)));
   assert.deepEqual(split('Kies\na) Ja\nb) Nee').options, [

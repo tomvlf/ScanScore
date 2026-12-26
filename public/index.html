@@ -371,6 +371,7 @@
                   <h1 id="playTitle">Vraag</h1>
                   <p id="tvState" class="muted" aria-live="polite"></p>
                 </div>
+                <span id="consoleTimer" class="console-timer hidden" role="timer" aria-label="Resterende tijd"></span>
                 <button id="openMenu" class="ghost" type="button" aria-haspopup="dialog">Menu</button>
               </div>
 
@@ -385,6 +386,20 @@
                   <p id="answerText"></p>
                   <p id="answerAlt" class="muted hidden"></p>
                 </div>
+              </section>
+
+              <!-- In place of the question: the round theme, standings or podium
+                   while the big screen shows them. -->
+              <section id="consoleBoard" class="console-question hidden" aria-label="Op het grote scherm">
+                <div id="boardRound" class="board-round hidden">
+                  <p id="boardRoundNumber"></p>
+                  <h2 id="boardRoundTitle"></h2>
+                  <p id="boardRoundAlt" class="muted hidden"></p>
+                  <img id="boardRoundImage" class="hidden" alt="" />
+                </div>
+                <h2 id="boardTitle" class="hidden"></h2>
+                <ol id="boardPodium" class="board-podium hidden"></ol>
+                <ol id="boardStandings" class="board-standings hidden"></ol>
               </section>
 
               <section id="camera" class="camera" aria-label="Winnaars scannen">
