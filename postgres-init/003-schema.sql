@@ -163,6 +163,7 @@ CREATE TABLE quiz_questions(
  -- Set on the first question of a round: the theme shown before it.
  round_title varchar(80) CHECK(round_title IS NULL OR length(btrim(round_title)) BETWEEN 1 AND 80),
  round_title_alt varchar(80) CHECK(round_title_alt IS NULL OR length(btrim(round_title_alt)) BETWEEN 1 AND 80),
+ round_image_id uuid REFERENCES quiz_images(id) ON DELETE RESTRICT,
  UNIQUE(quiz_id,ordinal)
 );
 
@@ -199,6 +200,7 @@ CREATE TABLE game_questions(
  image_id uuid REFERENCES quiz_images(id) ON DELETE RESTRICT,
  round_title varchar(80),
  round_title_alt varchar(80),
+ round_image_id uuid REFERENCES quiz_images(id) ON DELETE RESTRICT,
  UNIQUE(game_id,ordinal)
 );
 CREATE INDEX game_questions_image ON game_questions(image_id);

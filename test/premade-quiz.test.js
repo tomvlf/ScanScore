@@ -46,11 +46,34 @@ test('the shipped premade quiz loads with validated questions and images', () =>
     assert.match(q.prompt, /\n\n1\. /, 'the answer options are listed in the prompt');
     assert.ok(Number.isInteger(q.points) && q.points > 0);
     assert.ok(q.answer && q.answer.length <= 500, 'every shipped question has its answer');
-    assert.ok(q.image && q.image.mime === 'image/jpeg' && q.image.data.length > 100, 'every question has its picture');
+    // The finale is a task to carry out: it has no picture of its own.
+    if (q.roundTitle !== 'Finale')
+      assert.ok(
+        q.image && q.image.mime === 'image/jpeg' && q.image.data.length > 100,
+        'every question has its picture'
+      );
     assert.ok(q.promptAlt && q.promptAlt.length <= 500, 'every shipped question has a translation');
     assert.match(q.promptAlt, /\n\n1\. /, 'the translated options are listed as well');
     assert.ok(q.answerAlt && q.answerAlt.length <= 500, 'every shipped question has a translated answer');
   }
+});
+
+test('the shipped premade quiz has nine rounds with a theme and a picture', () => {
+  // Sport and Biologie are the same word in French: a translation would show it twice.
+  const { questions } = loadPremadeQuiz(ROOT);
+  const rounds = questions.flatMap((q, i) => (q.roundTitle ? [[i + 1, q.roundTitle, q.roundTitleAlt]] : []));
+  assert.deepEqual(rounds, [
+    [1, 'Dieren', 'Animaux'],
+    [12, 'Logo’s', 'Logos'],
+    [18, 'Showbizz', 'Showbiz'],
+    [26, 'Trivia', 'Culture générale'],
+    [41, 'Sport', null],
+    [49, 'Biologie', null],
+    [57, 'Kunst', 'Art'],
+    [64, 'Afkortingen', 'Abréviations'],
+    [72, 'Finale', 'La finale']
+  ]);
+  for (const q of questions) assert.equal(q.roundImage?.mime, q.roundTitle ? 'image/jpeg' : undefined);
 });
 
 test('the premade loader accepts a minimal valid manifest', () => {
@@ -64,7 +87,9 @@ test('the premade loader accepts a minimal valid manifest', () => {
           answerAlt: 'b',
           points: 25,
           layout: 'split',
-          image: 'images/a.jpg'
+          image: 'images/a.jpg',
+          roundTitle: 'Ronde een',
+          roundTitleAlt: 'Round one'
         }
       ]),
       'images/a.jpg': JPEG
@@ -78,6 +103,8 @@ test('the premade loader accepts a minimal valid manifest', () => {
       assert.equal(quiz.questions[0].answerAlt, 'b');
       assert.equal(quiz.questions[0].points, 25);
       assert.equal(quiz.questions[0].layout, 'split');
+      assert.equal(quiz.questions[0].roundTitle, 'Ronde een');
+      assert.equal(quiz.questions[0].roundTitleAlt, 'Round one');
       assert.equal(quiz.questions[0].image.mime, 'image/jpeg');
       assert.ok(quiz.questions[0].image.data.equals(JPEG));
     }
@@ -94,6 +121,12 @@ test('the premade loader rejects damaged manifests and contained paths', () => {
     { 'quiz.json': manifest([{ prompt: 'ok', answer: 42 }]) },
     { 'quiz.json': manifest([{ prompt: 'ok', promptAlt: 42 }]) },
     { 'quiz.json': manifest([{ prompt: 'ok', answerAlt: 42 }]) },
+    {
+      'quiz.json': manifest([{ prompt: 'ok', roundTitle: 'ok', roundImage: '../outside.jpg' }]),
+      '../outside.jpg': JPEG
+    },
+    { 'quiz.json': manifest([{ prompt: 'ok', roundTitle: 42 }]) },
+    { 'quiz.json': manifest([{ prompt: 'ok', roundTitle: 'x'.repeat(81) }]) },
     { 'quiz.json': manifest([]) }
   ];
   for (const files of rejected) {
@@ -183,7 +216,8 @@ test('every new room is seeded with the premade quiz', async () => {
   assert.equal(app.inserted.quizzes.length, 1);
   assert.equal(app.inserted.quizzes[0][1], 'Trivia Time');
   const quiz = loadPremadeQuiz(ROOT);
-  assert.equal(app.inserted.images.length, quiz.questions.length);
+  const pictures = quiz.questions.flatMap(q => [q.image, q.roundImage]).filter(Boolean);
+  assert.equal(app.inserted.images.length, pictures.length);
   assert.equal(app.inserted.questions.length, quiz.questions.length);
   assert.deepEqual(
     app.inserted.questions.map(q => q[1]),
@@ -195,8 +229,13 @@ test('every new room is seeded with the premade quiz', async () => {
   assert.equal(app.inserted.questions[0][4], quiz.questions[0].answer);
   assert.equal(app.inserted.questions[0][5], quiz.questions[0].answerAlt);
   assert.ok(
-    app.inserted.questions.every(q => typeof q[8] === 'string' && q[8].startsWith('img-')),
+    app.inserted.questions.every((q, i) => (quiz.questions[i].image ? /^img-/.test(q[8]) : q[8] === null)),
     'images remapped'
+  );
+  assert.deepEqual(
+    app.inserted.questions.map(q => [q[9], q[10], !!q[11]]),
+    quiz.questions.map(q => [q.roundTitle, q.roundTitleAlt, !!q.roundTitle]),
+    'the rounds are delivered too'
   );
   assert.ok(
     app.inserted.audits.some(a => a[3] === 'premade_quiz_seeded'),

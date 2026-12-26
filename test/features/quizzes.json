@@ -23,6 +23,7 @@
   "optional answer per question in the primary and secondary language",
   "quiz export and import round-trip keeps the answers",
   "a quiz can have rounds: a round theme in both languages on the first question of the round",
+  "a round can have a picture, which follows it into the game, exports and imports",
   "a round stays in place when its questions move or are removed",
   "rounds are part of an export; files from before rounds still import"
 ]

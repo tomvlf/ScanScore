@@ -7,7 +7,7 @@ ScoreScan is een selfhosted webapp voor quizzen, spellen en activiteiten waarbij
 ## Wat kun je ermee?
 
 - quizzen maken met eigen vragen, antwoorden, afbeeldingen en punten per vraag;
-- elke ruimte, nieuw of bestaand, krijgt de premade quiz **Trivia Time** (71 meerkeuzevragen met afbeeldingen, inclusief antwoorden);
+- elke ruimte, nieuw of bestaand, krijgt de premade quiz **Trivia Time** (72 vragen in negen rondes, met afbeeldingen en antwoorden);
 - dezelfde quiz hergebruiken voor meerdere spelsessies;
 - spelers of ploegen aan een fysieke QR-kaart koppelen;
 - winnaars scannen met de camera van een smartphone;
@@ -230,14 +230,14 @@ Open je publieke ScoreScan-adres en doorloop deze controle:
 3. Voeg per vraag een tekst in de eerste taal, een puntenwaarde en optioneel een vertaling in de tweede taal, een antwoord in beide talen en een afbeelding toe.
 4. Afbeeldingen mogen JPG, PNG of WebP zijn en maximaal 5 MB groot. De afbeelding wordt in de database bewaard en meegestuurd in back-ups. Elke ruimte heeft een opslaglimiet voor afbeeldingen: originelen en thumbnails samen maximaal 250 MB standaard (instelbaar met `ROOM_IMAGE_QUOTA_MB` in `.env`). Is die limiet bereikt, dan worden uploads, thumbnails en imports geweigerd zonder iets op te slaan.
 5. Voeg vragen toe, verplaats ze met de pijlen of verwijder ze. Kies **Quiz opslaan**.
-   - **Rondes (optioneel):** met **Ronde toevoegen** begin je een nieuwe ronde met een eigen thema, bijvoorbeeld *Film en televisie*. In een bestaande quiz kies je **Ronde hier** bij de vraag waarmee de ronde begint. Een ronde loopt tot de volgende begint; verplaats je vragen, dan blijft het begin van de ronde op zijn plaats.
+   - **Rondes (optioneel):** met **Ronde toevoegen** begin je een nieuwe ronde met een eigen thema, bijvoorbeeld *Film en televisie*, en als je wilt een afbeelding. In een bestaande quiz kies je **Ronde hier** bij de vraag waarmee de ronde begint. Een ronde loopt tot de volgende begint; verplaats je vragen, dan blijft het begin van de ronde op zijn plaats.
 6. Een quiz blijft bewerkbaar en is opnieuw te spelen. Een gestarte sessie houdt een snapshot van de vraagteksten, antwoorden, afbeelding en punten, zodat spelhistoriek nooit verandert.
 
 Het antwoord is alleen op het bedieningsscherm zichtbaar. Met **Toon antwoord** toont de quizmaster het op het grote scherm; **Menu > Antwoord verbergen** haalt het weer weg. Bij een meerkeuzevraag licht de juiste keuze op. Zet de keuzes daarvoor onderaan de vraagtekst, elk op een eigen regel met `1.`, `2.`, … of `a)`, `b)`, …, en vul als antwoord de tekst van de juiste keuze in.
 
 Start een sessie met **Start** op de quizkaart, of kies de quiz op **Spelen**. De spelers, QR-kaarten en het scoreverloop werken zoals bij een snel spel.
 
-Elke nieuwe ruimte start automatisch met de premade quiz **Trivia Time**: 71 meerkeuzevragen uit de thema's dieren, logo's, showbizz, sport, lichaam, kunst en afkortingen, elk met een afbeelding en 10 punten. De juiste antwoorden zijn alleen op het bedieningsscherm zichtbaar en kunnen met **Toon antwoord** op het grote scherm worden onthuld. De quiz is net als elke andere quiz bewerkbaar, exporteerbaar en verwijderbaar. Bestaande ruimtes krijgen de quiz één keer, bij de eerstvolgende aanmelding van de quizmaster; verwijder je hem, dan komt hij niet terug. De meegeleverde afbeeldingen tellen niet mee voor de opslaglimiet.
+Elke nieuwe ruimte start automatisch met de premade quiz **Trivia Time**: 71 meerkeuzevragen met een afbeelding in acht rondes (Dieren, Logo's, Showbizz, Trivia, Sport, Biologie, Kunst en Afkortingen) en een finale met een doe-opdracht, elk 10 punten. De juiste antwoorden zijn alleen op het bedieningsscherm zichtbaar en kunnen met **Toon antwoord** op het grote scherm worden onthuld. De quiz is net als elke andere quiz bewerkbaar, exporteerbaar en verwijderbaar. Bestaande ruimtes krijgen de quiz één keer, bij de eerstvolgende aanmelding van de quizmaster; verwijder je hem, dan komt hij niet terug. Had een ruimte de quiz al voor de rondes erbij kwamen, dan blijft haar exemplaar zoals het is; voeg de rondes daar toe met **Ronde hier**. De meegeleverde afbeeldingen tellen niet mee voor de opslaglimiet.
 
 ## Installeren als Android-app
 

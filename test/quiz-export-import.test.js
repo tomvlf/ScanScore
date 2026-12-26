@@ -31,7 +31,8 @@ function seedDb() {
         layout: 'split',
         image_id: 'im1',
         round_title: 'Film',
-        round_title_alt: 'Movies'
+        round_title_alt: 'Movies',
+        round_image_id: 'im2'
       },
       {
         quiz_id: 'q1',
@@ -45,7 +46,10 @@ function seedDb() {
         image_id: null
       }
     ],
-    images: [{ id: 'im1', mime: 'image/png', bytes: PNG.length, data: PNG }]
+    images: [
+      { id: 'im1', mime: 'image/png', bytes: PNG.length, data: PNG },
+      { id: 'im2', mime: 'image/png', bytes: PNG.length, data: PNG }
+    ]
   };
 }
 
@@ -82,7 +86,7 @@ function application(seed = seedDb(), { failOnQuizInsert = false } = {}) {
         return { rows: db.quizzes, rowCount: db.quizzes.length };
       if (
         sql.startsWith(
-          'SELECT quiz_id,ordinal,prompt,prompt_alt,answer,answer_alt,points,layout,image_id,round_title,round_title_alt FROM quiz_questions'
+          'SELECT quiz_id,ordinal,prompt,prompt_alt,answer,answer_alt,points,layout,image_id,round_title,round_title_alt,round_image_id FROM quiz_questions'
         )
       )
         return { rows: db.questions.filter(q => values[0].includes(q.quiz_id)), rowCount: 1 };
@@ -111,7 +115,8 @@ function application(seed = seedDb(), { failOnQuizInsert = false } = {}) {
           layout: values[7],
           image_id: values[8],
           round_title: values[9],
-          round_title_alt: values[10]
+          round_title_alt: values[10],
+          round_image_id: values[11]
         });
         return { rows: [], rowCount: 1 };
       }
@@ -236,10 +241,11 @@ test('export returns a versioned backup with embedded images and audits the read
     layout: 'split',
     roundTitle: 'Film',
     roundTitleAlt: 'Movies',
+    roundImage: 'img-2',
     image: 'img-1'
   });
   assert.equal(doc.quizzes[0].questions[1].image, null);
-  assert.equal(doc.quizzes[0].images.length, 1);
+  assert.equal(doc.quizzes[0].images.length, 2, 'the picture of the round is included');
   assert.ok(Buffer.from(doc.quizzes[0].images[0].data, 'base64').equals(PNG));
   assert.equal(app.audits.at(-1)[3], 'quiz_exported');
   assert.deepEqual(JSON.parse(app.audits.at(-1)[7]), { quizzes: 1, quizId: null });
@@ -339,7 +345,7 @@ test('a failed import rolls back images, quizzes and questions', async () => {
   assert.deepEqual(app.txLog, ['BEGIN', 'ROLLBACK']);
   assert.equal(app.db.quizzes.length, 1);
   assert.equal(app.db.questions.length, 2);
-  assert.equal(app.db.images.length, 1);
+  assert.equal(app.db.images.length, 2);
 });
 
 test('handle() routes export and import requests to the quiz handlers', async () => {
@@ -380,4 +386,6 @@ test('export then import through the HTTP layer round-trips quiz content', async
   assert.ok(target.db.images[0].data.equals(PNG));
   assert.equal(target.db.questions[0].image_id, target.db.images[0].id);
   assert.equal(target.db.questions[1].image_id, null);
+  assert.equal(target.db.questions[0].round_image_id, target.db.images[1].id, 'the picture of the round comes along');
+  assert.equal(target.db.questions[1].round_image_id, null);
 });

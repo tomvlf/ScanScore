@@ -69,6 +69,7 @@ function roundInfo(game) {
     count: starts.length,
     title: first?.roundTitle || '',
     titleAlt: first?.roundTitleAlt || '',
+    imageId: first?.roundImageId || null,
     isLastQuestion: next ? !!next.roundTitle : true
   };
 }

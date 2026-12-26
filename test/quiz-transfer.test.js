@@ -75,7 +75,8 @@ test('export then parse round-trips quizzes, questions and images', () => {
     layout: 'split',
     image: 'img-1',
     roundTitle: null,
-    roundTitleAlt: null
+    roundTitleAlt: null,
+    roundImage: null
   });
   assert.deepEqual(parsed[0].questions[1], {
     ordinal: 2,
@@ -87,7 +88,8 @@ test('export then parse round-trips quizzes, questions and images', () => {
     layout: 'stacked',
     image: null,
     roundTitle: null,
-    roundTitleAlt: null
+    roundTitleAlt: null,
+    roundImage: null
   });
   assert.equal(parsed[0].images.length, 1);
   assert.equal(parsed[0].images[0].key, 'img-1');
@@ -197,11 +199,15 @@ test('rounds survive an export, and files from before rounds still import', () =
   for (const entry of old.quizzes[0].questions) {
     delete entry.roundTitle;
     delete entry.roundTitleAlt;
+    delete entry.roundImage;
   }
   assert.deepEqual(rounds(parseQuizExport(old)), [
     [null, null],
     [null, null]
   ]);
+  const lost = JSON.parse(JSON.stringify(doc));
+  lost.quizzes[0].questions[0].roundImage = 'img-9';
+  assert.throws(() => parseQuizExport(lost), { code: 'image_ref' });
   old.quizzes[0].questions[0].roundTitle = 'x'.repeat(81);
   assert.throws(() => parseQuizExport(old), { code: 'question' });
 });

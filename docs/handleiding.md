@@ -52,8 +52,9 @@ is het antwoord gelijk aan één keuze, dan licht die keuze op.
 Het antwoord volgt de taalkeuze van het scherm, net als de vraag zelf.
 
 Elke nieuwe ruimte start automatisch met de premade quiz **Trivia Time**: 71
-meerkeuzevragen met afbeeldingen (dieren, logo's, showbizz, algemene kennis,
-sport, lichaam en gezondheid, kunst, afkortingen), elk 10 punten. De antwoorden
+meerkeuzevragen met afbeeldingen in acht rondes (Dieren, Logo's, Showbizz,
+Trivia, Sport, Biologie, Kunst en Afkortingen) en een finale met een
+doe-opdracht, elk 10 punten. De antwoorden
 zijn net als bij zelf gemaakte quizzen alleen op het bedieningsscherm zichtbaar
 tot je ze onthult. De quiz is bewerkbaar, exporteerbaar en verwijderbaar zoals
 elke andere quiz. Ruimtes die al bestonden, krijgen de quiz één keer bij de

@@ -36,7 +36,7 @@ function application(missingDisplayMode = false) {
         };
       if (
         sql.startsWith(
-          'SELECT prompt,prompt_alt,answer,answer_alt,points,layout,image_id,round_title,round_title_alt FROM quiz_questions'
+          'SELECT prompt,prompt_alt,answer,answer_alt,points,layout,image_id,round_title,round_title_alt,round_image_id FROM quiz_questions'
         )
       )
         return {
@@ -49,7 +49,8 @@ function application(missingDisplayMode = false) {
             layout: row[7],
             image_id: row[8],
             round_title: row[9],
-            round_title_alt: row[10]
+            round_title_alt: row[10],
+            round_image_id: row[11]
           })),
           rowCount: stored.length
         };
@@ -193,8 +194,8 @@ test('quiz save stores ordered questions and validates image ownership', async (
   assert.equal(
     JSON.stringify(app.stored.map(row => row.slice(1))),
     JSON.stringify([
-      [1, 'Eerste vraag?', 'First question?', 'Oppenheimer', 'Oppenheimer', 25, 'stacked', IMAGE, null, null],
-      [2, 'Tweede vraag?', null, null, null, 75, 'split', IMAGE, null, null]
+      [1, 'Eerste vraag?', 'First question?', 'Oppenheimer', 'Oppenheimer', 25, 'stacked', IMAGE, null, null, null],
+      [2, 'Tweede vraag?', null, null, null, 75, 'split', IMAGE, null, null, null]
     ])
   );
   const duplicate = await save(app, {
@@ -235,9 +236,10 @@ test('quiz save stores ordered questions and validates image ownership', async (
         'stacked',
         IMAGE,
         null,
+        null,
         null
       ],
-      ['game-id', 2, 75, 'Vraag 2', 'Tweede vraag?', null, null, null, 'split', IMAGE, null, null]
+      ['game-id', 2, 75, 'Vraag 2', 'Tweede vraag?', null, null, null, 'split', IMAGE, null, null, null]
     ])
   );
 });
@@ -253,22 +255,22 @@ function hostSocket(messages = []) {
   };
 }
 
-test('a round title is stored with its first question and copied into the game', async () => {
+test('a round title and its picture are stored with the first question and copied into the game', async () => {
   const app = application();
   const question = { prompt: 'Vraag?', points: 10 };
   const saved = await save(app, {
     title: 'Met rondes',
     questions: [
-      { ...question, roundTitle: ' Film ', roundTitleAlt: 'Movies' },
-      { ...question, roundTitleAlt: 'A translation without a title' },
+      { ...question, roundTitle: ' Film ', roundTitleAlt: 'Movies', roundImageId: IMAGE },
+      { ...question, roundTitleAlt: 'A translation without a title', roundImageId: IMAGE },
       { ...question, roundTitle: 'Muziek' }
     ]
   });
   assert.equal(saved.status, 201);
   const rounds = [
-    ['Film', 'Movies'],
-    [null, null],
-    ['Muziek', null]
+    ['Film', 'Movies', IMAGE],
+    [null, null, null],
+    ['Muziek', null, null]
   ];
   assert.deepEqual(
     app.stored.map(row => [...row.slice(9)]),
@@ -283,6 +285,10 @@ test('a round title is stored with its first question and copied into the game',
 
   for (const roundTitle of ['x'.repeat(81), 5, '   ', {}])
     assert.equal((await save(app, { title: 'Fout', questions: [{ ...question, roundTitle }] })).status, 400);
+  // A picture of another room, or one that does not exist.
+  const foreign = [{ ...question, roundTitle: 'Film', roundImageId: IMAGE.replace(/^1/, '2') }];
+  const refused = await save(app, { title: 'Fout', questions: foreign });
+  assert.deepEqual([refused.status, refused.body.error], [400, 'invalid_image']);
 });
 
 test('the first question of a round puts its theme on the big screen', async () => {
