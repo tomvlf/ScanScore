@@ -1,3 +1,170 @@
-/* P4-2 lane A: host session restore, password rotation and logout.
-   Intentionally empty: the lane moves this code out of public/app.js.
-   Classic script, loaded by index.html after the shared helpers. */
+'use strict';
+
+/* P4-2 lane A: host session socket, password rotation, logout-all and session
+   restore, moved out of public/app.js. Classic script loaded by index.html
+   after host/login.js; top-level names are shared with every other page
+   script, so do not redeclare names that live in app.js or the other
+   host/*.js files. */
+
+/* ---------- Session / socket ---------- */
+
+async function connect(name = $('#roomName').value.trim(), password = $('#secret').value, resume = false) {
+  try {
+    let socketTicket;
+    if (!resume) {
+      const session = await roomSession.login(name, password, 'host');
+      socketTicket = session.socketTicket;
+    } else if (typeof resume === 'object') socketTicket = resume.socketTicket;
+    $('#secret').value = '';
+    status('Verbinden…');
+    ws?.close();
+    const socket = (ws = new WebSocket(wsUrl()));
+
+    socket.onopen = () => socket.send(JSON.stringify(roomSession.authentication('host', socketTicket)));
+
+    socket.onmessage = event => {
+      if (ws !== socket) return;
+      const message = JSON.parse(event.data);
+      if (message.type === 'auth.ok') {
+        state = message.state;
+        $('#login').classList.add('hidden');
+        $('#app').classList.remove('hidden');
+        $('#mobileNav').classList.remove('hidden');
+        $('#logout').classList.remove('hidden');
+        status('Live', true);
+        render();
+        feedback(
+          'ready',
+          canScore() ? 'Klaar om winnaars te scannen' : 'Start eerst een spel',
+          canScore() ? 'Start de camera en scan een persoonlijke QR-code.' : 'Spelers kun je op elk moment toevoegen.'
+        );
+      } else if (message.type === 'state') {
+        if (message.state.revision < state.revision) return;
+        state = message.state;
+        render();
+      } else if (message.type === 'scan.result') {
+        if (message.ok) {
+          feedback(
+            'success',
+            message.name,
+            `${formatPoints(message.points)} punten elk · ${message.winnerCount} ${message.winnerCount === 1 ? 'winnaar' : 'winnaars'}.`
+          );
+          navigator.vibrate?.([55, 35, 80]);
+          confetti();
+        } else {
+          feedback(
+            'error',
+            'Niet toegevoegd',
+            {
+              duplicate: 'Deze speler is al winnaar van deze vraag.',
+              unknown: 'Deze QR-code is nog niet gekoppeld aan een speler.'
+            }[message.code] || 'De scan kon niet verwerkt worden.'
+          );
+          navigator.vibrate?.(180);
+        }
+      } else if (message.type === 'error') {
+        const text =
+          {
+            input: 'Controleer je invoer.',
+            duplicate_qr: 'Deze QR-code is al gekoppeld aan een speler.',
+            game_running: 'Er loopt al een spel in deze ruimte.',
+            no_active_game: 'Dit spel loopt niet meer. Open het actieve spel of start een nieuw spel.',
+            stale_question: 'De vraag is gewijzigd. Controleer de huidige vraag en scan opnieuw.',
+            question_limit: 'Het maximum van 10.000 vragen is bereikt.',
+            duplicate_request: 'Deze scan is al verwerkt.',
+            question: 'Die vraag hoort niet bij dit spel.',
+            quiz: 'Deze quiz bestaat niet meer.',
+            quiz_empty: 'Deze quiz heeft nog geen vragen.',
+            quiz_finished: 'Dit was de laatste vraag. Rond de quiz af.',
+            duplicate_quiz: 'Er bestaat al een quiz met deze titel.',
+            invalid_image: 'De afbeelding kon niet worden gebruikt. Upload ze opnieuw.',
+            mode: 'Kies een geldige weergave voor het publieke scherm.',
+            request_failed: 'De actie kon niet worden verwerkt. Probeer opnieuw.',
+            nothing: 'Er is geen scan om ongedaan te maken.'
+          }[message.reason] || 'Actie geweigerd. Vernieuw de pagina en probeer opnieuw.';
+        toast(text);
+        feedback('error', 'Actie niet uitgevoerd', text);
+        $('#pairStatus').textContent = text;
+      }
+    };
+
+    socket.onclose = event => {
+      if (ws !== socket) return;
+      status(event.code === 4401 ? 'Aanmelding verlopen' : event.code === 4403 ? 'Aanmelding mislukt' : 'Offline');
+      if (scanner || pairScanner)
+        cameraAction(stopCameras).catch(error => feedback('error', 'Camera kon niet stoppen', cameraError(error)));
+      if (event.code === 4403 || event.code === 4401) {
+        state = null;
+        $('#login').classList.remove('hidden');
+        $('#app').classList.add('hidden');
+        $('#mobileNav').classList.add('hidden');
+        $('#logout').classList.add('hidden');
+        loginMessage(
+          event.code === 4401
+            ? 'Je aanmelding is verlopen. Meld je opnieuw aan.'
+            : 'Je aanmelding kon niet worden bevestigd. Probeer opnieuw.'
+        );
+      } else if (!state) {
+        loginMessage('Verbinding verbroken. Probeer opnieuw aan te melden.');
+      } else {
+        toast('Verbinding verbroken. Vernieuw de pagina om de verbinding te herstellen.');
+      }
+    };
+  } catch (error) {
+    status('Niet aangemeld');
+    loginMessage(error.message);
+    toast(error.message);
+  }
+}
+
+/* ---------- Password rotation and logout ---------- */
+
+$('#passwordForm').onsubmit = async event => {
+  event.preventDefault();
+  const current = $('#currentPassword').value;
+  const next = $('#newPassword').value;
+  $('#passwordMessage').classList.add('hidden');
+  try {
+    if (!event.target.reportValidity()) return;
+    await roomSession.rotatePassword($('#roomName').value.trim(), current, next);
+    $('#currentPassword').value = '';
+    $('#newPassword').value = '';
+    $('#passwordMessage').textContent = 'Wachtwoord gewijzigd. Alle andere sessies zijn ingetrokken.';
+    $('#passwordMessage').classList.remove('hidden');
+    location.reload();
+  } catch (error) {
+    $('#passwordMessage').textContent = error.message;
+    $('#passwordMessage').classList.remove('hidden');
+  }
+};
+
+$('#logoutAll').onclick = async () => {
+  if (
+    !(await ask(
+      'Alle sessies afmelden?',
+      'Alle bedienings- en scoreschermen worden onmiddellijk uitgelogd.',
+      'Afmelden'
+    ))
+  )
+    return;
+  try {
+    await roomSession.logoutAll();
+    location.href = '/';
+  } catch (error) {
+    toast(error.message);
+  }
+};
+
+/* ---------- Boot: restore a saved session ---------- */
+
+roomSession
+  .restore('host')
+  .then(session => {
+    if (session) {
+      $('#roomName').value = session.roomName;
+      return connect(undefined, undefined, session);
+    }
+  })
+  .catch(error =>
+    loginMessage('Aanmelding herstellen mislukt. Controleer je verbinding en probeer opnieuw. ' + error.message)
+  );

@@ -1,6 +1,12 @@
 'use strict';
 
-/* ScoreScan host controller — server-authoritative, thin browser client. */
+/* ScoreScan host controller — server-authoritative, thin browser client.
+   P4-2/P4-3: login, session, quiz and transfer code lives in host/login.js,
+   host/session.js, host/quizzes.js and host/transfer.js; this file keeps the
+   shared helpers, rendering and the game/players/camera controller until
+   lanes C and D move theirs out (P4-2) and boot.js takes over the bootstrap
+   (P4-3). Classic scripts share top-level names: never redeclare a name that
+   another loaded script declares. */
 
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
@@ -15,7 +21,6 @@ let ws,
 let cameraTask = Promise.resolve();
 let draftQuiz = null,
   quizSaving = false;
-let inviteRequired = false;
 
 /* ---------- Small helpers ---------- */
 
@@ -111,25 +116,6 @@ function page(name) {
 }
 
 $$('[data-page]').forEach(element => (element.onclick = () => page(element.dataset.page)));
-
-/* Login: explicit choice between creating a room and signing in to one. */
-$$('[data-auth-mode]').forEach(button => {
-  button.onclick = () => {
-    const create = button.dataset.authMode === 'create';
-    $$('[data-auth-mode]').forEach(other => {
-      const on = other === button;
-      other.classList.toggle('on', on);
-      other.setAttribute?.('aria-selected', on ? 'true' : 'false');
-    });
-    $('#create').classList.toggle('primary', create);
-    $('#create').classList.toggle('secondary', !create);
-    $('#connect').classList.toggle('primary', !create);
-    $('#connect').classList.toggle('secondary', create);
-    $('#authHelp').innerHTML = create
-      ? '<strong>Voor het eerst?</strong> Kies "Nieuwe ruimte": je kiest een naam en wachtwoord en bent meteen aangemeld. Bestaat de naam al? Meld je aan met het wachtwoord van die ruimte.'
-      : '<strong>Bestaande ruimte?</strong> Vul de ruimtenaam en het wachtwoord van de ruimte in en klik op <strong>Aanmelden</strong>.';
-  };
-});
 
 /* Add-player dialog: explicit camera handoff, closed via the X button. */
 $('#openPlayerDialog').onclick = () => {
@@ -1057,7 +1043,7 @@ function renderScoreViews() {
   if (view === 'total' && players.length > 0 && players.length <= 3) $('#scoreList').classList.add('hidden');
 }
 
-/* ---------- Session / socket ---------- */
+/* ---------- Shared confirm dialog (used by every lane) ---------- */
 
 function ask(title, text, label = 'Verwijderen') {
   const dialog = $('#confirmDialog');
@@ -1071,239 +1057,6 @@ function ask(title, text, label = 'Verwijderen') {
     dialog.onclose = () => resolve(dialog.returnValue === 'confirm');
   });
 }
-
-function loginMessage(message) {
-  $('#loginMessage').classList.remove('hidden');
-  $('#loginMessage').textContent = message;
-}
-
-async function connect(name = $('#roomName').value.trim(), password = $('#secret').value, resume = false) {
-  try {
-    let socketTicket;
-    if (!resume) {
-      const session = await roomSession.login(name, password, 'host');
-      socketTicket = session.socketTicket;
-    } else if (typeof resume === 'object') socketTicket = resume.socketTicket;
-    $('#secret').value = '';
-    status('Verbinden…');
-    ws?.close();
-    const socket = (ws = new WebSocket(wsUrl()));
-
-    socket.onopen = () => socket.send(JSON.stringify(roomSession.authentication('host', socketTicket)));
-
-    socket.onmessage = event => {
-      if (ws !== socket) return;
-      const message = JSON.parse(event.data);
-      if (message.type === 'auth.ok') {
-        state = message.state;
-        $('#login').classList.add('hidden');
-        $('#app').classList.remove('hidden');
-        $('#mobileNav').classList.remove('hidden');
-        $('#logout').classList.remove('hidden');
-        status('Live', true);
-        render();
-        feedback(
-          'ready',
-          canScore() ? 'Klaar om winnaars te scannen' : 'Start eerst een spel',
-          canScore() ? 'Start de camera en scan een persoonlijke QR-code.' : 'Spelers kun je op elk moment toevoegen.'
-        );
-      } else if (message.type === 'state') {
-        if (message.state.revision < state.revision) return;
-        state = message.state;
-        render();
-      } else if (message.type === 'scan.result') {
-        if (message.ok) {
-          feedback(
-            'success',
-            message.name,
-            `${formatPoints(message.points)} punten elk · ${message.winnerCount} ${message.winnerCount === 1 ? 'winnaar' : 'winnaars'}.`
-          );
-          navigator.vibrate?.([55, 35, 80]);
-          confetti();
-        } else {
-          feedback(
-            'error',
-            'Niet toegevoegd',
-            {
-              duplicate: 'Deze speler is al winnaar van deze vraag.',
-              unknown: 'Deze QR-code is nog niet gekoppeld aan een speler.'
-            }[message.code] || 'De scan kon niet verwerkt worden.'
-          );
-          navigator.vibrate?.(180);
-        }
-      } else if (message.type === 'error') {
-        const text =
-          {
-            input: 'Controleer je invoer.',
-            duplicate_qr: 'Deze QR-code is al gekoppeld aan een speler.',
-            game_running: 'Er loopt al een spel in deze ruimte.',
-            no_active_game: 'Dit spel loopt niet meer. Open het actieve spel of start een nieuw spel.',
-            stale_question: 'De vraag is gewijzigd. Controleer de huidige vraag en scan opnieuw.',
-            question_limit: 'Het maximum van 10.000 vragen is bereikt.',
-            duplicate_request: 'Deze scan is al verwerkt.',
-            question: 'Die vraag hoort niet bij dit spel.',
-            quiz: 'Deze quiz bestaat niet meer.',
-            quiz_empty: 'Deze quiz heeft nog geen vragen.',
-            quiz_finished: 'Dit was de laatste vraag. Rond de quiz af.',
-            duplicate_quiz: 'Er bestaat al een quiz met deze titel.',
-            invalid_image: 'De afbeelding kon niet worden gebruikt. Upload ze opnieuw.',
-            mode: 'Kies een geldige weergave voor het publieke scherm.',
-            request_failed: 'De actie kon niet worden verwerkt. Probeer opnieuw.',
-            nothing: 'Er is geen scan om ongedaan te maken.'
-          }[message.reason] || 'Actie geweigerd. Vernieuw de pagina en probeer opnieuw.';
-        toast(text);
-        feedback('error', 'Actie niet uitgevoerd', text);
-        $('#pairStatus').textContent = text;
-      }
-    };
-
-    socket.onclose = event => {
-      if (ws !== socket) return;
-      status(event.code === 4401 ? 'Aanmelding verlopen' : event.code === 4403 ? 'Aanmelding mislukt' : 'Offline');
-      if (scanner || pairScanner)
-        cameraAction(stopCameras).catch(error => feedback('error', 'Camera kon niet stoppen', cameraError(error)));
-      if (event.code === 4403 || event.code === 4401) {
-        state = null;
-        $('#login').classList.remove('hidden');
-        $('#app').classList.add('hidden');
-        $('#mobileNav').classList.add('hidden');
-        $('#logout').classList.add('hidden');
-        loginMessage(
-          event.code === 4401
-            ? 'Je aanmelding is verlopen. Meld je opnieuw aan.'
-            : 'Je aanmelding kon niet worden bevestigd. Probeer opnieuw.'
-        );
-      } else if (!state) {
-        loginMessage('Verbinding verbroken. Probeer opnieuw aan te melden.');
-      } else {
-        toast('Verbinding verbroken. Vernieuw de pagina om de verbinding te herstellen.');
-      }
-    };
-  } catch (error) {
-    status('Niet aangemeld');
-    loginMessage(error.message);
-    toast(error.message);
-  }
-}
-
-/* ---------- Login ---------- */
-
-$('#loginForm').onsubmit = event => {
-  event.preventDefault();
-  return connect();
-};
-
-$('#toggleSecret').onclick = () => {
-  const field = $('#secret');
-  const hidden = field.type === 'password';
-  field.type = hidden ? 'text' : 'password';
-  $('#toggleSecret').setAttribute?.('aria-pressed', hidden ? 'true' : 'false');
-  $('#toggleSecret').setAttribute?.('aria-label', hidden ? 'Wachtwoord verbergen' : 'Wachtwoord tonen');
-};
-
-$('#create').onclick = async () => {
-  if (!$('#loginForm').reportValidity()) return;
-  const name = $('#roomName').value.trim();
-  const password = $('#secret').value;
-  if (password.length < 16 || password.length > 128) {
-    const message = 'Gebruik een wachtzin van minstens 16 tekens.';
-    $('#secret').setCustomValidity?.(message);
-    $('#secret').reportValidity?.();
-    loginMessage(message);
-    toast(message);
-    return;
-  }
-  $('#secret').setCustomValidity?.('');
-  if (inviteRequired && !$('#inviteCode').value) {
-    const message = 'Vul de uitnodigingscode in om een nieuwe ruimte te maken.';
-    loginMessage(message);
-    toast(message);
-    $('#inviteCode').focus();
-    return;
-  }
-  $('#create').disabled = true;
-  try {
-    const body = { roomName: name, hostSecret: password };
-    if (inviteRequired) body.inviteCode = $('#inviteCode').value;
-    const response = await fetch('/api/rooms', {
-      method: 'POST',
-      headers: { 'content-type': 'application/json' },
-      body: JSON.stringify(body)
-    });
-    if (response.status === 409) {
-      const message =
-        'Deze ruimtenaam bestaat al. Kies een andere naam of klik op Aanmelden met het bestaande wachtwoord.';
-      loginMessage(message);
-      toast(message);
-      $('#roomName').focus();
-      return;
-    }
-    const data = await response.json().catch(() => ({}));
-    if (!response.ok) {
-      const message =
-        data.error === 'invite_required'
-          ? 'De uitnodigingscode is onjuist of ontbreekt. Vraag de code aan de beheerder van deze server.'
-          : response.status === 429
-            ? 'Te veel ruimtecreatiepogingen. Wacht 15 seconden of meld je aan als de ruimte al bestaat.'
-            : response.status === 503
-              ? 'De server of database is nog niet gereed. Probeer over enkele ogenblikken opnieuw.'
-              : response.status === 403
-                ? 'Aanmelding geweigerd door de originbeveiliging. Controleer of je het juiste HTTPS-adres gebruikt.'
-                : data.error === 'invalid_input'
-                  ? 'Vul een ruimtenaam van maximaal 80 tekens en een wachtwoord of wachtzin van minstens 16 tekens in.'
-                  : data.error === 'weak_password'
-                    ? 'Kies een onvoorspelbare wachtzin: geen cijferreeksen, herhaling of de ruimtenaam. Gebruik minstens 16 tekens met letters en cijfers of symbolen.'
-                    : 'Ruimte kon niet worden aangemaakt. Probeer het later opnieuw.';
-      loginMessage(message);
-      toast(message);
-      return;
-    }
-    loginMessage('Ruimte aangemaakt. Je wordt aangemeld.');
-    await connect(name, password);
-  } catch {
-    const message = 'Ruimte kon niet worden aangemaakt. Controleer de velden en je verbinding.';
-    loginMessage(message);
-    toast(message);
-  } finally {
-    $('#create').disabled = false;
-  }
-};
-
-$('#passwordForm').onsubmit = async event => {
-  event.preventDefault();
-  const current = $('#currentPassword').value;
-  const next = $('#newPassword').value;
-  $('#passwordMessage').classList.add('hidden');
-  try {
-    if (!event.target.reportValidity()) return;
-    await roomSession.rotatePassword($('#roomName').value.trim(), current, next);
-    $('#currentPassword').value = '';
-    $('#newPassword').value = '';
-    $('#passwordMessage').textContent = 'Wachtwoord gewijzigd. Alle andere sessies zijn ingetrokken.';
-    $('#passwordMessage').classList.remove('hidden');
-    location.reload();
-  } catch (error) {
-    $('#passwordMessage').textContent = error.message;
-    $('#passwordMessage').classList.remove('hidden');
-  }
-};
-
-$('#logoutAll').onclick = async () => {
-  if (
-    !(await ask(
-      'Alle sessies afmelden?',
-      'Alle bedienings- en scoreschermen worden onmiddellijk uitgelogd.',
-      'Afmelden'
-    ))
-  )
-    return;
-  try {
-    await roomSession.logoutAll();
-    location.href = '/';
-  } catch (error) {
-    toast(error.message);
-  }
-};
 
 /* ---------- Game controls ---------- */
 
@@ -1587,31 +1340,3 @@ $('#pair').onclick = async () => {
     $('#pair').disabled = false;
   }
 };
-
-/* ---------- Boot ---------- */
-
-/* The host form only shows the invite field when the server requires a code.
-   Without this signal the form keeps working without an invite field. */
-async function loadInviteRequirement() {
-  try {
-    const response = await fetch('/api/rooms/invite');
-    const data = await response.json();
-    inviteRequired = Boolean(data && data.required);
-    $('#inviteField').classList.toggle('hidden', !inviteRequired);
-  } catch {
-    /* keep the field hidden */
-  }
-}
-loadInviteRequirement();
-
-roomSession
-  .restore('host')
-  .then(session => {
-    if (session) {
-      $('#roomName').value = session.roomName;
-      return connect(undefined, undefined, session);
-    }
-  })
-  .catch(error =>
-    loginMessage('Aanmelding herstellen mislukt. Controleer je verbinding en probeer opnieuw. ' + error.message)
-  );
