@@ -19,7 +19,7 @@ let ws, state, lastQuestionId;
 
 function send(message) {
   if (ws?.readyState !== 1) {
-    toast('Verbinding verbroken. Meld je opnieuw aan.');
+    toast('Geen verbinding. Wacht tot de status weer Live is en probeer opnieuw.');
     return false;
   }
   ws.send(JSON.stringify(message));

@@ -148,7 +148,7 @@ function close(...clients) {
     const timer = setTimeout(() => no(Error('Authentication timeout missing')), 7000);
     idle.once('close', code => {
       clearTimeout(timer);
-      assert.equal(code, 4401);
+      assert.equal(code, 4408);
       ok();
     });
   });

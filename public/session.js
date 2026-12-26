@@ -1,20 +1,30 @@
 'use strict';
 const roomSession = {
   async request(method, body, role) {
-    const response = await fetch(role ? `/api/session?role=${encodeURIComponent(role)}` : '/api/session', {
-      method,
-      credentials: 'same-origin',
-      headers: body ? { 'content-type': 'application/json' } : undefined,
-      body: body ? JSON.stringify(body) : undefined
-    });
+    let response;
+    try {
+      response = await fetch(role ? `/api/session?role=${encodeURIComponent(role)}` : '/api/session', {
+        method,
+        credentials: 'same-origin',
+        headers: body ? { 'content-type': 'application/json' } : undefined,
+        body: body ? JSON.stringify(body) : undefined
+      });
+    } catch {
+      throw Error('Geen verbinding met de server. Controleer je internetverbinding en probeer opnieuw.');
+    }
     if (response.status === 401) return null;
-    if (!response.ok)
-      throw Error(
-        response.status === 429
-          ? 'Te veel aanmeldpogingen. Probeer het later opnieuw.'
-          : 'Aanmelden kon niet worden verwerkt. Probeer opnieuw.'
-      );
+    if (!response.ok) throw Error(await this.failure(response));
     return response.json();
+  },
+  async failure(response) {
+    if (response.status === 429) return 'Te veel aanmeldpogingen. Probeer het later opnieuw.';
+    if (response.status >= 500) return 'De server is tijdelijk niet beschikbaar. Wacht even en probeer opnieuw.';
+    if (response.status === 403)
+      return 'Aanmelding geweigerd door de originbeveiliging. Controleer of je het juiste HTTPS-adres gebruikt.';
+    const data = await response.json().catch(() => ({}));
+    if (data.error === 'weak_password')
+      return 'Ruimtenaam of wachtwoord is onjuist. Een wachtwoord heeft minstens 16 tekens.';
+    return 'Aanmelden kon niet worden verwerkt. Probeer opnieuw.';
   },
   authentication(role, socketTicket) {
     const message = { type: 'auth', role };
@@ -43,6 +53,56 @@ const roomSession = {
   },
   restore(role) {
     return this.request('GET', undefined, role);
+  },
+  /* Reconnects a page after a dropped connection. The saved session gives a new
+     socket ticket, so nobody signs in again. The waits grow per attempt and only
+     start over after a connection that lasted, which keeps a flapping
+     connection below the server's limit of 8 sockets per minute.
+     connect(session) opens the socket; expired() runs when the session ended. */
+  reconnector(role, { connect, expired }) {
+    const waits = [1000, 2000, 4000, 8000, 15000, 30000];
+    let timer,
+      waiting = false,
+      attempt = 0,
+      run = 0,
+      liveSince = 0;
+    const cancel = () => {
+      run++;
+      waiting = false;
+      clearTimeout(timer);
+    };
+    const retry = async () => {
+      cancel();
+      const current = run;
+      let session;
+      try {
+        session = await roomSession.restore(role);
+      } catch {
+        if (current === run) lost();
+        return;
+      }
+      if (current !== run) return;
+      if (session) connect(session);
+      else expired();
+    };
+    const lost = () => {
+      cancel();
+      if (liveSince && Date.now() - liveSince > 30000) attempt = 0;
+      liveSince = 0;
+      const wait = waits[Math.min(attempt++, waits.length - 1)];
+      waiting = true;
+      timer = setTimeout(retry, wait * (1 + Math.random() * 0.3));
+    };
+    const live = () => {
+      liveSince = Date.now();
+    };
+    /* A phone that wakes up or finds its network again does not have to wait. */
+    const wake = () => {
+      if (waiting && document.visibilityState !== 'hidden') retry();
+    };
+    document.addEventListener?.('visibilitychange', wake);
+    globalThis.addEventListener?.('online', wake);
+    return { lost, live, cancel };
   },
   async rotatePassword(roomName, currentPassword, newPassword) {
     const response = await fetch('/api/session/password', {

@@ -33,7 +33,7 @@ function cameraError(error) {
   if (reason.includes('scanner_unavailable'))
     return 'De QR-scanner kon niet laden. Vernieuw de pagina en probeer opnieuw.';
   if (reason.includes('connection_closed'))
-    return 'Verbinding verbroken. Meld je opnieuw aan voordat je een speler toevoegt.';
+    return 'Geen verbinding. Wacht tot de status weer Live is en voeg de speler opnieuw toe.';
   if (reason.includes('camera_video_failed'))
     return 'De camera geeft geen beeld. Sluit andere camera-apps en vernieuw deze pagina.';
   if (/NotAllowed|SecurityError|Permission denied/i.test(reason))

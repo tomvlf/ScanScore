@@ -8,14 +8,33 @@
 
 /* ---------- Session / socket ---------- */
 
+const hostReconnect = roomSession.reconnector('host', {
+  connect: session => connect(undefined, undefined, session),
+  expired: () => showLogin('Aanmelding verlopen', 'Je aanmelding is verlopen. Meld je opnieuw aan.')
+});
+
+function showLogin(label, message) {
+  state = null;
+  status(label);
+  $('#login').classList.remove('hidden');
+  $('#app').classList.add('hidden');
+  $('#mobileNav').classList.add('hidden');
+  $('#logout').classList.add('hidden');
+  if (scanner || pairScanner)
+    cameraAction(stopCameras).catch(error => feedback('error', 'Camera kon niet stoppen', cameraError(error)));
+  loginMessage(message);
+}
+
 async function connect(name = $('#roomName').value.trim(), password = $('#secret').value, resume = false) {
   try {
     let socketTicket;
     if (!resume) {
+      hostReconnect.cancel();
       const session = await roomSession.login(name, password, 'host');
+      hostReconnect.cancel();
       socketTicket = session.socketTicket;
+      $('#secret').value = '';
     } else if (typeof resume === 'object') socketTicket = resume.socketTicket;
-    $('#secret').value = '';
     status('Verbinden…');
     ws?.close();
     const socket = (ws = new WebSocket(wsUrl()));
@@ -27,6 +46,8 @@ async function connect(name = $('#roomName').value.trim(), password = $('#secret
       const message = JSON.parse(event.data);
       if (message.type === 'auth.ok') {
         state = message.state;
+        hostReconnect.live();
+        $('#secret').value = '';
         $('#login').classList.add('hidden');
         $('#app').classList.remove('hidden');
         $('#mobileNav').classList.remove('hidden');
@@ -36,7 +57,11 @@ async function connect(name = $('#roomName').value.trim(), password = $('#secret
         feedback(
           'ready',
           canScore() ? 'Klaar om winnaars te scannen' : 'Start eerst een spel',
-          canScore() ? 'Start de camera en scan een persoonlijke QR-code.' : 'Spelers kun je op elk moment toevoegen.'
+          canScore()
+            ? scanner
+              ? 'Scan een persoonlijke QR-code.'
+              : 'Start de camera en scan een persoonlijke QR-code.'
+            : 'Spelers kun je op elk moment toevoegen.'
         );
       } else if (message.type === 'state') {
         if (message.state.revision < state.revision) return;
@@ -90,25 +115,16 @@ async function connect(name = $('#roomName').value.trim(), password = $('#secret
 
     socket.onclose = event => {
       if (ws !== socket) return;
-      status(event.code === 4401 ? 'Aanmelding verlopen' : event.code === 4403 ? 'Aanmelding mislukt' : 'Offline');
-      if (scanner || pairScanner)
-        cameraAction(stopCameras).catch(error => feedback('error', 'Camera kon niet stoppen', cameraError(error)));
-      if (event.code === 4403 || event.code === 4401) {
-        state = null;
-        $('#login').classList.remove('hidden');
-        $('#app').classList.add('hidden');
-        $('#mobileNav').classList.add('hidden');
-        $('#logout').classList.add('hidden');
-        loginMessage(
-          event.code === 4401
-            ? 'Je aanmelding is verlopen. Meld je opnieuw aan.'
-            : 'Je aanmelding kon niet worden bevestigd. Probeer opnieuw.'
-        );
-      } else if (!state) {
-        loginMessage('Verbinding verbroken. Probeer opnieuw aan te melden.');
-      } else {
-        toast('Verbinding verbroken. Vernieuw de pagina om de verbinding te herstellen.');
-      }
+      if (event.code === 4401)
+        return showLogin('Aanmelding verlopen', 'Je aanmelding is verlopen. Meld je opnieuw aan.');
+      if (event.code === 4403)
+        return showLogin('Aanmelding mislukt', 'Je aanmelding kon niet worden bevestigd. Probeer opnieuw.');
+      // Any other close is a dropped connection: the session is still valid, so
+      // keep the game (and the camera) on screen and reconnect.
+      status('Opnieuw verbinden…');
+      if (state) toast('Verbinding verbroken. Er wordt automatisch opnieuw verbonden.');
+      else loginMessage('Geen verbinding met de server. Er wordt automatisch opnieuw geprobeerd.');
+      hostReconnect.lost();
     };
   } catch (error) {
     status('Niet aangemeld');
@@ -165,6 +181,7 @@ roomSession
       return connect(undefined, undefined, session);
     }
   })
-  .catch(error =>
-    loginMessage('Aanmelding herstellen mislukt. Controleer je verbinding en probeer opnieuw. ' + error.message)
-  );
+  .catch(error => {
+    loginMessage('Je aanmelding wordt automatisch opnieuw geprobeerd. ' + error.message);
+    hostReconnect.lost();
+  });

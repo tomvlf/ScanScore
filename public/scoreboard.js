@@ -171,11 +171,29 @@ $('#fullscreen').onclick = () => {
   else document.exitFullscreen?.();
 };
 
+const displayReconnect = roomSession.reconnector('display', {
+  connect: session => connect(session),
+  expired: () => showPairing('De koppeling is verlopen. Koppel het scherm opnieuw met een nieuwe code.')
+});
+
+function showPairing(message) {
+  state = null;
+  setStatus('Offline', false);
+  $('#auth').classList.remove('hidden');
+  $('#board').classList.add('hidden');
+  $('#logout').classList.add('hidden');
+  document.body?.classList.remove('display-question');
+  $('#authMessage').classList.remove('hidden');
+  $('#authMessage').textContent = message;
+}
+
 async function connect(resume = false) {
   try {
     let socketTicket;
     if (!resume) {
+      displayReconnect.cancel();
       const session = await roomSession.pair($('#pairCode').value);
+      displayReconnect.cancel();
       socketTicket = session.socketTicket;
     } else if (typeof resume === 'object') socketTicket = resume.socketTicket;
     $('#pairCode').value = '';
@@ -192,23 +210,25 @@ async function connect(resume = false) {
         (!state || message.state.revision >= state.revision)
       )
         render(message.state);
+      if (message.type === 'auth.ok') {
+        displayReconnect.live();
+        // The new socket follows the active game; ask again for a chosen one.
+        const gameId = $('#gameHistory').value;
+        if (gameId) socket.send(JSON.stringify({ type: 'game.select', gameId }));
+      }
     };
     socket.onclose = event => {
       if (ws !== socket) return;
-      setStatus('Offline', false);
-      $('#updated').textContent = 'Verbinding verbroken. Vernieuw de pagina om de verbinding te herstellen.';
-      $('#auth').classList.remove('hidden');
-      $('#board').classList.add('hidden');
-      $('#logout').classList.add('hidden');
-      document.body?.classList.remove('display-question');
-      state = null;
-      $('#authMessage').classList.remove('hidden');
-      $('#authMessage').textContent =
-        event.code === 4401
-          ? 'De koppeling is verlopen. Koppel het scherm opnieuw met een nieuwe code.'
-          : event.code === 4403
-            ? 'De koppeling kon niet worden bevestigd. Probeer opnieuw.'
-            : 'Geen verbinding. Probeer opnieuw.';
+      if (event.code === 4401)
+        return showPairing('De koppeling is verlopen. Koppel het scherm opnieuw met een nieuwe code.');
+      if (event.code === 4403) return showPairing('De koppeling kon niet worden bevestigd. Probeer opnieuw.');
+      // Any other close is a dropped connection: keep the last scores on the big
+      // screen and reconnect.
+      if (state) {
+        setStatus('Opnieuw verbinden…', false);
+        $('#updated').textContent = 'Verbinding verbroken. Er wordt automatisch opnieuw verbonden.';
+      } else showPairing('Geen verbinding met de server. Er wordt automatisch opnieuw geprobeerd.');
+      displayReconnect.lost();
     };
   } catch (error) {
     $('#authMessage').classList.remove('hidden');
@@ -228,6 +248,6 @@ roomSession
   })
   .catch(error => {
     $('#authMessage').classList.remove('hidden');
-    $('#authMessage').textContent =
-      'Aanmelding herstellen mislukt. Controleer je verbinding en probeer opnieuw. ' + error.message;
+    $('#authMessage').textContent = 'De koppeling wordt automatisch opnieuw geprobeerd. ' + error.message;
+    displayReconnect.lost();
   });

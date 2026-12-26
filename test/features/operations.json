@@ -4,5 +4,8 @@
   "fresh database initialization",
   "secret-file loading",
   "backup script",
-  "compose secret separation"
+  "compose secret separation",
+  "WebSocket heartbeat keeps idle games connected",
+  "automatic reconnect after a dropped connection",
+  "a lost database connection is reported as temporary and never ends the process"
 ]
