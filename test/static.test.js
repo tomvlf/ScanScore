@@ -1,6 +1,7 @@
 'use strict';
 const test = require('node:test'),
   assert = require('node:assert/strict'),
+  crypto = require('node:crypto'),
   fs = require('node:fs'),
   net = require('node:net'),
   os = require('node:os'),
@@ -291,14 +292,132 @@ test('an expired websocket session is closed on the next broadcast', async () =>
   assert.deepEqual(sent, [], 'no state is built for sockets that are being closed');
 });
 
-test('server resists slow-body and brute-force abuse', () => {
-  assert(server.includes('login-pair:'));
-  assert(server.includes('loginThrottle'));
-  assert(server.includes('LOGIN_ROOM_DELAY_THRESHOLD'));
-  assert(server.includes('hashActive < HASH_CONCURRENCY'));
-  assert(server.includes('sec.imageReads.inFlight >= MAX_IMAGE_READS'));
-  assert(server.includes('server.maxConnections = 256'));
-  assert(server.includes('sessionCheck(req'));
+test('routes that mutate room data require a session', async () => {
+  class Pool {
+    on() {}
+    async connect() {
+      return {
+        async query() {
+          return { rows: [], rowCount: 0 };
+        },
+        release() {}
+      };
+    }
+  }
+  const { app } = application({ Pool });
+  const cases = [
+    { method: 'POST', url: '/api/quizzes' },
+    { method: 'POST', url: '/api/quizzes/import' },
+    { method: 'POST', url: '/api/images', headers: { 'content-type': 'image/png' } },
+    {
+      method: 'POST',
+      url: '/api/session/password',
+      body: { roomName: 'Family Quiz', currentPassword: 'a long host password', newPassword: 'violet orchard rain 47!' }
+    },
+    { method: 'DELETE', url: '/api/session/all' },
+    { method: 'DELETE', url: '/api/quizzes/33333333-3333-4333-8333-333333333333' }
+  ];
+  for (const c of cases) {
+    const req = new EventEmitter();
+    Object.assign(req, {
+      method: c.method,
+      url: c.url,
+      headers: { origin: 'http://localhost:8080', ...(c.headers || {}) },
+      socket: { remoteAddress: 'test-client' }
+    });
+    const res = mockResponse();
+    const done = app.handle(req, res);
+    req.emit('data', Buffer.from(JSON.stringify(c.body || {})));
+    req.emit('end');
+    await done;
+    assert.equal(res.statusCode, 401, `${c.method} ${c.url}`);
+    assert.equal(res.body, '{"error":"session_expired"}', `${c.method} ${c.url}`);
+  }
+});
+
+test('password hashing runs at most two at a time with a bounded queue', async t => {
+  const original = crypto.scrypt;
+  let active = 0,
+    maxActive = 0;
+  crypto.scrypt = (...args) => {
+    const callback = args[args.length - 1];
+    active++;
+    maxActive = Math.max(maxActive, active);
+    setTimeout(() => {
+      active--;
+      callback(null, Buffer.alloc(64, 7));
+    }, 25);
+  };
+  t.after(() => {
+    crypto.scrypt = original;
+  });
+  class Pool {
+    on() {}
+  }
+  const { context } = application({ Pool });
+  const results = await Promise.allSettled(
+    Array.from({ length: 12 }, () => context.sec.passHash('a long host password', 'Family Quiz'))
+  );
+  const fulfilled = results.filter(r => r.status === 'fulfilled'),
+    rejected = results.filter(r => r.status === 'rejected');
+  assert.equal(fulfilled.length, 10, 'two run at once and eight wait in the queue');
+  assert.equal(rejected.length, 2, 'the queue is bounded');
+  for (const r of rejected) assert.equal(r.reason.code, 'RESOURCE_BUSY');
+  assert.ok(maxActive <= 2, `at most two hashes run at once (saw ${maxActive})`);
+  for (const r of fulfilled) assert.match(r.value, /^scrypt\$/);
+});
+
+test('at most six image uploads read bodies at once; the seventh gets 503', async () => {
+  const room = { id: 'room-id', slug: 'room-slug', session_id: 'session-id' };
+  class Pool {
+    on() {}
+    async connect() {
+      return {
+        async query(sql) {
+          if (sql.includes('FROM host_sessions s JOIN rooms')) return { rows: [room], rowCount: 1 };
+          return { rows: [], rowCount: 0 };
+        },
+        release() {}
+      };
+    }
+  }
+  const { app, context } = application({ Pool });
+  const headers = {
+    origin: 'http://localhost:8080',
+    'content-type': 'image/png',
+    cookie: 'scorescan_session=' + 'a'.repeat(43)
+  };
+  const until = async predicate => {
+    for (let i = 0; i < 200; i++) {
+      if (predicate()) return;
+      await new Promise(resolve => setImmediate(resolve));
+    }
+    assert.fail('timed out waiting for the upload to reach the body reader');
+  };
+  const held = [];
+  for (let i = 0; i < 6; i++) {
+    const req = new EventEmitter();
+    Object.assign(req, { method: 'POST', url: '/api/images', headers, socket: { remoteAddress: 'test-client' } });
+    const res = mockResponse();
+    const done = app.handle(req, res);
+    await until(() => context.sec.imageReads.inFlight === i + 1);
+    req.emit('data', Buffer.from('89504e470d0a1a0a', 'hex'));
+    held.push({ req, done });
+  }
+  assert.equal(context.sec.imageReads.inFlight, 6, 'six upload bodies are in flight');
+  const req = new EventEmitter();
+  Object.assign(req, { method: 'POST', url: '/api/images', headers, socket: { remoteAddress: 'test-client' } });
+  const res = mockResponse();
+  const done = app.handle(req, res);
+  await new Promise(resolve => setImmediate(resolve));
+  await new Promise(resolve => setImmediate(resolve));
+  req.emit('data', Buffer.from('89504e470d0a1a0a', 'hex'));
+  req.emit('end');
+  await done;
+  assert.equal(res.statusCode, 503, 'the seventh upload is refused while six bodies are in flight');
+  assert.equal(res.body, '{"error":"temporarily_unavailable"}');
+  for (const h of held) h.req.emit('end');
+  await Promise.all(held.map(h => h.done));
 });
 
 test('idempotent schema upgrades cover display and bilingual columns', () => {
