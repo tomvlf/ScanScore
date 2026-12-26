@@ -883,7 +883,7 @@
           <label class="field preview-layout-field"
             ><span>Sjabloon in voorbeeld</span
             ><select id="questionPreviewLayout" aria-label="Sjabloon kiezen in het voorbeeld">
-              <option value="stacked">Gestapeld</option>
+              <option value="stacked">Standaard</option>
               <option value="split">Splitscreen</option>
               <option value="overlay">Tekst op beeld</option>
               <option value="text">Alleen tekst</option>
@@ -898,16 +898,19 @@
           class="question-stage preview-stage"
           aria-label="Voorbeeld van de vraag op het publieke scherm"
         >
-          <div class="stage-top">
-            <span class="tag" id="stageEyebrow">Vraag</span>
-            <span id="stageMeta" class="stage-meta"></span>
-          </div>
+          <span id="stageNumber" class="stage-number"></span>
           <div id="stageMedia" class="stage-media hidden">
             <img id="stageBackdrop" class="stage-backdrop" alt="" aria-hidden="true" /><img id="stageImage" alt="" />
           </div>
-          <h2 id="stagePrompt"></h2>
-          <p id="stagePromptAlt" class="stage-prompt-alt hidden"></p>
-          <p id="stageFooter" class="stage-footer"></p>
+          <div class="stage-copy">
+            <h2 id="stagePrompt"></h2>
+            <p id="stagePromptAlt" class="stage-prompt-alt hidden"></p>
+            <ol id="stageOptions" class="stage-options hidden"></ol>
+            <div id="stageAnswer" class="stage-answer hidden">
+              <p id="stageAnswerText"></p>
+              <p id="stageAnswerAlt" class="stage-prompt-alt hidden"></p>
+            </div>
+          </div>
         </section>
         <p class="hint">
           Zo toont het publieke scherm deze vraag. Kies hierboven een ander sjabloon om te vergelijken; de vraag zelf

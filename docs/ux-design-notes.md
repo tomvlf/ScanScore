@@ -5,8 +5,7 @@
 De quizmaster ziet tijdens het spel een rustige "live console": actieve vraag,
 camera en scanbevestiging in beeld, met bedieningsknoppen binnen duimbereik.
 Beheer (deelnemers, quizzen, instellingen) zit in eigen, kalmere pagina's.
-Het publieke scherm is een warm donkere stage waarop het klassement onder een
-amber spotlight staat.
+Het publieke scherm is een donkere stage die óf de vraag óf de punten toont.
 
 ## Visuele richting
 
@@ -20,8 +19,10 @@ amber spotlight staat.
   wordt per apparaat bewaard (`localStorage`) en door `public/theme.js` in `<head>` vóór de eerste render op
   `<html data-theme="…">` gezet. De thema's zijn pure `html[data-theme='…']`-overrides van de primitieve
   tokens in `public/css/01-tokens.css`, dus alle componenten verkitualen mee. Het publieke scherm is niet gethematiseerd.
-- **Publiek scherm:** warm near-black (`#0e0c08`) met amber spotlight-gloed,
-  gouden podiumkaart voor plaats 1 en vervaagde backdrop bij "Vraag + beeld".
+- **Publiek scherm:** warm near-black (`#0e0c08`) met één ding tegelijk: de
+  ruimtenaam, de vraag of de punten. Geen kopbalk, keuzelijsten, labels, balken of
+  voettekst. Goud is voorbehouden aan de koploper en het juiste antwoord. Alles
+  schaalt mee met het scherm (`--u`, `--stage-fit` en `--rows`) en niets scrolt.
 - **Typografie:** zelf-gehoste variable fonts (CSP `style-src 'self'` staat geen
   CDN toe): _Bricolage Grotesque_ voor display (koppen, merk, grote punten) en
   _Inter_ voor UI; koppen in de host-app zijn fors en bovenkast. Cijfers in

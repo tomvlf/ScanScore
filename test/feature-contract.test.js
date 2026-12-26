@@ -378,16 +378,18 @@ test('presentation surfaces expose podium, confirmation and display tools', () =
   ])
     has(html, x);
   for (const x of [
-    'id="podium"',
+    'id="title"',
     'id="fullscreen"',
-    'id="boardEmpty"',
-    'id="footerInfo"',
-    'id="boardHeadline"',
-    'id="stageFooter"',
+    'id="standings"',
+    'id="stageNumber"',
+    'id="stageOptions"',
     'id="stageBackdrop"'
   ])
     has(board, x);
-  for (const x of ['.score-meter', '.board.mode-question', '.stage-backdrop']) has(css, x);
+  // The big screen shows the question or the points, and nothing to operate.
+  for (const x of ['<header', '<select', '<footer', 'id="podium"', 'live-chip'])
+    assert.ok(!board.includes(x), `the public screen has no ${x}`);
+  for (const x of ['.score-meter', '.standings', '.stage-backdrop']) has(css, x);
 });
 
 /* Schema and operations contract, kept until the Docker-based suites can
