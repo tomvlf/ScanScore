@@ -30,6 +30,8 @@
     <link rel="stylesheet" href="/css/17-display.css" />
     <script defer src="/scores.js"></script>
     <script defer src="/session.js"></script>
+    <script defer src="/vendor/qrcode.js"></script>
+    <script defer src="/screen-code.js"></script>
     <script defer src="/scoreboard.js"></script>
   </head>
   <body class="displaybody">
@@ -49,28 +51,42 @@
     <main class="display-main">
       <form id="auth" class="displayauth hidden">
         <h1>Groot scherm koppelen</h1>
-        <p>
-          De quizmaster tikt op de naam van de ruimte, kiest <strong>Groot scherm</strong> en dan
-          <strong>Toon koppelcode</strong>. De code werkt één keer en blijft 10 minuten geldig.
-        </p>
-        <label class="field">
-          <span>Koppelcode</span>
-          <span class="input-wrap">
-            <svg class="icon" aria-hidden="true"><use href="#i-tv" /></svg>
-            <input
-              id="pairCode"
-              maxlength="8"
-              required
-              autocomplete="off"
-              autocapitalize="characters"
-              spellcheck="false"
-            />
-          </span>
-        </label>
         <p id="authMessage" class="form-note hidden" role="status"></p>
-        <button id="connect" class="primary" type="submit">
-          <svg class="icon" aria-hidden="true"><use href="#i-arrow" /></svg>Scherm koppelen
-        </button>
+        <div id="screenCode" class="screen-code hidden">
+          <div id="screenQr" class="screen-qr" role="img" aria-label="QR-code om dit scherm te koppelen"></div>
+          <div>
+            <ol>
+              <li>Open de spelbediening op je telefoon.</li>
+              <li>Tik bij <strong>Groot scherm</strong> op <strong>Verbinden</strong>.</li>
+              <li>Scan deze code.</li>
+            </ol>
+            <p id="screenCodeText" class="screen-code-text"></p>
+          </div>
+        </div>
+        <details id="typeCode">
+          <summary>Liever een code typen?</summary>
+          <p>
+            Kies op je telefoon bij <strong>Groot scherm</strong> voor <strong>Toon koppelcode</strong> en vul die code
+            hier in.
+          </p>
+          <label class="field">
+            <span>Koppelcode</span>
+            <span class="input-wrap">
+              <svg class="icon" aria-hidden="true"><use href="#i-tv" /></svg>
+              <input
+                id="pairCode"
+                maxlength="8"
+                required
+                autocomplete="off"
+                autocapitalize="characters"
+                spellcheck="false"
+              />
+            </span>
+          </label>
+          <button id="connect" class="primary" type="submit">
+            <svg class="icon" aria-hidden="true"><use href="#i-arrow" /></svg>Scherm koppelen
+          </button>
+        </details>
         <p>Bedien je zelf het spel? <a href="/">Ga naar aanmelden</a></p>
       </form>
 

@@ -55,7 +55,11 @@ Het grote scherm is een donkere stage die óf de vraag óf de punten toont.
   instellingen en afmelden zitten achter de ruimtenaam (`#roomMenu`).
 - **Groot scherm verbinden:** één venster (`#screenDialog`) voor dit toestel en voor een
   ander toestel. De server meldt de bediening hoeveel schermen verbonden zijn
-  (`lib/ws/presence.js`); het venster sluit zodra er een bijkomt.
+  (`lib/ws/presence.js`); het venster sluit zodra er een bijkomt. De tv toont een
+  QR-code (`public/screen-code.js`) en de telefoon scant die, want typen op een tv is
+  lastig. De telefoon vraagt altijd om bevestiging en toont daarbij de code. De scanner
+  leest op 1280 px, zodat een code ook van op afstand leesbaar is. Een koppelcode
+  typen kan nog, maar staat ingeklapt.
 - **Spelen:** tijdens een spel vult de
   console het scherm en verdwijnt de navigatie: vraag met het juiste antwoord,
   camera, winnaars en één rode knop onderaan. De knop volgt uit de serverstatus
@@ -86,7 +90,8 @@ op mobiel, bottom-nav op ≤ 650px.
 
 ## Integratie
 
-De WebSocket- en HTTP-contracten zijn ongewijzigd, op één bericht na: de bediening
+De WebSocket- en HTTP-contracten zijn ongewijzigd, op twee zaken na: drie routes onder
+`/api/display/requests` koppelen een scherm via zijn QR-code, en de bediening
 krijgt `{type:'screens', connected}` als een groot scherm komt of gaat. `public/index.html`,
 `public/css/` (gesplitst in geordende bestanden), `public/app.js`, `public/theme.js`, `public/scoreboard.html`,
 `public/scoreboard.js` en `public/scores.js` vormen samen de interface. Enige

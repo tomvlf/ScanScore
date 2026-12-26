@@ -25,3 +25,7 @@ $$('.game-menu').forEach(menu => {
     if (event.target === menu || event.target.closest?.('[data-close-dialog]')) menu.close();
   };
 });
+
+/* The QR code of a big screen, opened as a link. */
+takeScreenLink();
+globalThis.addEventListener?.('hashchange', takeScreenLink);

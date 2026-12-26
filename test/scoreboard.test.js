@@ -223,6 +223,8 @@ async function scoreboard({
     location,
     WebSocket,
     fetch: async (url, options) => {
+      // The QR code of an unpaired screen has its own tests.
+      if (url.startsWith('/api/display/requests')) return { status: 503, ok: false };
       assert.ok(url.startsWith('/api/session') || url.startsWith('/api/display/pair'));
       requests.push({ url, ...options });
       // Only a browser with a host session may issue a code.

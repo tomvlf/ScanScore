@@ -23,5 +23,10 @@
   "screen tools appear only while the device is in use",
   "hosts hear how many big screens are connected; other rooms and the screens themselves do not",
   "the connect dialog closes when a big screen arrives",
-  "the console says when no big screen is connected"
+  "the console says when no big screen is connected",
+  "an unpaired screen shows a QR code that a signed-in host scans and confirms",
+  "the code alone gives no session: that takes the secret only the screen knows",
+  "an approved screen gets one read-only session within a minute; password rotation and log out everywhere cancel it",
+  "the QR code also works as a link, always with a confirmation",
+  "typing a code still works, also when no QR code can be shown"
 ]

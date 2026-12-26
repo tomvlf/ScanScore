@@ -152,8 +152,9 @@ function page(html) {
     answer,
     clock,
     listeners,
-    // Reconnect waits only; the toast uses a 2600 ms timer.
-    waits: () => [...timers.values()].map(timer => timer.ms).filter(ms => ms !== 2600),
+    // Reconnect waits only: not the 2600 ms of a toast or the 3000 ms in which an
+    // unpaired screen asks whether its code was approved.
+    waits: () => [...timers.values()].map(timer => timer.ms).filter(ms => ms !== 2600 && ms !== 3000),
     async elapse() {
       for (const [id, timer] of [...timers]) {
         if (timer.ms === 2600) continue;

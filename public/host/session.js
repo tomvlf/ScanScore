@@ -25,7 +25,7 @@ function showLogin(label, message) {
   $('#mobileNav').classList.add('hidden');
   $('#openRoomMenu').classList.add('hidden');
   $$('dialog').forEach(dialog => dialog.close?.());
-  if (scanner || pairScanner)
+  if (scanner || pairScanner || screenScanner)
     cameraAction(stopCameras).catch(error => feedback('error', 'Camera kon niet stoppen', cameraError(error)));
   showAuthView('login');
   loginMessage(message);
@@ -62,6 +62,7 @@ async function connect(name = $('#roomName').value.trim(), password = $('#secret
         status('Live', true);
         rememberRoom(state.title);
         render();
+        offerScreen();
         feedback(
           'ready',
           canScore() ? 'Klaar om winnaars te scannen' : 'Start eerst een spel',

@@ -9,6 +9,9 @@
   flex-direction: column;
   gap: 12px;
   padding: 24px;
+  background: var(--card);
+  border: 2px solid var(--border);
+  border-radius: var(--radius-lg);
 }
 .confirm-card h2 {
   font-size: 21px;
@@ -19,7 +22,9 @@
   font-size: 14px;
 }
 .confirm-actions {
+  display: flex;
   justify-content: flex-end;
+  gap: 14px;
   margin-top: 6px;
 }
 .confirm-actions button {
@@ -30,6 +35,10 @@
   background: var(--card);
   font-weight: 700;
   box-shadow: var(--shadow-btn);
+}
+.confirm-actions .primary {
+  background: var(--accent);
+  color: var(--on-accent);
 }
 .confirm-actions .danger-ghost {
   box-shadow: none;

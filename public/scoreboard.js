@@ -128,11 +128,14 @@ roomSession.role = 'display';
 
 const displayReconnect = roomSession.reconnector('display', {
   connect: session => connect(session),
-  expired: () => showPairing('De koppeling is verlopen. Koppel het scherm opnieuw met een nieuwe code.')
+  expired: () => showPairing('De koppeling is verlopen. Koppel het scherm opnieuw.')
 });
 
-function showPairing(message = '') {
+/* Without a server there is no code to show yet: the reconnector comes back. */
+function showPairing(message = '', offline = false) {
   state = null;
+  if (offline) stopScreenCode();
+  else startScreenCode();
   stopStandings();
   setStatus('Offline');
   $('#auth').classList.remove('hidden');
@@ -151,6 +154,7 @@ async function connect(resume = false) {
       displayReconnect.cancel();
       socketTicket = session.socketTicket;
     } else if (typeof resume === 'object') socketTicket = resume.socketTicket;
+    stopScreenCode();
     $('#pairCode').value = '';
     $('#authMessage').textContent = '';
     $('#authMessage').classList.add('hidden');
@@ -172,13 +176,12 @@ async function connect(resume = false) {
     };
     socket.onclose = event => {
       if (ws !== socket) return;
-      if (event.code === 4401)
-        return showPairing('De koppeling is verlopen. Koppel het scherm opnieuw met een nieuwe code.');
+      if (event.code === 4401) return showPairing('De koppeling is verlopen. Koppel het scherm opnieuw.');
       if (event.code === 4403) return showPairing('De koppeling kon niet worden bevestigd. Probeer opnieuw.');
       // Any other close is a dropped connection: keep the last scores on the big
       // screen and reconnect.
       if (state) setStatus('Verbinding verbroken. Er wordt automatisch opnieuw verbonden.', true);
-      else showPairing('Geen verbinding met de server. Er wordt automatisch opnieuw geprobeerd.');
+      else showPairing('Geen verbinding met de server. Er wordt automatisch opnieuw geprobeerd.', true);
       displayReconnect.lost();
     };
   } catch (error) {
@@ -212,7 +215,7 @@ async function boot() {
     if (session) return await connect(session);
     showPairing();
   } catch (error) {
-    showPairing('De koppeling wordt automatisch opnieuw geprobeerd. ' + error.message);
+    showPairing('De koppeling wordt automatisch opnieuw geprobeerd. ' + error.message, true);
     displayReconnect.lost();
   }
 }

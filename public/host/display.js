@@ -45,10 +45,54 @@ function screensChanged(connected) {
   const arrived = bigScreens !== null && connected > bigScreens;
   bigScreens = connected;
   render();
-  if (arrived && $('#screenDialog').open) {
-    $('#screenDialog').close();
-    toast('Het grote scherm is verbonden.');
+  if (!arrived || !(screenExpected || $('#screenDialog').open)) return;
+  screenExpected = false;
+  if ($('#screenDialog').open) $('#screenDialog').close();
+  toast('Het grote scherm is verbonden.');
+}
+
+/* A big screen that wants to be paired shows a link to this app with its code
+   after the #. The host scans it here, or with the camera app of the phone. */
+let screenExpected = false,
+  linkedScreen = null;
+
+function screenCodeIn(text) {
+  return /\/#koppel=([A-HJKMNP-Z2-9]{8})$/.exec(String(text))?.[1] || null;
+}
+
+/* Never without asking: a link or a photo of a code could come from anyone. */
+async function approveScreen(code) {
+  if ($('#confirmDialog').open) return;
+  const sure = await ask(
+    'Dit scherm koppelen?',
+    `Staat de code ${code.slice(0, 4)} ${code.slice(4)} op je grote scherm? Dan toont het de vragen en de stand van “${state?.title || 'deze ruimte'}”.`,
+    'Koppelen',
+    true
+  );
+  if (!sure) return;
+  try {
+    await roomSession.approveScreen(code);
+    screenExpected = true;
+    toast('Gelukt. Het scherm wordt verbonden…');
+  } catch (error) {
+    toast(error.message);
   }
+}
+
+/* The link was opened in this browser: ask as soon as a host is signed in. */
+function takeScreenLink() {
+  const code = screenCodeIn('/' + ((typeof location !== 'undefined' && location.hash) || ''));
+  if (!code) return;
+  history.replaceState(null, '', location.pathname);
+  linkedScreen = code;
+  if (state) offerScreen();
+  else loginMessage('Meld je aan om het grote scherm te koppelen.');
+}
+
+function offerScreen() {
+  const code = linkedScreen;
+  linkedScreen = null;
+  if (code) return approveScreen(code);
 }
 
 function openScreens() {
@@ -56,6 +100,8 @@ function openScreens() {
   // A code works once, so an old one must not wait here.
   $('#pairCodeBox').classList.add('hidden');
   $('#pairScreenHint').classList.add('hidden');
+  $('#typeScreenCode').open = false;
+  $('#scanScreenStatus').classList.add('hidden');
   $('#screenDialog').showModal?.();
 }
 $$('[data-open-screens]').forEach(button => (button.onclick = openScreens));

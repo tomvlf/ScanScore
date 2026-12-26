@@ -92,6 +92,7 @@ function host(changes = {}) {
     messages,
     document: context.document,
     run: code => vm.runInContext(code, context),
+    set: values => Object.assign(context, values),
     get game() {
       return state.game;
     },

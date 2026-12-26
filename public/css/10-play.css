@@ -528,6 +528,41 @@ body.playing .console {
   min-height: 44px;
   justify-content: center;
 }
+/* The reader is laid out at three times its visible size and scaled down. */
+.screen-view {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 1;
+  min-height: 200px;
+  border-radius: var(--radius-lg);
+  background: var(--reader-bg);
+}
+#screenReader {
+  position: absolute !important;
+  top: 50%;
+  left: 0;
+  width: 300%;
+  border: none !important;
+  transform: scale(0.33334) translateY(-50%);
+  transform-origin: 0 0;
+}
+#screenReader video {
+  display: block;
+  width: 100% !important;
+  height: auto;
+}
+#screenReader [id^='html5-qrcode-anchor'] {
+  display: none !important;
+}
+.game-menu details > * + * {
+  margin-top: 10px;
+}
+.game-menu summary {
+  min-height: 44px;
+  line-height: 44px;
+  color: var(--text-muted);
+  cursor: pointer;
+}
 .game-menu-pages .wide {
   grid-column: 1 / -1;
 }

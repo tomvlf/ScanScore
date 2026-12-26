@@ -167,12 +167,13 @@ function renderScoreViews() {
 
 /* ---------- Shared confirm dialog (used by every lane) ---------- */
 
-function ask(title, text, label = 'Verwijderen') {
+function ask(title, text, label = 'Verwijderen', harmless = false) {
   const dialog = $('#confirmDialog');
   if (!dialog?.showModal) return Promise.resolve(confirm(text));
   $('#confirmTitle').textContent = title;
   $('#confirmText').textContent = text;
   $('#confirmOk').textContent = label;
+  $('#confirmOk').className = harmless ? 'primary' : 'danger-ghost';
   dialog.returnValue = 'cancel';
   dialog.showModal();
   return new Promise(resolve => {

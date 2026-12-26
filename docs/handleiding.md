@@ -89,10 +89,13 @@ Maak een back-up met `./scripts/backup.sh`; de dump wordt versleuteld met `BACKU
 De spelbediening meldt je aan met de ruimtenaam en het wachtwoord van de
 ruimte. Op hetzelfde toestel open je het grote scherm vanaf het
 startscherm met **Verbinden** en dan **Groot scherm openen**; dat koppelt zichzelf.
-Een ander toestel gebruikt een eenmalige **koppelcode**: kies in datzelfde venster
-**Toon koppelcode** en voer de getoonde code van 8 tekens in op het andere toestel. De code
-is 10 minuten geldig en kan maar één keer worden gebruikt; een nieuwe code vraag
-je eenvoudig opnieuw aan. Een intrekbare `Secure`, `HttpOnly`-cookie bewaart de
+Een ander toestel toont op `/scoreboard.html` een QR-code: kies in datzelfde venster
+**Scan de code op het scherm**, scan de tv en bevestig met **Koppelen**. De QR-code alleen
+geeft geen toegang: enkel het scherm dat hem aanvroeg krijgt de sessie, en pas nadat een
+aangemelde quizmaster bevestigt. Bevestig dus alleen een code die je op je eigen scherm
+ziet. Zonder camera gebruik je een **koppelcode** van 8 tekens (**Geen camera? Gebruik een
+koppelcode**), die je op het andere toestel intypt. Beide codes zijn 10 minuten geldig en
+werken één keer. Een intrekbare `Secure`, `HttpOnly`-cookie bewaart de
 aanmelding maximaal 24 uur. Na de login gebruikt de WebSocket alleen een
 rolgebonden, eenmalige ticket met een geldigheid van 30 seconden; wachtwoorden
 en koppelcodes gaan nooit via de WebSocket. In productie is de cookie

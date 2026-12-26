@@ -53,6 +53,39 @@ const roomSession = {
     if (!response.ok) throw Error('Koppelen kon niet worden verwerkt. Probeer opnieuw.');
     return response.json();
   },
+  /* Pairing by scanning the screen, see public/screen-code.js. */
+  post(url, body) {
+    return fetch(url, {
+      method: 'POST',
+      credentials: 'same-origin',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify(body)
+    });
+  },
+  async screenRequest() {
+    const response = await this.post('/api/display/requests', {});
+    if (!response.ok) throw Error('screen_request_failed');
+    return response.json();
+  },
+  /* A session once approved, { waiting: true } before that, and null when the
+     request no longer exists. */
+  async screenClaim(secret) {
+    const response = await this.post('/api/display/requests/claim', { secret });
+    if (response.status === 403) return null;
+    if (!response.ok) throw Error('screen_claim_failed');
+    return response.json();
+  },
+  async approveScreen(code) {
+    const response = await this.post('/api/display/requests/approve', { code });
+    if (response.ok) return;
+    throw Error(
+      {
+        401: 'Je aanmelding is verlopen. Meld je opnieuw aan.',
+        403: 'Deze code is verlopen of al gebruikt. Scan de code die nu op het scherm staat.',
+        429: 'Te veel pogingen. Probeer het later opnieuw.'
+      }[response.status] || 'Koppelen kon niet worden verwerkt. Probeer opnieuw.'
+    );
+  },
   /* The big screen on the host's own device: the host session of this browser
      issues a code and the screen uses it at once. Null when no host is signed
      in here. */

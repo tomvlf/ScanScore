@@ -101,6 +101,15 @@ CREATE TABLE display_pairings(
 );
 CREATE INDEX display_pairings_expiry ON display_pairings(expires_at);
 
+CREATE TABLE display_requests(
+ code_hash bytea PRIMARY KEY,
+ claim_hash bytea NOT NULL UNIQUE,
+ room_id uuid REFERENCES rooms ON DELETE CASCADE,
+ expires_at timestamptz NOT NULL,
+ created_at timestamptz NOT NULL DEFAULT clock_timestamp()
+);
+CREATE INDEX display_requests_expiry ON display_requests(expires_at);
+
 CREATE TABLE audit_events(
  id bigserial PRIMARY KEY,
  room_id uuid REFERENCES rooms ON DELETE SET NULL,
@@ -225,6 +234,8 @@ GRANT SELECT,INSERT,UPDATE,DELETE ON host_sessions TO scanscore_runtime;
 GRANT SELECT,INSERT,DELETE ON socket_tickets TO scanscore_runtime;
 GRANT SELECT,INSERT,UPDATE,DELETE ON login_attempts TO scanscore_runtime;
 GRANT SELECT,INSERT,DELETE ON display_pairings TO scanscore_runtime;
+GRANT SELECT,INSERT,DELETE ON display_requests TO scanscore_runtime;
+GRANT UPDATE(room_id,expires_at) ON display_requests TO scanscore_runtime;
 GRANT INSERT ON audit_events TO scanscore_runtime;
 GRANT SELECT,INSERT,UPDATE,DELETE ON quiz_images TO scanscore_runtime;
 GRANT SELECT,INSERT,UPDATE,DELETE ON quizzes TO scanscore_runtime;
