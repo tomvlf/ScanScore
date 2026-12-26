@@ -1,0 +1,114 @@
+diff --git a/compose.yml b/compose.yml
+index f141ac7..c873109 100644
+--- a/compose.yml
++++ b/compose.yml
+@@ -1,7 +1,7 @@
+ name: scanscore
+ services:
+   db:
+-    image: postgres:19-alpine
++    image: postgres:17-alpine
+     restart: unless-stopped
+     environment:
+       POSTGRES_DB: scanscore
+@@ -11,10 +11,10 @@ services:
+       POSTGRES_INITDB_ARGS: --auth-host=scram-sha-256 --auth-local=scram-sha-256
+     volumes:
+       - pgdata_v2:/var/lib/postgresql/data
+-      - ./postgres-init:/docker-entrypoint-initdb.d:ro
++      - ./postgres-init:/docker-entrypoint-initdb.d:ro,z
+     networks: [backend]
+     healthcheck:
+-      test: ["CMD-SHELL", "pg_isready -U scanscore_owner -d scanscore"]
++      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U scanscore_owner -d scanscore"]
+       interval: 10s
+       timeout: 5s
+       retries: 12
+@@ -27,7 +27,7 @@ services:
+     cap_add: [CHOWN, DAC_OVERRIDE, FOWNER, SETGID, SETUID]
+ 
+   schema-upgrade:
+-    image: postgres:19-alpine
++    image: postgres:17-alpine
+     depends_on:
+       db: {condition: service_healthy}
+     environment:
+@@ -37,7 +37,7 @@ services:
+       PGUSER: scanscore_owner
+       PGPASSWORD: ${DB_OWNER_PASSWORD:?Set DB_OWNER_PASSWORD in .env}
+     volumes:
+-      - ./scripts/schema-upgrades:/schema:ro
++      - ./scripts/schema-upgrades:/schema:ro,z
+     entrypoint: ["sh", "-c"]
+     command:
+       - |
+@@ -67,7 +67,7 @@ services:
+       TRUST_PROXY_HOPS: "${TRUST_PROXY_HOPS:-1}"
+       DB_POOL_MAX: "10"
+     networks: [backend]
+-    ports: ["127.0.0.1:8088:8080"]
++    ports: ["127.0.0.1:${APP_PORT:-8088}:8080"]
+     healthcheck:
+       test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8080/readyz"]
+       interval: 15s
+@@ -84,6 +84,7 @@ services:
+     build: .
+     profiles: [test]
+     command: ["node", "test/functional-e2e.js"]
++    volumes: ["./test:/app/test:ro,z"]
+     depends_on:
+       app: {condition: service_healthy}
+     environment:
+@@ -99,6 +100,7 @@ services:
+     build: .
+     profiles: [test]
+     command: ["node", "test/runtime-privileges.js"]
++    volumes: ["./test:/app/test:ro,z"]
+     depends_on:
+       db: {condition: service_healthy}
+     environment:
+diff --git a/lib/httpApi.js b/lib/httpApi.js
+index db3402e..4ea7a12 100644
+--- a/lib/httpApi.js
++++ b/lib/httpApi.js
+@@ -189,7 +189,7 @@ function createHttpApi(ctx) {
+ 
+   async function imageGet(req, res) {
+     sec.sec(res);
+-    if (!config.origins.includes(req.headers.origin)) {
++    if (req.headers.origin !== undefined && !config.origins.includes(req.headers.origin)) {
+       res.writeHead(403);
+       res.end('{"error":"origin_denied"}');
+       return;
+@@ -441,7 +441,7 @@ function createHttpApi(ctx) {
+ 
+   async function quizExport(req, res, reqId, quizId) {
+     sec.sec(res);
+-    if (!config.origins.includes(req.headers.origin)) {
++    if (req.headers.origin !== undefined && !config.origins.includes(req.headers.origin)) {
+       res.writeHead(403);
+       res.end('{"error":"origin_denied"}');
+       return;
+diff --git a/lib/ws.js b/lib/ws.js
+index 0f1cd8f..38db90c 100644
+--- a/lib/ws.js
++++ b/lib/ws.js
+@@ -359,10 +359,17 @@ function createWs(ctx) {
+ 
+   function handleUpgrade(req, sock, head) {
+     const client = sec.ip(req);
++    let route = null;
++    try {
++      route = new URL(req.url, 'http://x').pathname;
++    } catch {
++      /* malformed request target: rejected below */
++    }
++    sock.on('error', () => {});
+     if (
+       !config.origins.includes(req.headers.origin) ||
+       sec.limited(sec.connections, client, 8, 60000) ||
+-      new URL(req.url, 'http://x').pathname !== '/ws'
++      route !== '/ws'
+     ) {
+       sock.write('HTTP/1.1 403 Forbidden\r\n\r\n');
+       return sock.destroy();
