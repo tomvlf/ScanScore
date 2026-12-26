@@ -1,8 +1,9 @@
 'use strict';
 
 /* Premade quiz: the content shipped in premade/ is validated when loaded and
-   seeded into every new room at creation. A missing or damaged premade quiz
-   never blocks room creation (the seed runs in a savepoint). */
+   delivered to every room exactly once: new rooms at creation, older rooms at
+   their next host login. A missing or damaged premade quiz never blocks room
+   creation or login (the seed runs in a savepoint). */
 
 const test = require('node:test'),
   assert = require('node:assert/strict'),
@@ -270,4 +271,161 @@ test('room creation seeds the premade quiz when built without a rootDir dep (as 
   assert.equal(res.statusCode, 201);
   assert.equal(inserted.quizzes.length, 1, 'the premade quiz is seeded without an explicit rootDir');
   assert.ok(inserted.questions.length >= 60);
+});
+
+/* An existing room with a saved browser session. The fake models the room
+   marker, the row lock (FOR UPDATE until COMMIT/ROLLBACK) and savepoints. */
+function existingRoomApp({ seeded = false, titles = [], failOnQuizInsert = false } = {}) {
+  const db = { seeded, titles: [...titles], images: [], questions: [], audits: [], tickets: 0, queries: [] };
+  const lock = { held: false, waiters: [] };
+  const controls = { failOnQuizInsert };
+  class Pool {
+    on() {}
+    async connect() {
+      let holding = false,
+        snapshot = null;
+      return {
+        async query(sql, values = []) {
+          db.queries.push(sql);
+          if (sql.includes('FROM host_sessions s JOIN rooms'))
+            return {
+              rows: [{ id: 'room-1', slug: 'room-1', title: 'Oud', session_id: 's-1', premade_seeded: db.seeded }],
+              rowCount: 1
+            };
+          if (sql.startsWith('SELECT premade_seeded FROM rooms') && sql.includes('FOR UPDATE')) {
+            while (lock.held) await new Promise(resolve => lock.waiters.push(resolve));
+            lock.held = holding = true;
+            return { rows: [{ premade_seeded: db.seeded }], rowCount: 1 };
+          }
+          if (sql === 'COMMIT' || sql === 'ROLLBACK') {
+            if (holding) {
+              lock.held = holding = false;
+              lock.waiters.splice(0).forEach(wake => wake());
+            }
+            return { rows: [], rowCount: 0 };
+          }
+          if (sql.startsWith('SAVEPOINT'))
+            snapshot = [db.titles.length, db.images.length, db.questions.length, db.audits.length];
+          if (sql.startsWith('ROLLBACK TO'))
+            ['titles', 'images', 'questions', 'audits'].forEach((key, i) => (db[key].length = snapshot[i]));
+          if (sql.startsWith('SELECT lower(btrim(title))'))
+            return { rows: db.titles.map(t => ({ t: t.toLowerCase() })), rowCount: db.titles.length };
+          if (sql.startsWith('INSERT INTO quizzes')) {
+            if (controls.failOnQuizInsert) throw Object.assign(Error('boom'), { code: '22023' });
+            db.titles.push(values[1]);
+            return { rows: [{ id: 'quiz-1' }], rowCount: 1 };
+          }
+          if (sql.startsWith('INSERT INTO quiz_images')) {
+            db.images.push(sql);
+            return { rows: [{ id: 'img-' + db.images.length }], rowCount: 1 };
+          }
+          if (sql.startsWith('INSERT INTO quiz_questions')) db.questions.push(values);
+          if (sql.startsWith('INSERT INTO audit_events')) db.audits.push(values[3]);
+          if (sql.startsWith('INSERT INTO socket_tickets')) db.tickets++;
+          if (sql.startsWith('UPDATE rooms SET premade_seeded=true')) db.seeded = true;
+          return { rows: [], rowCount: 1 };
+        },
+        release() {}
+      };
+    }
+  }
+  return { ...buildApp({ Pool }), db, controls };
+}
+
+async function resumeSession(app, role = 'host') {
+  const req = new EventEmitter();
+  Object.assign(req, {
+    method: 'GET',
+    url: '/api/session?role=' + role,
+    headers: { origin: 'http://localhost:8080', cookie: 'scorescan_session=' + 'a'.repeat(43) },
+    socket: { remoteAddress: 'test-client' }
+  });
+  const res = {
+    statusCode: 200,
+    setHeader() {},
+    writeHead(status) {
+      this.statusCode = status;
+    },
+    end(body = '') {
+      this.body = JSON.parse(body);
+    }
+  };
+  await app.handle(req, res);
+  return res;
+}
+
+test('an existing room receives the premade quiz once, before the host gets a ticket', async () => {
+  const app = existingRoomApp({ titles: ['Eigen quiz'] });
+  const res = await resumeSession(app);
+  assert.equal(res.statusCode, 200);
+  assert.ok(res.body.socketTicket);
+  const quiz = loadPremadeQuiz(ROOT);
+  assert.deepEqual(app.db.titles, ['Eigen quiz', 'Trivia Time']);
+  assert.equal(app.db.questions.length, quiz.questions.length);
+  assert.equal(app.db.questions[0][3], quiz.questions[0].answer, 'answers are delivered too');
+  assert.ok(
+    app.db.images.every(sql => sql.includes('premade') && sql.includes('true')),
+    'shipped images are marked so they stay out of the quota'
+  );
+  assert.equal(app.db.seeded, true);
+  assert.ok(
+    app.db.queries.lastIndexOf('COMMIT') < app.db.queries.findIndex(q => q.startsWith('INSERT INTO socket_tickets')),
+    'the quiz is committed before the first state snapshot can be requested'
+  );
+
+  app.db.titles = ['Eigen quiz'];
+  await resumeSession(app);
+  assert.deepEqual(app.db.titles, ['Eigen quiz'], 'a deleted premade quiz does not come back');
+});
+
+test('parallel logins seed an existing room only once', async () => {
+  const app = existingRoomApp();
+  const results = await Promise.all([resumeSession(app), resumeSession(app), resumeSession(app)]);
+  assert.ok(results.every(res => res.statusCode === 200));
+  assert.deepEqual(app.db.titles, ['Trivia Time']);
+  assert.equal(app.db.tickets, 3);
+});
+
+test('an own quiz with the same title is kept next to the premade quiz', async () => {
+  const app = existingRoomApp({ titles: ['trivia time'] });
+  await resumeSession(app);
+  assert.deepEqual(app.db.titles, ['trivia time', 'Trivia Time (kopie 2)']);
+});
+
+test('a failing seed never blocks the login and is retried at the next one', async () => {
+  const app = existingRoomApp({ failOnQuizInsert: true });
+  assert.equal((await resumeSession(app)).statusCode, 200);
+  assert.deepEqual([app.db.titles.length, app.db.seeded, app.db.tickets], [0, false, 1]);
+  app.controls.failOnQuizInsert = false;
+  await resumeSession(app);
+  assert.deepEqual([app.db.titles, app.db.seeded], [['Trivia Time'], true]);
+});
+
+test('display sessions and already seeded rooms do not trigger a seed', async () => {
+  const display = existingRoomApp();
+  await resumeSession(display, 'display');
+  assert.deepEqual([display.db.titles.length, display.db.seeded], [0, false]);
+  const seeded = existingRoomApp({ seeded: true });
+  await resumeSession(seeded);
+  assert.deepEqual(seeded.db.titles, []);
+  assert.ok(!seeded.db.queries.includes('BEGIN'), 'no extra transaction for seeded rooms');
+});
+
+test('the schema and the upgrade carry the delivery marker and the quota exemption', () => {
+  const dir = path.join(ROOT, 'scripts/schema-upgrades');
+  const upgrade = fs.readFileSync(
+    path.join(
+      dir,
+      fs.readdirSync(dir).find(f => f.endsWith('-premade-quiz-delivery.sql'))
+    ),
+    'utf8'
+  );
+  const schema = fs.readFileSync(path.join(ROOT, 'postgres-init/003-schema.sql'), 'utf8');
+  for (const column of ['premade_seeded', 'premade'])
+    assert.match(upgrade, new RegExp(`ADD COLUMN IF NOT EXISTS ${column} boolean NOT NULL DEFAULT false`));
+  assert.match(schema, /premade_seeded boolean NOT NULL DEFAULT false/);
+  assert.match(schema, /premade boolean NOT NULL DEFAULT false/);
+  assert.match(upgrade, /premade_quiz_seeded/, 'rooms seeded before the marker existed are not seeded twice');
+  const store = fs.readFileSync(path.join(ROOT, 'lib/core/store.js'), 'utf8');
+  assert.match(store, /SUM\(bytes\) FILTER \(WHERE NOT premade\)/);
 });

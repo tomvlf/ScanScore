@@ -3,5 +3,6 @@
   "duplicate room rejection",
   "host login",
   "wrong host password rejection",
-  "room creation seeds the premade quiz with its pictures and answers"
+  "room creation seeds the premade quiz with its pictures and answers",
+  "existing rooms receive the premade quiz once at the next host login"
 ]

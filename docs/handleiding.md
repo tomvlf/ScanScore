@@ -42,7 +42,7 @@ een tweede taal voor een vraag, dan wordt de eerste taal getoond.
 
 Het antwoord van een vraag is alleen op het bedieningsscherm zichtbaar, bij de
 actieve vraag. Met **Toon op scoreboard** toont de quizmaster het antwoord op het
-publieke scherm, met een animatie; **Verberg op scoreboard** haal het weer weg.
+publieke scherm, met een animatie; **Verberg op scoreboard** haalt het weer weg.
 Het antwoord volgt de taalkeuze van het scherm, net als de vraag zelf.
 
 Elke nieuwe ruimte start automatisch met de premade quiz **Trivia Time**: 71
@@ -50,7 +50,9 @@ meerkeuzevragen met afbeeldingen (dieren, logo's, showbizz, algemene kennis,
 sport, lichaam en gezondheid, kunst, afkortingen), elk 10 punten. De antwoorden
 zijn net als bij zelf gemaakte quizzen alleen op het bedieningsscherm zichtbaar
 tot je ze onthult. De quiz is bewerkbaar, exporteerbaar en verwijderbaar zoals
-elke andere quiz.
+elke andere quiz. Ruimtes die al bestonden, krijgen de quiz één keer bij de
+eerstvolgende aanmelding van de quizmaster; na verwijderen komt hij niet terug.
+De meegeleverde afbeeldingen tellen niet mee voor de opslaglimiet van de ruimte.
 
 ## Spellen en punten
 Per ruimte kan één spel tegelijk actief zijn. Bij een quizsessie komen de punten
