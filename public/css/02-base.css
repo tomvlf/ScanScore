@@ -1,0 +1,100 @@
+/* ==========================================================================
+   Base
+   ========================================================================== */
+* {
+  box-sizing: border-box;
+}
+html {
+  -webkit-text-size-adjust: 100%;
+}
+body {
+  margin: 0;
+  font-family: var(--font-ui);
+  font-size: 15px;
+  line-height: 1.5;
+  background: var(--bg);
+  color: var(--text);
+}
+/* Never let a stray wide element make mobile browsers shrink the whole page:
+   clip horizontal overflow at the viewport instead of zooming out. */
+html,
+body {
+  overflow-x: clip;
+}
+h1,
+h2,
+h3,
+.disp {
+  font-family: var(--font-display);
+  font-weight: 800;
+  letter-spacing: -0.015em;
+  line-height: 1.08;
+  margin: 0;
+  overflow-wrap: break-word;
+}
+p {
+  margin: 0;
+}
+button {
+  font: inherit;
+  cursor: pointer;
+  color: inherit;
+}
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+a {
+  color: var(--accent);
+}
+img {
+  max-width: 100%;
+}
+.icon {
+  width: 18px;
+  height: 18px;
+  flex: 0 0 auto;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vertical-align: -3px;
+}
+.sprite {
+  display: none;
+}
+.hidden {
+  display: none !important;
+}
+.muted {
+  color: var(--text-muted);
+}
+.small-note {
+  font-size: 12.5px;
+}
+.skip {
+  position: absolute;
+  left: 12px;
+  top: -48px;
+  z-index: 60;
+  background: var(--accent);
+  color: var(--on-accent);
+  padding: 10px 16px;
+  border-radius: var(--btn-radius);
+  font-weight: 700;
+  transition: top 0.15s ease;
+}
+.skip:focus {
+  top: 12px;
+}
+:focus-visible {
+  outline: none;
+  box-shadow: var(--ring);
+  border-radius: var(--btn-radius);
+}
+::selection {
+  background: var(--gold-soft);
+}

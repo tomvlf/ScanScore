@@ -1,0 +1,205 @@
+/* ==========================================================================
+   Players
+   ========================================================================== */
+.players-tools {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 18px;
+}
+.search-wrap {
+  width: min(320px, 100%);
+}
+.search-wrap .icon {
+  position: absolute;
+  left: 12px;
+  color: var(--text-muted);
+}
+.search-wrap input {
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 13px 10px 38px;
+  border: 2px solid var(--border);
+  border-radius: var(--field-radius);
+  background: var(--card);
+  box-shadow: 2px 2px 0 var(--hard);
+}
+.playergrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr));
+  gap: 16px;
+}
+.playercard {
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  background: var(--card);
+  border: 2px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+}
+.playercard-main {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.playercard .avatar {
+  width: 42px;
+  height: 42px;
+  flex-basis: 42px;
+  font-size: 14px;
+  border-radius: var(--radius);
+}
+.playercard-copy {
+  min-width: 0;
+}
+.playercard-copy h3 {
+  font-size: 17px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.playercard-copy p {
+  font-size: 12px;
+  color: var(--text-muted);
+  font-weight: 600;
+}
+.scoreline {
+  margin-left: auto;
+  text-align: right;
+}
+.scoreline b {
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-variant-numeric: tabular-nums;
+}
+.scoreline small {
+  display: block;
+  font-size: 10px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: var(--text-muted);
+}
+.playercard-foot {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  border-top: 2px dashed var(--border-soft);
+  padding-top: 12px;
+}
+.kind-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--good);
+}
+.remove-player {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 7px 10px;
+  background: none;
+  border: none;
+  box-shadow: none;
+  color: var(--danger);
+  font-weight: 700;
+  font-size: 13px;
+  border-radius: var(--btn-radius);
+}
+.remove-player:hover {
+  background: var(--danger);
+  color: #fff;
+}
+.empty-state {
+  grid-column: 1 / -1;
+  text-align: center;
+  padding: 44px 20px;
+  border: 2px dashed var(--border-soft);
+  border-radius: var(--radius-lg);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  color: var(--text-muted);
+}
+.empty-state strong {
+  color: var(--text);
+  font-size: 16px;
+}
+.empty-state .primary {
+  margin-top: 8px;
+}
+
+/* add-player dialog */
+dialog {
+  border: none;
+  padding: 0;
+  background: transparent;
+  max-width: min(560px, calc(100vw - 32px));
+  width: 100%;
+}
+dialog::backdrop {
+  background: rgba(14, 12, 8, 0.55);
+}
+.add-player {
+  margin: 0;
+}
+.add-player-head {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+  margin-bottom: 16px;
+}
+.add-player-head h2 {
+  font-size: 20px;
+  text-transform: uppercase;
+}
+.add-player-head p {
+  color: var(--text-muted);
+  font-size: 13px;
+  margin-top: 3px;
+}
+.add-player-head .icon-button {
+  margin-left: auto;
+}
+.add-player-grid {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  gap: 12px;
+  align-items: end;
+}
+.pair-reader {
+  margin-top: 14px;
+  aspect-ratio: 4 / 3;
+  max-height: 44vh;
+  border: 2px dashed var(--border-soft);
+  border-radius: var(--radius);
+  background: var(--reader-bg);
+  overflow: hidden;
+  position: relative;
+}
+.pair-reader:empty::after {
+  content: 'Camera-beeld verschijnt hier';
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: #a89c82;
+  font-size: 13px;
+}
+.pair-reader video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+#pairReader [id^='html5-qrcode-anchor'] {
+  display: none !important;
+}

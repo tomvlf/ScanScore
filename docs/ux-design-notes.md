@@ -19,7 +19,7 @@ amber spotlight staat.
   plus "Automatisch", dat `prefers-color-scheme` volgt. Kiezen gebeurt onder Meer → Kleuren thema; de keuze
   wordt per apparaat bewaard (`localStorage`) en door `public/theme.js` in `<head>` vóór de eerste render op
   `<html data-theme="…">` gezet. De thema's zijn pure `html[data-theme='…']`-overrides van de primitieve
-  tokens in `app.css`, dus alle componenten verkitualen mee. Het publieke scherm is niet gethematiseerd.
+  tokens in `public/css/01-tokens.css`, dus alle componenten verkitualen mee. Het publieke scherm is niet gethematiseerd.
 - **Publiek scherm:** warm near-black (`#0e0c08`) met amber spotlight-gloed,
   gouden podiumkaart voor plaats 1 en vervaagde backdrop bij "Vraag + beeld".
 - **Typografie:** zelf-gehoste variable fonts (CSP `style-src 'self'` staat geen
@@ -30,7 +30,7 @@ amber spotlight staat.
 - **Iconen:** één inline SVG-sprite per pagina, consistente lijndikte. Geen emoji
   als icoon.
 
-## Design system (drie lagen in `public/app.css`)
+## Design system (drie lagen in `public/css/01-tokens.css`)
 
 - **Primitief:** kleurpaletten (papier/inkt/vermiljoen/goud/stage), spacing-,
   radius-, type- en motion-schalen.
@@ -75,7 +75,7 @@ op mobiel, bottom-nav op ≤ 650px.
 ## Integratie
 
 De WebSocket- en HTTP-contracten zijn ongewijzigd. `public/index.html`,
-`public/app.css`, `public/app.js`, `public/theme.js`, `public/scoreboard.html`,
+`public/css/` (gesplitst in geordende bestanden), `public/app.js`, `public/theme.js`, `public/scoreboard.html`,
 `public/scoreboard.js` en `public/scores.js` vormen samen de interface. Enige
 serverwijziging: `quiz_questions.image_id` is nullable geworden
 (`scripts/schema-upgrades/005-optional-quiz-images.sql` +

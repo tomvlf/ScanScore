@@ -10,7 +10,24 @@
     <title>Themaprototype — ScoreScan</title>
     <link rel="icon" type="image/png" href="/icons/icon-192.png" />
     <script src="/theme.js"></script>
-    <link rel="stylesheet" href="/app.css" />
+    <!-- Same ordered stylesheet list as index.html (old app.css split). -->
+    <link rel="stylesheet" href="/css/01-tokens.css" />
+    <link rel="stylesheet" href="/css/02-base.css" />
+    <link rel="stylesheet" href="/css/03-motion.css" />
+    <link rel="stylesheet" href="/css/04-header.css" />
+    <link rel="stylesheet" href="/css/05-buttons.css" />
+    <link rel="stylesheet" href="/css/06-forms.css" />
+    <link rel="stylesheet" href="/css/07-cards.css" />
+    <link rel="stylesheet" href="/css/08-login.css" />
+    <link rel="stylesheet" href="/css/09-app-shell.css" />
+    <link rel="stylesheet" href="/css/10-play.css" />
+    <link rel="stylesheet" href="/css/11-players.css" />
+    <link rel="stylesheet" href="/css/12-quizzes.css" />
+    <link rel="stylesheet" href="/css/13-scores.css" />
+    <link rel="stylesheet" href="/css/14-more.css" />
+    <link rel="stylesheet" href="/css/15-dialogs.css" />
+    <link rel="stylesheet" href="/css/16-mobile-nav.css" />
+    <link rel="stylesheet" href="/css/17-display.css" />
     <link rel="stylesheet" href="/prototype.css" />
     <script defer src="/scores.js"></script>
     <script defer src="/prototype.js"></script>
@@ -57,7 +74,7 @@
         <h1>Vijf thema's<br /><span class="hl">voor ScoreScan.</span></h1>
         <p class="lede">
           Elk thema past alleen de kleur- en schaduwtokens aan; alle componenten hierboven gebruiken het echte
-          designsystem uit <code>app.css</code>. Kies een thema om de hele pagina om te schakelen.
+          designsystem uit <code>css/</code>. Kies een thema om de hele pagina om te schakelen.
         </p>
         <div class="segmented proto-picker" id="themePicker" role="group" aria-label="Kies een thema">
           <button type="button" data-theme="poster" class="active">Poster</button>
@@ -164,8 +181,8 @@
           <h2 id="protoAboutTitle">Over deze pagina</h2>
           <p class="muted">
             Dit is een prototype op <code>/prototype.html</code>: geen room, geen data, alleen de thema's van het
-            designsystem. De themakleuren staan in <code>app.css</code> als <code>html[data-theme='…']</code>-blokken
-            die de primitieve tokens overschrijven; <code>theme.js</code>
+            designsystem. De themakleuren staan in <code>css/01-tokens.css</code> als
+            <code>html[data-theme='…']</code>-blokken die de primitieve tokens overschrijven; <code>theme.js</code>
             past de bewaarde keuze toe en koppelt de themakiezer — dezelfde code als in de echte bediening (Meer →
             Kleuren thema).
           </p>

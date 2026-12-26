@@ -5,10 +5,12 @@ const test = require('node:test'),
   fs = require('node:fs'),
   { Writable } = require('node:stream');
 const { application } = require('./helper-app.js');
+const { pageStyles } = require('./helper-scripts.js');
 
 const html = fs.readFileSync('public/index.html', 'utf8'),
   board = fs.readFileSync('public/scoreboard.html', 'utf8'),
-  css = fs.readFileSync('public/app.css', 'utf8'),
+  // All stylesheets index.html loads, concatenated in document order.
+  css = pageStyles('index.html'),
   compose = fs.readFileSync('compose.yml', 'utf8'),
   schema = fs.readFileSync('postgres-init/003-schema.sql', 'utf8');
 const has = (s, x) => assert.ok(s.includes(x), `Expected ${x}`);

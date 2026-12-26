@@ -49,8 +49,13 @@ need a generated `.env` first (`scripts/generate-secrets.sh`, then `preflight`).
   them instead of redefining local copies. `public/theme.js` is the exception:
   it loads synchronously in `<head>` (CSP forbids inline scripts) and applies
   the saved `data-theme` before first paint; the theme token overrides are
-  `html[data-theme='…']` blocks in `app.css`, switchable on the host's Meer
-  page. The public scoreboard is not themed.
+  `html[data-theme='…']` blocks in `public/css/01-tokens.css`, switchable on
+  the host's Meer page. The public scoreboard is not themed. Styles are split
+  by section into ordered files `public/css/NN-name.css`; every page loads all
+  of them in that order (their concatenation is the old `app.css`, minus the
+  blank separator lines). `public/host/` holds the empty classic-script stubs
+  the P4-2 lanes fill, in lane order with `boot.js` last; `public/app.js` still
+  holds the host controller until the lanes move code out of it (P4-3).
 - `postgres-init/` — fresh-database schema + security setup.
 - `scripts/schema-upgrades/` — idempotent `NNN-name.sql` migrations for existing
   volumes, applied by the one-shot `schema-upgrade` compose service.
