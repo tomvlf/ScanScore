@@ -30,7 +30,7 @@ async function exportQuizzes() {
     const response = await fetch('/api/quizzes/export');
     if (!response.ok)
       throw Error(response.status === 401 ? 'Je aanmelding is verlopen. Meld je opnieuw aan.' : 'Exporteren mislukt.');
-    downloadText(dispositionFilename(response, 'scanscore-quizzen.json'), await response.text());
+    downloadText(dispositionFilename(response, 'scorescan-quizzen.json'), await response.text());
     toast('Quizzen geëxporteerd.');
   } catch (error) {
     toast(error.message);
@@ -60,7 +60,7 @@ async function exportQuiz(id) {
         .replace(/[^a-z0-9]+/g, '-')
         .replace(/^-+|-+$/g, '')
         .slice(0, 40) || 'quiz';
-    downloadText(`scanscore-quiz-${slug}.json`, await response.text());
+    downloadText(`scorescan-quiz-${slug}.json`, await response.text());
     toast('Quiz geëxporteerd.');
   } catch (error) {
     toast(error.message);
