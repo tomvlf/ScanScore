@@ -443,6 +443,33 @@ function close(...clients) {
       ok();
     });
   });
+  // Pairing by scanning: the screen asks, the host approves the code, the screen
+  // claims a read-only session with its secret.
+  const pairing = async (path, body, headers = {}) => {
+    const response = await fetch(APP + '/api/display/requests' + path, {
+      method: 'POST',
+      headers: { origin: ORIGIN, 'content-type': 'application/json', ...headers },
+      body: JSON.stringify(body)
+    });
+    return { status: response.status, body: await response.json(), cookie: response.headers.get('set-cookie') || '' };
+  };
+  const screen = (await pairing('', {})).body;
+  assert.deepEqual((await pairing('/claim', { secret: screen.secret })).body, { waiting: true });
+  assert.equal((await pairing('/approve', { code: screen.code })).status, 401, 'approving needs a host session');
+  assert.equal((await pairing('/approve', { code: screen.code }, { cookie })).status, 200);
+  assert.equal((await pairing('/approve', { code: screen.code }, { cookie })).status, 403, 'a code works once');
+  const claimed = await pairing('/claim', { secret: screen.secret });
+  assert.equal(claimed.body.roomName, room);
+  assert.match(claimed.cookie, /scorescan_display=/);
+  assert.equal((await pairing('/claim', { secret: screen.secret })).status, 403, 'a session is claimed once');
+  const other = (await pairing('', {})).body,
+    screenCookie = claimed.cookie.split(';')[0];
+  assert.equal((await pairing('/approve', { code: other.code }, { cookie: screenCookie })).status, 401);
+  // Log out everywhere cancels an approval that was not claimed yet.
+  assert.equal((await pairing('/approve', { code: other.code }, { cookie })).status, 200);
+  r = await fetch(APP + '/api/session/all', { method: 'DELETE', headers: { origin: ORIGIN, cookie } });
+  assert.equal(r.status, 200);
+  assert.equal((await pairing('/claim', { secret: other.secret })).status, 403);
   const wrong = new Client('host', 'a'.repeat(16));
   await assert.rejects(wrong.open());
   close(wrong);

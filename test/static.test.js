@@ -215,8 +215,10 @@ test('a missing vendor script returns 500 and the server keeps running', async (
   try {
     const { app } = application({ Pool, rootDir: dir });
     const request = requester(app);
-    const missing = await request('/vendor/html5-qrcode.min.js');
-    assert.equal(missing.status, 500, 'a read stream error becomes a 500, not a crash');
+    for (const file of ['html5-qrcode.min.js', 'qrcode.js']) {
+      const missing = await request('/vendor/' + file);
+      assert.equal(missing.status, 500, 'a read stream error becomes a 500, not a crash');
+    }
     assert.equal((await request('/healthz')).status, 200, 'the server keeps serving');
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });

@@ -29,7 +29,11 @@ class WsClient {
     });
     if (!login.ok) throw new Error(`login as ${this.role} failed with status ${login.status}`);
     const { socketTicket } = await login.json();
-    this.ws = new WebSocket(this.baseUrl.replace(/^http/, 'ws') + '/ws', { headers: { Origin: this.baseUrl } });
+    // Its own client address, as a second device has: the server allows 8
+    // sockets per minute per address and the browser pages already need most.
+    this.ws = new WebSocket(this.baseUrl.replace(/^http/, 'ws') + '/ws', {
+      headers: { Origin: this.baseUrl, 'X-Forwarded-For': this.role === 'host' ? '192.0.2.1' : '192.0.2.2' }
+    });
     this.ws.on('message', data => this.push(JSON.parse(data.toString())));
     this.closed = new Promise(resolve => this.ws.once('close', code => resolve(code)));
     await new Promise((ok, no) => {

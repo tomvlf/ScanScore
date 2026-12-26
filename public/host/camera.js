@@ -7,10 +7,10 @@
    page) and host/session.js call into this file at runtime, after every script
    has loaded. */
 
-/* Camera state: the scoring scanner, the pairing scanner, the cards in view
-   and the serialized camera task queue. */
+/* Camera state: the scoring scanner, the player card scanner, the big screen
+   scanner, the cards in view and the serialized camera task queue. */
 
-let scanner, pairScanner;
+let scanner, pairScanner, screenScanner;
 /* When each QR code was last seen by the scoring camera. A card counts once until
    it has been out of view for CARD_GONE_MS, also across a question change. */
 const CARD_GONE_MS = 1500;
@@ -94,6 +94,13 @@ async function stopCameras() {
     pairScanner = null;
     $('#pairStatus').textContent = 'Camera gestopt.';
   }
+  if (screenScanner) {
+    await stopScanner(screenScanner);
+    screenScanner = null;
+    $('#screenView').classList.add('hidden');
+    $('#scanScreenStatus').classList.add('hidden');
+    $('#scanScreen').classList.remove('hidden');
+  }
 }
 
 /* ---------- Camera wiring ---------- */
@@ -124,6 +131,8 @@ $('#start').onclick = async () => {
           const stillInView = now - (cardsInView.get(code) ?? -Infinity) < CARD_GONE_MS;
           cardsInView.set(code, now);
           if (stillInView) return;
+          const screen = screenCodeIn(code);
+          if (screen) return approveScreen(screen);
           gameAction('scan.award', { code, idempotencyKey: crypto.randomUUID() });
         },
         () => {}
@@ -165,6 +174,10 @@ $('#pair').onclick = async () => {
         { fps: 12, qrbox: 230 },
         code => {
           if (paired) return;
+          if (screenCodeIn(code)) {
+            $('#pairStatus').textContent = 'Dit is de code van een groot scherm. Scan de kaart van de speler.';
+            return;
+          }
           paired = true;
           cameraAction(async () => {
             await stopCameras();
@@ -190,3 +203,61 @@ $('#pair').onclick = async () => {
     $('#pair').disabled = false;
   }
 };
+
+/* The QR code on a big screen that wants to be paired. */
+$('#scanScreen').onclick = async () => {
+  const status = $('#scanScreenStatus');
+  const say = text => {
+    status.textContent = text;
+    status.classList.toggle('hidden', !text);
+  };
+  $('#scanScreen').disabled = true;
+  say('Camera starten...');
+  try {
+    await cameraAction(async () => {
+      await stopCameras();
+      cameraPreflight();
+      $('#scanScreen').classList.add('hidden');
+      $('#screenView').classList.remove('hidden');
+      screenScanner = new Html5Qrcode('screenReader');
+      let found = false;
+      await screenScanner.start(
+        { facingMode: 'environment' },
+        {
+          fps: 8,
+          // The scanner reads the picture at the size of its element. That
+          // element is larger than what you see (see .screen-view), so a code on
+          // a TV across the room stays readable.
+          videoConstraints: { facingMode: 'environment', width: { ideal: 1280 }, height: { ideal: 1280 } },
+          qrbox: (width, height) => {
+            const size = Math.floor(Math.min(width, height) * 0.92);
+            return { width: size, height: size };
+          }
+        },
+        text => {
+          if (found) return;
+          const code = screenCodeIn(text);
+          if (!code) return say('Dit is geen code van een groot scherm.');
+          found = true;
+          cameraAction(stopCameras).catch(() => {});
+          approveScreen(code);
+        },
+        () => {}
+      );
+      await cameraReady(screenScanner, 'screenReader');
+      say('Richt de camera op de code op het scherm.');
+    });
+  } catch (error) {
+    // Also puts the button back when the camera never started.
+    screenScanner = null;
+    $('#screenView').classList.add('hidden');
+    $('#scanScreen').classList.remove('hidden');
+    $('#typeScreenCode').open = true;
+    say(cameraError(error));
+  } finally {
+    $('#scanScreen').disabled = false;
+  }
+};
+$('#screenDialog').addEventListener?.('close', () => {
+  if (screenScanner) cameraAction(stopCameras).catch(() => {});
+});

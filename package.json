@@ -21,6 +21,7 @@
   "dependencies": {
     "html5-qrcode": "2.3.8",
     "pg": "^8.23.1",
+    "qrcode-generator": "2.0.4",
     "ws": "8.23.4"
   },
   "engines": {

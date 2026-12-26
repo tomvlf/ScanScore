@@ -48,7 +48,8 @@ need a generated `.env` first (`scripts/generate-secrets.sh`, then `preflight`).
   export/import format), `players/` (player.add/player.remove run-functions),
   `games/` (game/question/scan/winner run-functions) and `display/`
   (display.mode/display.language run-functions plus the P3-3 pairing HTTP
-  handlers in `pairing.js`). Modules inside one feature
+  handlers in `pairing.js`, the scan-the-screen handlers in `screenRequests.js`
+  and the session both of them open, `displaySession.js`). Modules inside one feature
   directory may import each other; features never import a different
   feature.
 - `public/` — vanilla JS/CSS/HTML PWA (host screen, public scoreboard). Shared
@@ -76,6 +77,8 @@ need a generated `.env` first (`scripts/generate-secrets.sh`, then `preflight`).
   two loaded scripts, and remember that a name declared with `let` in a
   later-loaded script is only visible to other scripts at runtime, not at
   their load time.
+  `public/screen-code.js` belongs to the big screen page only: it shows the QR
+  code that a host scans to connect that screen.
 - `postgres-init/` — fresh-database schema + security setup.
 - `premade/` — the premade quiz shipped with the app (`quiz.json` manifest +
   `images/`). `lib/core/premade.js` validates, caches and seeds it, exactly
@@ -103,7 +106,8 @@ need a generated `.env` first (`scripts/generate-secrets.sh`, then `preflight`).
   bucket, the session requirement and maxBody before the handler runs, and
   the app refuses to start on an incomplete declaration (POST/PUT/PATCH/
   DELETE must use `origin: 'required'`). The router also serves `public/`
-  static files, `/vendor/html5-qrcode.min.js`, `/healthz` and `/readyz`.
+  static files, the two browser libraries (`/vendor/html5-qrcode.min.js` reads
+  QR codes, `/vendor/qrcode.js` draws them; see `config.vendorFiles`), `/healthz` and `/readyz`.
   Handlers keep their own checks so direct calls (the test seam) behave the
   same; router-enforced requests are marked (`req.protected`, `req.room`,
   `req.maxBody`).

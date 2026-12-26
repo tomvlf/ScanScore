@@ -184,6 +184,7 @@ test('the quiz image really loads on the scoreboard', async ({ browser }) => {
       .then(response => response.json())
       .then(body => body.code)
   );
+  await display.click('#typeCode summary');
   await display.fill('#pairCode', code);
   await display.click('#connect');
   await expect(display.locator('#board')).toBeVisible();
@@ -383,6 +384,25 @@ test('the host opens the big screen in the same browser and stays signed in', as
   await screen.close();
   await page.reload();
   await expect(page.locator('#app')).toBeVisible();
+});
+
+test('the host connects another device by scanning its QR code', async ({ browser }) => {
+  // The link in the QR code stands in for the camera, which needs real video.
+  const context = await browser.newContext({ baseURL, viewport: { width: 1280, height: 720 } });
+  const screen = await context.newPage();
+  watchConsole(screen, 'scanned display');
+  await screen.goto('/scoreboard.html');
+  await expect(screen.locator('#screenQr svg')).toBeVisible();
+  const shown = await screen.locator('#screenCodeText').textContent();
+  const page = ctx.hostPage;
+  await page.goto('/#koppel=' + shown.replace(' ', ''));
+  await expect(page.locator('#confirmText')).toContainText(shown);
+  expect(new URL(page.url()).hash).toBe('');
+  await page.click('#confirmOk');
+  await expect(screen.locator('#board')).toBeVisible();
+  await expect(page.locator('#toast')).toHaveText('Het grote scherm is verbonden.');
+  await expect(screen.locator('#auth')).toBeHidden();
+  await context.close();
 });
 
 test('no CSP errors or page errors in the console', async () => {

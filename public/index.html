@@ -637,14 +637,7 @@
       </div>
       <p class="screen-state" data-screen-state role="status"></p>
       <section>
-        <h3>Op dit toestel</h3>
-        <p class="muted">Handig als er een tv of beamer aan deze computer hangt.</p>
-        <a id="displayMore" class="button secondary wide" target="_blank" rel="noopener"
-          ><svg class="icon" aria-hidden="true"><use href="#i-external" /></svg>Groot scherm openen</a
-        >
-      </section>
-      <section>
-        <h3>Op een ander toestel</h3>
+        <h3>Op een tv of ander toestel</h3>
         <p class="muted">Open daar dit adres:</p>
         <div class="url-box">
           <code id="displayUrl">/scoreboard.html</code
@@ -652,9 +645,24 @@
             <svg class="icon" aria-hidden="true"><use href="#i-copy" /></svg>
           </button>
         </div>
-        <button id="pairScreen" class="secondary wide" type="button">Toon koppelcode</button>
-        <div id="pairCodeBox" class="url-box hidden"><code id="pairCodeValue" class="pair-code"></code></div>
-        <p id="pairScreenHint" class="muted hidden" role="status"></p>
+        <button id="scanScreen" class="primary wide" type="button">
+          <svg class="icon" aria-hidden="true"><use href="#i-camera" /></svg>Scan de code op het scherm
+        </button>
+        <div id="screenView" class="screen-view hidden"><div id="screenReader"></div></div>
+        <p id="scanScreenStatus" class="muted hidden" role="status"></p>
+        <details id="typeScreenCode">
+          <summary>Geen camera? Gebruik een koppelcode</summary>
+          <button id="pairScreen" class="secondary wide" type="button">Toon koppelcode</button>
+          <div id="pairCodeBox" class="url-box hidden"><code id="pairCodeValue" class="pair-code"></code></div>
+          <p id="pairScreenHint" class="muted hidden" role="status"></p>
+        </details>
+      </section>
+      <section>
+        <h3>Op dit toestel</h3>
+        <p class="muted">Handig als er een tv of beamer aan deze computer hangt.</p>
+        <a id="displayMore" class="button secondary wide" target="_blank" rel="noopener"
+          ><svg class="icon" aria-hidden="true"><use href="#i-external" /></svg>Groot scherm openen</a
+        >
       </section>
     </dialog>
 

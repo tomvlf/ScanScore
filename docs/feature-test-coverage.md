@@ -59,6 +59,7 @@ Voer deze extra integratietest lokaal uit met Docker/PostgreSQL:
 - quizsessie starten met eigen punten per vraag;
 - quizantwoorden die pas na onthulling door de quizmaster bij het display aankomen;
 - laatste vraag afronden en `quiz_finished` weigeren;
+- een groot scherm koppelen via zijn QR-code, en die aanvraag intrekken met overal afmelden;
 - display aanmelden, de actieve vraag ontvangen en geen quizlijst ontvangen;
 - schermkeuze van de quizmaster via de ruimte naar een groot scherm sturen;
 - displaymutatie weigeren.

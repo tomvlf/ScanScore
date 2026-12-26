@@ -216,7 +216,7 @@ Open je publieke ScoreScan-adres en doorloop deze controle:
 5. Scan twee winnaars en controleer dat zij elk 25 punten krijgen.
 6. Scan een derde winnaar en controleer dat de punten herverdelen naar circa 16,67 per speler.
 7. Open vraag 1 opnieuw, verwijder een winnaar en controleer de herverdeling.
-8. Koppel het grote scherm met **Verbinden > Toon koppelcode**, en ga met de rode knop van **Toon antwoord** naar **Toon stand** en **Volgende vraag**.
+8. Open `/scoreboard.html` op een ander toestel, kies op je telefoon **Verbinden > Scan de code op het scherm** en bevestig. Ga daarna met de rode knop van **Toon antwoord** naar **Toon stand** en **Volgende vraag**.
 9. Stop het spel en start een nieuw spel; de spelers blijven, de nieuwe scores beginnen op nul.
 
 ---
@@ -291,7 +291,7 @@ de aanmelding eerder verwijderen.
 
 Tik op de naam van de ruimte en kies **Instellingen** om het gedeelde wachtwoord te
 wijzigen of alle toestellen af te melden. Beide acties vereisen een geldige host-sessie. Een wachtwoordwijziging
-trekt alle bestaande host- en displaysessies en open koppelcodes onmiddellijk in.
+trekt alle bestaande host- en displaysessies en open koppelcodes onmiddellijk in, ook een gescande QR-code die nog niet gekoppeld is.
 
 ## Spelers registreren en beheren
 
@@ -348,8 +348,16 @@ het grote scherm**:
 https://quiz.jouwdomein.be/scoreboard.html
 ```
 
-Kies op het bedieningsscherm in hetzelfde venster **Toon koppelcode** en vul de getoonde code van 8 tekens in op het andere toestel. De code
-is 10 minuten geldig en werkt één keer; vraag desgewenst een nieuwe code aan.
+Dat scherm toont een QR-code. Tik op je telefoon op **Verbinden** en dan op **Scan de code
+op het scherm**, richt de camera op de tv en bevestig met **Koppelen**. Controleer daarbij of
+de code in de vraag dezelfde is als op het scherm. Het scherm is na enkele seconden
+verbonden. De QR-code vernieuwt zichzelf. Je kunt hem ook scannen met de camera op
+**Spelen**, of met de gewone camera-app van een telefoon waarop je als quizmaster bent aangemeld.
+
+Heb je geen camera? Kies dan in hetzelfde venster **Geen camera? Gebruik een koppelcode >
+Toon koppelcode**. Open op het andere toestel **Liever een code typen?** en vul de 8 tekens
+in. Die code is 10 minuten geldig en werkt één keer.
+
 De scoreboardsessie is aan de `display`-rol gebonden en kan niet zonder een
 nieuwe aanmelding naar een host-sessie worden omgezet. Ook dit scherm blijft na
 vernieuwen of heropenen aangemeld. Het grote scherm kan
