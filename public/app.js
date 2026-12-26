@@ -100,22 +100,6 @@ function page(name) {
 
 $$('[data-page]').forEach(element => (element.onclick = () => page(element.dataset.page)));
 
-/* ---------- Public display controls (lane D: host/display.js) ---------- */
-
-$$('[data-display-mode]').forEach(button => {
-  button.onclick = () => {
-    if (!state || state.displayMode === button.dataset.displayMode) return;
-    send({ type: 'display.mode', mode: button.dataset.displayMode });
-  };
-});
-
-$$('[data-display-language]').forEach(button => {
-  button.onclick = () => {
-    if (!state || state.displayLanguage === button.dataset.displayLanguage) return;
-    send({ type: 'display.language', language: button.dataset.displayLanguage });
-  };
-});
-
 /* ---------- Render ---------- */
 
 function render() {
@@ -324,18 +308,6 @@ function ask(title, text, label = 'Verwijderen') {
 /* ---------- Shared page wiring ---------- */
 
 $('#scoreView').onchange = renderScoreViews;
-
-$('#copyDisplay').onclick = () => {
-  const url = displayUrl();
-  if (navigator.clipboard?.writeText) {
-    navigator.clipboard
-      .writeText(url)
-      .then(() => toast('Link naar het scorebord gekopieerd.'))
-      .catch(() => toast(url));
-  } else {
-    toast(url);
-  }
-};
 
 $('#logoutMore').onclick = () => {
   const button = $('#logout');
