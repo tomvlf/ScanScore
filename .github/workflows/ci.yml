@@ -61,3 +61,34 @@ jobs:
       - name: Tear down the stack
         if: always()
         run: docker compose down -v
+  browser:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Generate throwaway secrets
+        run: |
+          sh scripts/generate-secrets.sh
+          sed -i 's|^ALLOWED_ORIGINS=.*|ALLOWED_ORIGINS=https://quiz.example.test|' .env
+      - name: Validate Compose wiring
+        run: |
+          sh scripts/preflight.sh
+          docker compose -f compose.yml -f compose.browser.yml config --quiet
+      - name: Start the stack with the browser override
+        run: docker compose -f compose.yml -f compose.browser.yml up -d --build --wait
+      - name: Check readiness from the runner
+        run: curl --fail --silent http://127.0.0.1:8088/readyz
+      - name: Browser suite
+        run: APP_URL=http://localhost:8088 npm run test:browser
+      - name: Show stack logs on failure
+        if: failure()
+        run: docker compose -f compose.yml -f compose.browser.yml logs
+      - name: Tear down the stack
+        if: always()
+        run: docker compose -f compose.yml -f compose.browser.yml down -v
