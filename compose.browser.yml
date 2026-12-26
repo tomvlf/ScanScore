@@ -1,0 +1,16 @@
+# Override for the browser suite (P2-2, test/browser/). Use together with
+# compose.yml:
+#
+#   docker compose -f compose.yml -f compose.browser.yml up -d --build --wait
+#
+# Production session cookies are __Host- cookies with the Secure flag, which
+# browsers only accept over HTTPS. The browser suite runs on http://localhost,
+# so the app service gets NODE_ENV=test (plain session cookie) and an
+# ALLOWED_ORIGINS that matches the address the browser actually uses. The .env
+# file keeps its HTTPS ALLOWED_ORIGINS: preflight.sh requires it. Only the app
+# service environment is overridden here.
+services:
+  app:
+    environment:
+      NODE_ENV: test
+      ALLOWED_ORIGINS: http://localhost:${APP_PORT:-8088}

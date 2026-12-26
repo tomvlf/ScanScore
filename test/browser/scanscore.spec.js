@@ -1,0 +1,277 @@
+'use strict';
+
+/* Browser suite (P2-2). Drives the real host page and the public scoreboard in
+   Chromium against a stack started with the browser override:
+
+     docker compose -f compose.yml -f compose.browser.yml up -d --build --wait
+     npm run test:browser
+
+   This suite guards the P0-2 fix (becc92b): quiz images and quiz export are
+   fetched by the browser without an Origin header on same-origin GETs, and
+   must not be refused with 403. Players and winners are added over WebSocket
+   from this test; real camera scanning stays a manual check. */
+
+const { test, expect } = require('@playwright/test');
+const crypto = require('node:crypto');
+const fs = require('node:fs');
+const { WsClient, pngBuffer } = require('./helpers.js');
+
+const baseURL = process.env.APP_URL || 'http://localhost:8088';
+const roomName = `Browser quiz ${crypto.randomBytes(4).toString('hex')}`;
+const secret = 'correct horse battery staple';
+const quizTitle = 'Browser test quiz';
+const quizPrompt = 'Which planet appears red in the night sky?';
+
+/* Console errors and uncaught page errors per page, checked at the end. */
+const consoleProblems = [];
+function watchConsole(page, label) {
+  page.on('console', message => {
+    if (message.type() === 'error') consoleProblems.push(`[${label}] console: ${message.text()}`);
+  });
+  page.on('pageerror', error => consoleProblems.push(`[${label}] pageerror: ${error.message}`));
+}
+
+function currentQuestion(state) {
+  return state.game.questions.find(question => question.ordinal === state.game.question);
+}
+
+const ctx = {
+  context: null,
+  hostPage: null,
+  hostClient: null,
+  displayContext: null,
+  displayPage: null,
+  quizId: null,
+  imageSrc: null
+};
+
+test.describe.configure({ mode: 'serial' });
+
+test.afterAll(async () => {
+  ctx.hostClient?.close();
+  await ctx.displayContext?.close();
+  await ctx.context?.close();
+});
+
+/* Playwright gives every test a fresh browser context, which would lose the
+   session cookie. The suite therefore runs serially in one shared context:
+   the host page stays logged in across the tests. */
+test('the host creates a room in the browser', async ({ browser }) => {
+  ctx.context = await browser.newContext({ baseURL, viewport: { width: 1280, height: 800 } });
+  const page = await ctx.context.newPage();
+  watchConsole(page, 'host');
+  ctx.hostPage = page;
+  await page.goto('/');
+  await expect(page.locator('#login')).toBeVisible();
+  await page.fill('#roomName', roomName);
+  await page.fill('#secret', secret);
+  await page.click('#create');
+  await expect(page.locator('#app')).toBeVisible();
+  await expect(page.locator('#status')).toContainText('Live');
+  await expect(page.locator('#roomTitle')).toHaveText(roomName);
+
+  // A second host session over WebSocket, used to add players and winners
+  // the way the test instead of the camera would.
+  ctx.hostClient = new WsClient(baseURL, roomName, secret, 'host');
+  await ctx.hostClient.connect();
+});
+
+test('the host builds a quiz with an image in the editor', async () => {
+  const page = ctx.hostPage;
+  await page.click('button.nav[data-page="quizzes"]');
+  await page.click('#newQuiz');
+  await expect(page.locator('#quizEditor')).toBeVisible();
+  await page.fill('#quizTitleInput', quizTitle);
+  await page.fill('[data-prompt="0"]', quizPrompt);
+  await page.fill('[data-points="0"]', '50');
+  await page.setInputFiles('[data-image-input="0"]', {
+    name: 'question.png',
+    mimeType: 'image/png',
+    buffer: pngBuffer(64, 48, [194, 64, 42])
+  });
+  await expect(page.locator('#quizStatus')).toHaveText('Afbeelding klaar.');
+  // The editor preview loads the uploaded image through the browser, without
+  // an Origin header: this must not be refused (P0-2).
+  await page.waitForFunction(
+    () => {
+      const image = document.querySelector('[data-image-drop="0"] img');
+      return image && image.complete && image.naturalWidth > 0;
+    },
+    null,
+    { timeout: 15000 }
+  );
+  await page.click('#saveQuiz');
+  await expect(page.locator('#quizEditor')).toBeHidden();
+  await expect(page.locator('#quizList .quiz-card')).toBeVisible();
+  ctx.quizId = await page.locator('[data-start-quiz]').first().getAttribute('data-start-quiz');
+  expect(ctx.quizId).toMatch(/^[0-9a-f-]{36}$/);
+});
+
+test('quiz export downloads valid JSON in the browser', async () => {
+  const page = ctx.hostPage;
+  const [download] = await Promise.all([
+    page.waitForEvent('download', { timeout: 15000 }),
+    page.click('#exportQuizzes')
+  ]);
+  expect(download.suggestedFilename()).toMatch(/^scanscore-quizzen-\d{8}-\d{4}\.json$/);
+  const doc = JSON.parse(fs.readFileSync(await download.path(), 'utf8'));
+  expect(doc.app).toBe('scanscore');
+  expect(doc.format).toBe('scanscore-quiz-export');
+  const quiz = doc.quizzes.find(entry => entry.title === quizTitle);
+  expect(quiz).toBeDefined();
+  expect(quiz.questions).toHaveLength(1);
+  expect(quiz.questions[0].prompt).toBe(quizPrompt);
+  expect(quiz.images).toHaveLength(1);
+  expect(quiz.questions[0].image).toBe(quiz.images[0].key);
+  const bytes = Buffer.from(quiz.images[0].data, 'base64');
+  expect(bytes.subarray(0, 8).toString('hex')).toBe('89504e470d0a1a0a');
+});
+
+test('the quiz image really loads on the host page', async () => {
+  const page = ctx.hostPage;
+  await page.click('button.nav[data-page="play"]');
+  await page.waitForFunction(
+    id => [...document.querySelectorAll('#quizSelect option')].some(option => option.value === id),
+    ctx.quizId,
+    { timeout: 15000 }
+  );
+  await page.selectOption('#quizSelect', ctx.quizId);
+  await page.click('#startGame');
+  await expect(page.locator('#currentQuestion')).toBeVisible();
+  await page.waitForFunction(
+    () => {
+      const image = document.querySelector('#questionImage');
+      return image && image.complete && image.naturalWidth > 0;
+    },
+    null,
+    { timeout: 15000 }
+  );
+  ctx.imageSrc = await page.locator('#questionImage').getAttribute('src');
+  expect(ctx.imageSrc).toMatch(/^\/api\/images\/[0-9a-f-]{36}$/);
+});
+
+test('the quiz image really loads on the scoreboard', async ({ browser }) => {
+  // A separate browser context: the scoreboard logs in with the display role
+  // and must not overwrite the host session cookie.
+  ctx.displayContext = await browser.newContext({ baseURL, viewport: { width: 1280, height: 800 } });
+  const display = await ctx.displayContext.newPage();
+  watchConsole(display, 'display');
+  ctx.displayPage = display;
+  await display.goto('/scoreboard.html');
+  await expect(display.locator('#auth')).toBeVisible();
+  await display.fill('#roomName', roomName);
+  await display.fill('#secret', secret);
+  await display.click('#connect');
+  await expect(display.locator('#board')).toBeVisible();
+  await expect(display.locator('#title')).toHaveText(roomName);
+
+  // Switch the public display to question mode over the host WebSocket.
+  await ctx.hostClient.action('display.mode', { mode: 'question' }, state => state.displayMode === 'question');
+  await expect(display.locator('#questionStage')).toBeVisible();
+  await display.waitForFunction(
+    () => {
+      const image = document.querySelector('#stageImage');
+      return image && image.complete && image.naturalWidth > 0;
+    },
+    null,
+    { timeout: 15000 }
+  );
+  expect(await display.locator('#stageImage').getAttribute('src')).toBe(ctx.imageSrc);
+});
+
+test('players and a winner added over WebSocket update the scoreboard', async () => {
+  const host = ctx.hostClient;
+  await host.action('player.add', { name: 'Lena', playerType: 'person', code: 'qr-lena-0001' }, state =>
+    state.players.some(player => player.name === 'Lena')
+  );
+  await host.action('player.add', { name: 'Noah', playerType: 'team', code: 'qr-noah-0002' }, state =>
+    state.players.some(player => player.name === 'Noah')
+  );
+  // Back to scores mode so the scoreboard shows the ranking.
+  await host.action('display.mode', { mode: 'scores' }, state => state.displayMode === 'scores');
+
+  const state = await host.state();
+  const min = host.lastRevision;
+  host.send({
+    type: 'scan.award',
+    code: 'qr-lena-0001',
+    idempotencyKey: crypto.randomUUID(),
+    gameId: state.game.id,
+    questionId: currentQuestion(state).id
+  });
+  const result = await host.next(message => message.type === 'scan.result' || message.type === 'error');
+  expect(result).toMatchObject({ type: 'scan.result', ok: true, name: 'Lena', winnerCount: 1 });
+  await host.next(
+    message =>
+      message.type === 'state' && message.state.revision > min && currentQuestion(message.state).winners.length === 1
+  );
+
+  const display = ctx.displayPage;
+  await expect(display.locator('#podium')).toContainText('Lena');
+  await expect(display.locator('#podium .place-1 .podium-points')).toHaveText('50');
+  await expect(ctx.hostPage.locator('#winnerCount')).toHaveText('1');
+});
+
+test('a correction updates the scoreboard', async () => {
+  const host = ctx.hostClient;
+  const state = await host.state();
+  const min = host.lastRevision;
+  host.send({ type: 'award.undo', gameId: state.game.id, questionId: currentQuestion(state).id });
+  await host.next(
+    message =>
+      message.type === 'state' && message.state.revision > min && currentQuestion(message.state).winners.length === 0
+  );
+
+  const display = ctx.displayPage;
+  await expect(display.locator('#podium')).toContainText('Lena');
+  await expect(display.locator('#podium .place-1 .podium-points')).toHaveText('0');
+  await expect(ctx.hostPage.locator('#winnerCount')).toHaveText('0');
+});
+
+test('the display cannot perform host actions', async () => {
+  // HTTP: the display session is refused on a host route.
+  const status = await ctx.displayPage.evaluate(() =>
+    fetch('/api/quizzes', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: '{}'
+    }).then(response => response.status)
+  );
+  expect(status).toBe(401);
+
+  // WebSocket: a display socket cannot run host actions either.
+  const displayClient = new WsClient(baseURL, roomName, secret, 'display');
+  await displayClient.connect();
+  displayClient.send({ type: 'player.add', name: 'Intruder', playerType: 'person', code: 'qr-intruder-0003' });
+  expect(await displayClient.closed).toBe(1011);
+  displayClient.close();
+
+  const state = await ctx.hostClient.state();
+  expect(state.players.some(player => player.name === 'Intruder')).toBe(false);
+});
+
+test('no CSP errors or page errors in the console', async () => {
+  /* Two expected sources of console noise are tolerated:
+     1. Known pre-existing bug, reported rather than fixed in this task (the
+        suite may not change public/): the login hero board in
+        public/index.html applies three inline style attributes that the
+        app's own style-src 'self' CSP blocks. These exact violations are
+        identified by their CSP hashes.
+     2. "Failed to load resource: 401" entries: the session-restore probe
+        without a cookie and the deliberate display-refusal check both
+        answer 401 by design.
+     Everything else — any other CSP violation, any other failed resource
+     (a 403 from a P0-2 regression for example) and every uncaught page
+     error — fails the suite. */
+  const knownViolations = [
+    'sha256-IOWYPccv4+GIAWz50PQ4hgBzwty+G8ckj9XrN5jdx6g=',
+    'sha256-uxMZP0XbxOKP9VoRq4QV80CtKJRH7gJVUPX+CYev8Wk=',
+    'sha256-e8zEkN8CatJMD+tH9UXRTekXDK4h050uVG2Je5bBAic='
+  ];
+  const unexpected = consoleProblems.filter(entry => {
+    if (knownViolations.some(hash => entry.includes(hash))) return false;
+    if (entry.includes('Failed to load resource: the server responded with a status of 401')) return false;
+    return true;
+  });
+  expect(unexpected).toEqual([]);
+});
