@@ -560,6 +560,23 @@ test('the big screen shows the theme of the current round and nothing else', asy
   assert.equal(hidden('#roundStage'), true, 'a quiz without rounds has no theme to show');
 });
 
+test('the picture of a round comes with its theme', async () => {
+  const app = await pairedBoard();
+  const picture = () => [
+    app.$('#roundStage').classList.contains('has-media'),
+    app.$('#roundMedia').classList.contains('hidden')
+  ];
+  const game = themed(1);
+  game.questions[0].roundImageId = 'pic-1';
+  app.show({ displayMode: 'round', game, players: [lena] });
+  assert.equal(app.$('#roundImage').getAttribute('src'), '/api/images/pic-1?role=display');
+  assert.deepEqual(picture(), [true, false]);
+  app.$('#roundImage').onerror();
+  assert.deepEqual(picture(), [false, true], 'a picture that does not load leaves the theme alone on the screen');
+  app.show({ displayMode: 'round', game: { ...game, question: 3 }, players: [lena] });
+  assert.deepEqual(picture(), [false, true], 'the next round has no picture');
+});
+
 test('the podium shows the first three places, with shared steps for ties', async () => {
   const app = await pairedBoard();
   const player = (name, score) => ({ id: name, name, score });

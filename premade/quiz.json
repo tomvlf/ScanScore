@@ -10,7 +10,10 @@
       "answerAlt": "20",
       "points": 10,
       "layout": "stacked",
-      "image": "images/q02.jpg"
+      "image": "images/q02.jpg",
+      "roundTitle": "Dieren",
+      "roundTitleAlt": "Animaux",
+      "roundImage": "images/r01.jpg"
     },
     {
       "prompt": "Hoeveel botten telt een kattenskelet\n\n1. 1250\n2. 93\n3. 250",
@@ -109,7 +112,10 @@
       "answerAlt": "Le logo du haut",
       "points": 10,
       "layout": "stacked",
-      "image": "images/q14.jpg"
+      "image": "images/q14.jpg",
+      "roundTitle": "Logo’s",
+      "roundTitleAlt": "Logos",
+      "roundImage": "images/r13.jpg"
     },
     {
       "prompt": "Wat is het juiste logo\n\n1. Links\n2. Rechts",
@@ -163,7 +169,10 @@
       "answerAlt": "Paul",
       "points": 10,
       "layout": "stacked",
-      "image": "images/q21.jpg"
+      "image": "images/q21.jpg",
+      "roundTitle": "Showbizz",
+      "roundTitleAlt": "Showbiz",
+      "roundImage": "images/r20.jpg"
     },
     {
       "prompt": "Wat is het huisnummer van Samson & Gert\n\n1. 99\n2. 100\n3. 101",
@@ -235,7 +244,10 @@
       "answerAlt": "Ardoise et crayon",
       "points": 10,
       "layout": "stacked",
-      "image": "images/q30.jpg"
+      "image": "images/q30.jpg",
+      "roundTitle": "Trivia",
+      "roundTitleAlt": "Culture générale",
+      "roundImage": "images/r29.jpg"
     },
     {
       "prompt": "Onder welke hoek moet je een fles champagne openmaken zonder dat het er uit spuit?\n\n1. 90 graden\n2. 45 graden\n3. Maakt niks uit, want het spuit er altijd uit door de koolzuur",
@@ -370,7 +382,9 @@
       "answerAlt": "7,32 mètre de large",
       "points": 10,
       "layout": "stacked",
-      "image": "images/q46.jpg"
+      "image": "images/q46.jpg",
+      "roundTitle": "Sport",
+      "roundImage": "images/r45.jpg"
     },
     {
       "prompt": "Wat is geen olympische sport\n\n1. Kajakken\n2. Trampolinespringen\n3. Petanque",
@@ -442,7 +456,9 @@
       "answerAlt": "Les ongles des orteils",
       "points": 10,
       "layout": "stacked",
-      "image": "images/q55.jpg"
+      "image": "images/q55.jpg",
+      "roundTitle": "Biologie",
+      "roundImage": "images/r54.jpg"
     },
     {
       "prompt": "Wat is de grootste menselijke orgaan?\n\n1. Lange darm\n2. Huid\n3. Longen",
@@ -514,7 +530,10 @@
       "answerAlt": "Léonard de Vinci",
       "points": 10,
       "layout": "stacked",
-      "image": "images/q64.jpg"
+      "image": "images/q64.jpg",
+      "roundTitle": "Kunst",
+      "roundTitleAlt": "Art",
+      "roundImage": "images/r63.jpg"
     },
     {
       "prompt": "Van wie zien we hier een zelfportret\n\n1. Jan Rombouts\n2. Jan Van Eyck\n3. Rogier Van der Weyden",
@@ -577,7 +596,10 @@
       "answerAlt": "Bayerische Motoren Werke",
       "points": 10,
       "layout": "stacked",
-      "image": "images/q72.jpg"
+      "image": "images/q72.jpg",
+      "roundTitle": "Afkortingen",
+      "roundTitleAlt": "Abréviations",
+      "roundImage": "images/r71.jpg"
     },
     {
       "prompt": "Waarschijnlijk maak je er nu gebruik van, maar waar staat WIFI voor?\n\n1. Wideband Frequency Interface\n2. Wireless Fidelity\n3. Wireless Internet Frequency",
@@ -641,6 +663,17 @@
       "points": 10,
       "layout": "stacked",
       "image": "images/q79.jpg"
+    },
+    {
+      "prompt": "Doe volgende zaken in de juiste volgorde zo snel mogelijk\n\n1. Spring hoog\n2. Buk\n3. Sta weer recht en draai 3x met je armen boven je hoofd\n4. Doe je kousen uit\n5. Kruip onder een stoel\n6. Ga zitten op de stoel waar je net onder kroop\n7. Spring recht van de stoel waar je net op bent gaan zitten\n8. Geef iemand een High Five, don’t let them hang!\n9. Zing het refrein van het mooiste lied op aarde\n10. Negeer alles hierboven en roep: KLAAR",
+      "promptAlt": "Fais ce qui suit dans le bon ordre, le plus vite possible\n\n1. Saute haut\n2. Baisse-toi\n3. Redresse-toi et tourne 3x, les bras au-dessus de la tête\n4. Enlève tes chaussettes\n5. Rampe sous une chaise\n6. Assieds-toi sur la chaise sous laquelle tu as rampé\n7. Lève-toi d’un bond de cette chaise\n8. Fais un high five à quelqu’un, don’t let them hang!\n9. Chante le refrain de la plus belle chanson du monde\n10. Ignore tout ce qui précède et crie : KLAAR",
+      "answer": "Negeer alles hierboven en roep: KLAAR",
+      "answerAlt": "Ignore tout ce qui précède et crie : KLAAR",
+      "points": 10,
+      "layout": "stacked",
+      "roundTitle": "Finale",
+      "roundTitleAlt": "La finale",
+      "roundImage": "images/r80.jpg"
     }
   ]
 }

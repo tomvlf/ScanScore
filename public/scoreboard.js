@@ -65,6 +65,13 @@ function render(next) {
 
 /* ---------- Round theme: shown before the first question of a round ---------- */
 
+function showRoundImage(visible) {
+  $('#roundMedia').classList.toggle('hidden', !visible);
+  $('#roundStage').classList.toggle('has-media', visible);
+}
+// Without its picture the theme still fills the screen.
+$('#roundImage').onerror = () => showRoundImage(false);
+
 function renderRound(round, language) {
   const theme = stageLanguage(round.title, round.titleAlt, language);
   $('#roundNumber').textContent = `Ronde ${round.number}${round.count > 1 ? ` van ${round.count}` : ''}`;
@@ -72,6 +79,13 @@ function renderRound(round, language) {
   $('#roundTitle').classList.toggle('long', theme.main.length > 36);
   $('#roundTitleAlt').textContent = theme.sub;
   $('#roundTitleAlt').classList.toggle('hidden', !theme.sub);
+  // The role: see the question image above.
+  const src = round.imageId && `/api/images/${round.imageId}?role=display`;
+  const image = $('#roundImage');
+  if (src && image.getAttribute('src') !== src) {
+    showRoundImage(true);
+    image.setAttribute('src', src);
+  } else if (!src) showRoundImage(false);
 }
 
 /* ---------- Podium: the first three places ---------- */

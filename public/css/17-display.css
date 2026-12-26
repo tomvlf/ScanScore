@@ -269,6 +269,36 @@
   line-height: 1.2;
 }
 
+/* With a picture: the picture gets the room, the theme one line below it. */
+.round-stage.has-media {
+  padding: 3.5vh 4vw 4vh;
+}
+#roundMedia {
+  flex: 1;
+  width: 100%;
+  min-height: 0;
+  margin: 2vh 0 1vh;
+}
+#roundImage {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.has-media #roundNumber {
+  font-size: min(3.4vw, 4.6vh);
+}
+.has-media #roundTitle {
+  font-size: min(9vw, 11vh);
+}
+.has-media #roundTitle.long {
+  font-size: min(6vw, 6.4vh);
+}
+.has-media #roundTitleAlt {
+  margin-top: 1vh;
+  font-size: min(4.4vw, 5vh);
+}
+
 /* podium: third place comes first, the winner last */
 .podium-stage {
   display: flex;

@@ -143,14 +143,17 @@
 .editor-round {
   grid-column: 1 / -1;
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: 132px 1fr 1fr;
   gap: 10px 14px;
   align-items: end;
   padding-bottom: 14px;
   border-bottom: 2px solid var(--border-soft);
 }
+.editor-round .image-drop {
+  grid-row: 2;
+}
 .editor-round .ghost {
-  grid-area: 1 / 2;
+  grid-area: 1 / 2 / 2 / -1;
   justify-self: end;
 }
 .editor-round strong {

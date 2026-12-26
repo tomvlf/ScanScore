@@ -261,9 +261,10 @@ test('a multiple choice question fits the public screen and the editor preview',
     display = ctx.displayPage;
   let state = await host.state();
   await host.action('game.stop', { gameId: state.game.id, questionId: currentQuestion(state).id });
-  await host.action('display.mode', { mode: 'question' }, next => next.displayMode === 'question');
   const quizId = state.quizzes.find(quiz => quiz.title === 'Trivia Time').id;
   state = (await host.action('game.start', { quizId }, next => next.game?.quizTitle === 'Trivia Time')).state;
+  await expect(display.locator('#roundStage')).toContainText('Dieren');
+  await host.action('display.mode', { mode: 'question' }, next => next.displayMode === 'question');
   const question = currentQuestion(state);
   await host.action('answer.reveal', { gameId: state.game.id, questionId: question.id });
   await expect(display.locator('#stageOptions .correct')).toContainText(question.answer);
@@ -326,12 +327,12 @@ test('one button leads the round and the public screen follows', async () => {
   await expect(display.locator('#questionStage')).toBeHidden();
   await press('Volgende vraag');
   await expect(display.locator('#questionStage')).toBeVisible();
-  await expect(display.locator('#stageNumber')).toHaveText('2 van 71');
+  await expect(display.locator('#stageNumber')).toHaveText('2 van 72');
   await expect(display.locator('#stageOptions .correct')).toHaveCount(0);
   await press('Toon antwoord');
   await expect(display.locator('#stageOptions .correct')).toHaveCount(1);
   await press('Stand overslaan', page.locator('#skipStandings'));
-  await expect(display.locator('#stageNumber')).toHaveText('3 van 71');
+  await expect(display.locator('#stageNumber')).toHaveText('3 van 72');
 
   await page.setViewportSize({ width: 390, height: 844 });
   await expect(page.locator('body > header')).toBeHidden();
@@ -358,6 +359,14 @@ test('rounds: a theme before the first question and a podium after the last one'
   await page.fill('[data-prompt="0"]', 'Wie regisseerde Jaws?');
   await page.click('[data-start-round="0"]');
   await page.fill('[data-round-title="0"]', 'Film');
+  await page.setInputFiles('[data-round-image-input="0"]', {
+    name: 'round.png',
+    mimeType: 'image/png',
+    buffer: pngBuffer(64, 48, [42, 120, 194])
+  });
+  await expect(page.locator('#quizStatus')).toHaveText('Afbeelding klaar.');
+  await expect(page.locator('[data-round-image-drop="0"] img')).toHaveCount(1);
+  await expect(page.locator('[data-image-drop="0"] img')).toHaveCount(0);
   await page.click('#addRound');
   await expect(page.locator('[data-round-title="1"]')).toBeFocused();
   await page.fill('[data-round-title="1"]', 'Muziek');
@@ -365,6 +374,7 @@ test('rounds: a theme before the first question and a podium after the last one'
   // The rounds stay where they are when their questions trade places.
   await page.click('[data-move-down="0"]');
   await expect(page.locator('[data-round-title="0"]')).toHaveValue('Film');
+  await expect(page.locator('[data-round-image-drop="0"] img')).toHaveCount(1);
   await expect(page.locator('[data-prompt="0"]')).toHaveValue('Wie zong Imagine?');
   await page.click('[data-move-down="0"]');
   await page.click('#saveQuiz');
@@ -375,6 +385,9 @@ test('rounds: a theme before the first question and a podium after the last one'
   await page.click('#startGame');
   await expect(display.locator('#roundNumber')).toHaveText('Ronde 1 van 2');
   await expect(display.locator('#roundTitle')).toHaveText('Film');
+  await expect
+    .poll(() => display.locator('#roundImage').evaluate(image => image.offsetHeight > 0 && image.naturalWidth))
+    .toBe(64);
   await expect(display.locator('#questionStage')).toBeHidden();
   const press = async (label, target = page.locator('#next')) => {
     await expect(target).toHaveText(label);
@@ -399,6 +412,7 @@ test('rounds: a theme before the first question and a podium after the last one'
   await expect(display.locator('#podiumSteps li')).toHaveCount(1);
   await press('Volgende ronde');
   await expect(display.locator('#roundTitle')).toHaveText('Muziek');
+  await expect(display.locator('#roundMedia')).toBeHidden();
   await expect(display.locator('#podiumStage')).toBeHidden();
   await press('Toon vraag');
   await press('Toon podium');

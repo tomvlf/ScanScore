@@ -337,9 +337,10 @@ function close(...clients) {
   assert.ok(premade, 'every new room starts with the premade quiz');
   assert.ok(premade.questions.length >= 60);
   assert.ok(
-    premade.questions.every(q => q.imageId),
+    premade.questions.every(q => q.imageId || q.roundTitle === 'Finale'),
     'the premade questions carry their pictures'
   );
+  assert.equal(premade.questions.filter(q => q.roundTitle && q.roundImageId).length, 9, 'nine rounds with a picture');
   const quizGame = await stateAfter(host, 'game.start', { quizId: quiz.quizId });
   const quizGameId = quizGame.state.activeGameId,
     quizQ1 = quizGame.state.game.questions[0],

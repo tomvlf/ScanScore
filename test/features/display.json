@@ -29,6 +29,6 @@
   "an approved screen gets one read-only session within a minute; password rotation and log out everywhere cancel it",
   "the QR code also works as a link, always with a confirmation",
   "typing a code still works, also when no QR code can be shown",
-  "the theme of a round fills the big screen before its first question",
+  "the theme of a round fills the big screen before its first question, with its picture when it has one",
   "a podium with the first three places, with shared steps for ties and no podium without points"
 ]

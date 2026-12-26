@@ -60,11 +60,15 @@ const questionLayoutLabels = {
   text: 'Alleen tekst'
 };
 
+/* What a question that opens a round carries besides its title. */
+const noRound = { roundTitle: null, roundTitleAlt: '', roundImageId: null, roundImageUrl: null, roundThumbUrl: null };
+const roundOf = question => Object.fromEntries(Object.keys(noRound).map(key => [key, question[key]]));
+
 function blankQuizQuestion(points = 50, roundTitle = null) {
   return {
     // null: no new round. A text, also an empty one: a round starts here.
+    ...noRound,
     roundTitle,
-    roundTitleAlt: '',
     prompt: '',
     promptAlt: '',
     answer: '',
@@ -101,6 +105,9 @@ function openQuizEditor(id) {
     questions: quiz.questions.map(question => ({
       roundTitle: question.roundTitle || null,
       roundTitleAlt: question.roundTitleAlt || '',
+      roundImageId: question.roundImageId || null,
+      roundImageUrl: question.roundImageId ? `/api/images/${question.roundImageId}` : null,
+      roundThumbUrl: question.roundImageId ? `/api/images/${question.roundImageId}?thumb=1` : null,
       prompt: question.prompt,
       promptAlt: question.promptAlt || '',
       answer: question.answer || '',
@@ -137,6 +144,16 @@ function closeQuizEditor() {
   renderQuizList();
 }
 
+/* The picture field of a question, or of the round that starts there. */
+function imageDrop(index, imageUrl, name, kind = 'question') {
+  const data = kind === 'round' ? 'data-round-image' : 'data-image';
+  return `<label class="image-drop ${imageUrl ? 'has-image' : ''}" ${data}-drop="${index}">
+        ${imageUrl ? `<img src="${scoreEscape(imageUrl)}" alt="Afbeelding voor ${name}" loading="lazy" decoding="async">` : `${icon('image')}<strong>Afbeelding</strong><small>optioneel · JPG, PNG of WebP<br>max. 5 MB</small>`}
+        <span class="drop-overlay">${imageUrl ? 'Afbeelding vervangen' : 'Afbeelding kiezen'}</span>
+        <input type="file" accept="image/jpeg,image/png,image/webp" ${data}-input="${index}" aria-label="Afbeelding voor ${name} kiezen">
+      </label>`;
+}
+
 function renderQuizEditor() {
   if (!draftQuiz) return;
   let round = 0;
@@ -151,6 +168,7 @@ function renderQuizEditor() {
         startsRound
           ? `<div class="editor-round">
         <strong>Ronde ${round}</strong>
+        ${imageDrop(index, question.roundThumbUrl || question.roundImageUrl, `ronde ${round}`, 'round')}
         <label class="field"><span>Thema (${scoreEscape(draftQuiz.languagePrimary || 'hoofdtaal')})</span><input data-round-title="${index}" maxlength="80" autocomplete="off" placeholder="Bijv. Film en televisie" value="${scoreEscape(question.roundTitle)}"></label>
         <label class="field"><span>Thema (${scoreEscape(draftQuiz.languageSecondary || 'tweede taal')}, optioneel)</span><input data-round-title-alt="${index}" maxlength="80" autocomplete="off" placeholder="Optional translation" value="${scoreEscape(question.roundTitleAlt)}"></label>
         <button type="button" class="ghost" data-remove-round="${index}" aria-label="Ronde ${round} opheffen, de vragen blijven staan">Ronde opheffen</button>
@@ -158,11 +176,7 @@ function renderQuizEditor() {
           : ''
       }
       <span class="editor-number">Vraag ${index + 1}</span>
-      <label class="image-drop ${imageUrl ? 'has-image' : ''}" data-image-drop="${index}">
-        ${imageUrl ? `<img src="${scoreEscape(imageUrl)}" alt="Afbeelding voor vraag ${index + 1}" loading="lazy" decoding="async">` : `${icon('image')}<strong>Afbeelding</strong><small>optioneel · JPG, PNG of WebP<br>max. 5 MB</small>`}
-        <span class="drop-overlay">${imageUrl ? 'Afbeelding vervangen' : 'Afbeelding kiezen'}</span>
-        <input type="file" accept="image/jpeg,image/png,image/webp" data-image-input="${index}" aria-label="Afbeelding voor vraag ${index + 1} kiezen">
-      </label>
+      ${imageDrop(index, imageUrl, `vraag ${index + 1}`)}
       <div class="editor-fields">
         <label class="field"><span>Vraag (${scoreEscape(draftQuiz.languagePrimary || 'hoofdtaal')})</span><textarea data-prompt="${index}" maxlength="500" placeholder="Bijv. Welke film won de Oscar voor beste film in 2024?">${scoreEscape(question.prompt)}</textarea></label>
         <label class="field"><span>Vraag (${scoreEscape(draftQuiz.languageSecondary || 'tweede taal')}, optioneel)</span><textarea data-prompt-alt="${index}" maxlength="500" placeholder="Optional translation">${scoreEscape(question.promptAlt || '')}</textarea></label>
@@ -286,7 +300,7 @@ async function saveQuiz() {
     if (!Number.isInteger(question.points) || question.points < 1 || question.points > 1000000)
       errors.push(`Vraag ${i + 1}: geef een geldig puntenaantal (1–1.000.000).`);
   });
-  if ($('[data-image-drop].uploading')) errors.push('Wacht tot de afbeeldingen klaar zijn met uploaden.');
+  if ($('.image-drop.uploading')) errors.push('Wacht tot de afbeeldingen klaar zijn met uploaden.');
   if (errors.length) {
     $('#quizStatus').innerHTML = errors.map(error => scoreEscape(error)).join('<br>');
     if (!draftQuiz.title) $('#quizTitleInput').focus();
@@ -310,7 +324,8 @@ async function saveQuiz() {
         layout: scoreLayout(question.layout),
         imageId: question.imageId,
         roundTitle: question.roundTitle?.trim() || null,
-        roundTitleAlt: (question.roundTitle && question.roundTitleAlt.trim()) || null
+        roundTitleAlt: (question.roundTitle && question.roundTitleAlt.trim()) || null,
+        roundImageId: (question.roundTitle && question.roundImageId) || null
       }))
     };
     if (draftQuiz.id) body.quizId = draftQuiz.id;
@@ -414,7 +429,7 @@ function makeQuizThumbnail(file) {
   });
 }
 
-async function uploadQuizImage(index, file) {
+async function uploadQuizImage(index, file, kind = 'question') {
   if (!draftQuiz) return;
   const question = draftQuiz.questions[index];
   if (!question) return;
@@ -428,7 +443,7 @@ async function uploadQuizImage(index, file) {
   }
   const row = document.querySelector(`[data-question-row="${index}"]`);
   row?.classList.add('uploading');
-  const drop = row?.querySelector('.image-drop');
+  const drop = row?.querySelector(kind === 'round' ? '[data-round-image-drop]' : '[data-image-drop]');
   drop?.classList.add('uploading');
   const overlay = drop?.querySelector('.drop-overlay');
   if (overlay) overlay.textContent = 'Uploaden…';
@@ -448,9 +463,9 @@ async function uploadQuizImage(index, file) {
             : 'De afbeelding kon niet worden geüpload.'
       );
     }
-    question.imageId = data.id;
-    question.imageUrl = `/api/images/${data.id}`;
-    question.thumbUrl = null;
+    const [idKey, urlKey, thumbKey] =
+      kind === 'round' ? ['roundImageId', 'roundImageUrl', 'roundThumbUrl'] : ['imageId', 'imageUrl', 'thumbUrl'];
+    Object.assign(question, { [idKey]: data.id, [urlKey]: `/api/images/${data.id}`, [thumbKey]: null });
     const thumbnail = await makeQuizThumbnail(file);
     if (thumbnail) {
       const thumbResponse = await fetch(`/api/images/${data.id}/thumbnail`, {
@@ -458,7 +473,7 @@ async function uploadQuizImage(index, file) {
         headers: { 'content-type': thumbnail.type || 'image/jpeg' },
         body: thumbnail
       });
-      if (thumbResponse.ok) question.thumbUrl = `/api/images/${data.id}?thumb=1`;
+      if (thumbResponse.ok) question[thumbKey] = `/api/images/${data.id}?thumb=1`;
     }
     renderQuizEditor();
     $('#quizStatus').textContent = 'Afbeelding klaar.';
@@ -497,15 +512,14 @@ function addQuizQuestion(roundTitle = null) {
    question is the first of the round, not where the round begins. */
 function moveRound(from, to) {
   if (!from || !to || from.roundTitle === null) return;
-  Object.assign(to, { roundTitle: from.roundTitle, roundTitleAlt: from.roundTitleAlt });
-  Object.assign(from, { roundTitle: null, roundTitleAlt: '' });
+  Object.assign(to, roundOf(from));
+  Object.assign(from, noRound);
 }
 
 function swapQuizQuestions(index) {
   const { questions } = draftQuiz;
   const [first, second] = [questions[index], questions[index + 1]];
-  const keep = question => ({ roundTitle: question.roundTitle, roundTitleAlt: question.roundTitleAlt });
-  const [firstRound, secondRound] = [keep(first), keep(second)];
+  const [firstRound, secondRound] = [roundOf(first), roundOf(second)];
   questions[index] = Object.assign(second, firstRound);
   questions[index + 1] = Object.assign(first, secondRound);
 }
@@ -540,6 +554,8 @@ $('#quizQuestions').oninput = event => {
 $('#quizQuestions').onchange = event => {
   const input = event.target.closest('[data-image-input]');
   if (input && input.files?.[0]) uploadQuizImage(Number(input.dataset.imageInput), input.files[0]);
+  const round = event.target.closest('[data-round-image-input]');
+  if (round && round.files?.[0]) uploadQuizImage(Number(round.dataset.roundImageInput), round.files[0], 'round');
 };
 $('#quizQuestions').onclick = event => {
   if (!draftQuiz) return;
@@ -555,7 +571,7 @@ $('#quizQuestions').onclick = event => {
   const startRound = event.target.closest('[data-start-round]');
   const removeRound = event.target.closest('[data-remove-round]');
   if (startRound || removeRound) {
-    Object.assign(draftQuiz.questions[index], { roundTitle: startRound ? '' : null, roundTitleAlt: '' });
+    Object.assign(draftQuiz.questions[index], noRound, { roundTitle: startRound ? '' : null });
     renderQuizEditor();
     if (startRound) $(`[data-round-title="${index}"]`)?.focus();
   } else if (up && index > 0) {
