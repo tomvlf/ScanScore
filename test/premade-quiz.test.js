@@ -38,6 +38,7 @@ test('the shipped premade quiz loads with validated questions and images', () =>
   const quiz = loadPremadeQuiz(ROOT);
   assert.ok(quiz, 'the premade quiz shipped in premade/ must load');
   assert.equal(quiz.title, 'Trivia Time');
+  assert.equal(quiz.languageSecondary, 'Frans', 'the shipped deck is bilingual Dutch/French');
   assert.ok(quiz.questions.length >= 60, 'a full trivia deck, not a stub');
   assert.match(quiz.questions[0].prompt, /Koala/);
   for (const q of quiz.questions) {
@@ -46,6 +47,9 @@ test('the shipped premade quiz loads with validated questions and images', () =>
     assert.ok(Number.isInteger(q.points) && q.points > 0);
     assert.ok(q.answer && q.answer.length <= 500, 'every shipped question has its answer');
     assert.ok(q.image && q.image.mime === 'image/jpeg' && q.image.data.length > 100, 'every question has its picture');
+    assert.ok(q.promptAlt && q.promptAlt.length <= 500, 'every shipped question has a translation');
+    assert.match(q.promptAlt, /\n\n1\. /, 'the translated options are listed as well');
+    assert.ok(q.answerAlt && q.answerAlt.length <= 500, 'every shipped question has a translated answer');
   }
 });
 
@@ -53,7 +57,15 @@ test('the premade loader accepts a minimal valid manifest', () => {
   withPremade(
     {
       'quiz.json': manifest([
-        { prompt: 'Vraag?\n\n1. a\n2. b', answer: 'b', points: 25, layout: 'split', image: 'images/a.jpg' }
+        {
+          prompt: 'Vraag?\n\n1. a\n2. b',
+          promptAlt: 'Question?\n\n1. a\n2. b',
+          answer: 'b',
+          answerAlt: 'b',
+          points: 25,
+          layout: 'split',
+          image: 'images/a.jpg'
+        }
       ]),
       'images/a.jpg': JPEG
     },
@@ -62,6 +74,8 @@ test('the premade loader accepts a minimal valid manifest', () => {
       assert.equal(quiz.title, 'Testquiz');
       assert.equal(quiz.questions.length, 1);
       assert.equal(quiz.questions[0].answer, 'b');
+      assert.equal(quiz.questions[0].promptAlt, 'Question?\n\n1. a\n2. b');
+      assert.equal(quiz.questions[0].answerAlt, 'b');
       assert.equal(quiz.questions[0].points, 25);
       assert.equal(quiz.questions[0].layout, 'split');
       assert.equal(quiz.questions[0].image.mime, 'image/jpeg');
@@ -78,6 +92,8 @@ test('the premade loader rejects damaged manifests and contained paths', () => {
     { 'quiz.json': manifest([{ prompt: 'ok', image: '../outside.jpg' }]), 'outside.jpg': JPEG },
     { 'quiz.json': manifest([{ prompt: 'ok', image: 'images/a.jpg' }]), 'images/a.jpg': Buffer.alloc(64, 7) },
     { 'quiz.json': manifest([{ prompt: 'ok', answer: 42 }]) },
+    { 'quiz.json': manifest([{ prompt: 'ok', promptAlt: 42 }]) },
+    { 'quiz.json': manifest([{ prompt: 'ok', answerAlt: 42 }]) },
     { 'quiz.json': manifest([]) }
   ];
   for (const files of rejected) {
@@ -175,9 +191,11 @@ test('every new room is seeded with the premade quiz', async () => {
     ' ordinals follow the manifest order'
   );
   assert.equal(app.inserted.questions[0][2], quiz.questions[0].prompt);
-  assert.equal(app.inserted.questions[0][3], quiz.questions[0].answer);
+  assert.equal(app.inserted.questions[0][3], quiz.questions[0].promptAlt);
+  assert.equal(app.inserted.questions[0][4], quiz.questions[0].answer);
+  assert.equal(app.inserted.questions[0][5], quiz.questions[0].answerAlt);
   assert.ok(
-    app.inserted.questions.every(q => typeof q[6] === 'string' && q[6].startsWith('img-')),
+    app.inserted.questions.every(q => typeof q[8] === 'string' && q[8].startsWith('img-')),
     'images remapped'
   );
   assert.ok(
@@ -362,7 +380,9 @@ test('an existing room receives the premade quiz once, before the host gets a ti
   const quiz = loadPremadeQuiz(ROOT);
   assert.deepEqual(app.db.titles, ['Eigen quiz', 'Trivia Time']);
   assert.equal(app.db.questions.length, quiz.questions.length);
-  assert.equal(app.db.questions[0][3], quiz.questions[0].answer, 'answers are delivered too');
+  assert.equal(app.db.questions[0][3], quiz.questions[0].promptAlt, 'translations are delivered too');
+  assert.equal(app.db.questions[0][4], quiz.questions[0].answer, 'answers are delivered too');
+  assert.equal(app.db.questions[0][5], quiz.questions[0].answerAlt, 'translated answers are delivered too');
   assert.ok(
     app.db.images.every(sql => sql.includes('premade') && sql.includes('true')),
     'shipped images are marked so they stay out of the quota'
