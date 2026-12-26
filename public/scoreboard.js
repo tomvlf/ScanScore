@@ -145,10 +145,10 @@ async function connect(resume = false) {
   try {
     let socketTicket;
     if (!resume) {
-      const session = await roomSession.login($('#roomName').value.trim(), $('#secret').value, 'display');
+      const session = await roomSession.pair($('#pairCode').value);
       socketTicket = session.socketTicket;
     } else if (typeof resume === 'object') socketTicket = resume.socketTicket;
-    $('#secret').value = '';
+    $('#pairCode').value = '';
     $('#authMessage').textContent = '';
     $('#authMessage').classList.add('hidden');
     ws?.close();
@@ -175,9 +175,9 @@ async function connect(resume = false) {
       $('#authMessage').classList.remove('hidden');
       $('#authMessage').textContent =
         event.code === 4401
-          ? 'Je aanmelding is verlopen. Meld je opnieuw aan.'
+          ? 'De koppeling is verlopen. Koppel het scherm opnieuw met een nieuwe code.'
           : event.code === 4403
-            ? 'Je aanmelding kon niet worden bevestigd. Probeer opnieuw.'
+            ? 'De koppeling kon niet worden bevestigd. Probeer opnieuw.'
             : 'Geen verbinding. Probeer opnieuw.';
     };
   } catch (error) {
@@ -194,10 +194,7 @@ $('#auth').onsubmit = event => {
 roomSession
   .restore('display')
   .then(session => {
-    if (session) {
-      $('#roomName').value = session.roomName;
-      return connect(session);
-    }
+    if (session) return connect(session);
   })
   .catch(error => {
     $('#authMessage').classList.remove('hidden');

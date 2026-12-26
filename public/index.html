@@ -719,8 +719,8 @@
                 ></span>
                 <h2>Publiek scorebord</h2>
                 <p class="muted">
-                  Voor tv, laptop of beamer. Meld je aan met dezelfde ruimtenaam en hetzelfde wachtwoord. Op dit
-                  apparaat gebeurt dat automatisch.
+                  Voor tv, laptop of beamer. Koppel een nieuw scherm met een eenmalige code in plaats van het wachtwoord
+                  in te typen. Op dit apparaat gebeurt dat automatisch.
                 </p>
                 <div class="url-box">
                   <code id="displayUrl">/scoreboard.html</code
@@ -736,6 +736,13 @@
                 <a id="displayMore" class="button primary wide" target="_blank" rel="noopener"
                   ><svg class="icon" aria-hidden="true"><use href="#i-external" /></svg>Scorescherm openen</a
                 >
+                <button id="pairScreen" class="ghost wide" type="button">
+                  <svg class="icon" aria-hidden="true"><use href="#i-tv" /></svg>Scherm koppelen
+                </button>
+                <div id="pairCodeBox" class="url-box hidden">
+                  <code id="pairCodeValue" class="pair-code"></code>
+                </div>
+                <p id="pairScreenHint" class="muted hidden" role="status"></p>
                 <small class="muted"
                   >Het scherm kan niets wijzigen en werkt ook op een oudere laptop of tv-browser.</small
                 >

@@ -264,8 +264,9 @@ test('the host page exposes the controls the game actions need', () => {
     has(html, `id="${id}"`);
 });
 
-test('the public scoreboard page exposes the login and score list elements', () => {
-  for (const x of ['id="roomName"', 'id="secret"', 'id="connect"', 'id="scoreList"']) has(board, x);
+test('the public scoreboard page exposes the pairing code form and score list elements', () => {
+  for (const x of ['id="pairCode"', 'id="connect"', 'id="scoreList"']) has(board, x);
+  assert.ok(!board.includes('id="secret"'), 'the scoreboard no longer asks for the room password (P3-3)');
 });
 
 test('responsive and accessible UI affordances exist', () => {
@@ -321,7 +322,15 @@ test('the quiz editor, question stage and display controls are wired in the UI',
 });
 
 test('presentation surfaces expose podium, confirmation and display tools', () => {
-  for (const x of ['id="podium"', 'id="confirmDialog"', 'id="copyDisplay"', 'id="roomTitle"', 'id="returnToGame"'])
+  for (const x of [
+    'id="podium"',
+    'id="confirmDialog"',
+    'id="copyDisplay"',
+    'id="pairScreen"',
+    'id="pairCodeBox"',
+    'id="roomTitle"',
+    'id="returnToGame"'
+  ])
     has(html, x);
   for (const x of [
     'id="podium"',

@@ -36,3 +36,23 @@ $('#copyDisplay').onclick = () => {
     toast(url);
   }
 };
+
+/* Meer page (P3-3): pair a public screen with a one-time code instead of the
+   room password. The code expires after 10 minutes and works once; a password
+   rotation or "log out everywhere" invalidates open codes. */
+$('#pairScreen').onclick = async () => {
+  const box = $('#pairCodeBox'),
+    hint = $('#pairScreenHint');
+  try {
+    const response = await fetch('/api/display/pairing', { method: 'POST', credentials: 'same-origin' });
+    if (response.status === 401) throw Error('Meld je opnieuw aan bij de bediening.');
+    if (!response.ok) throw Error('Koppelen mislukt. Probeer opnieuw.');
+    const { code, expiresIn } = await response.json();
+    $('#pairCodeValue').textContent = code;
+    box.classList.remove('hidden');
+    hint.textContent = `De code is ${Math.round(expiresIn / 60)} minuten geldig en werkt één keer. Voer hem in op het scorescherm.`;
+    hint.classList.remove('hidden');
+  } catch (error) {
+    toast(error.message);
+  }
+};

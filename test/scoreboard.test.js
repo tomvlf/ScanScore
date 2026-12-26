@@ -97,7 +97,7 @@ test('podium shows the top three, highlights the leader and escapes names', () =
   assert.equal(box.classList.few, false);
 });
 
-async function scoreboard({ savedSession = null, loginStatus = 200, sessionResponse = null } = {}) {
+async function scoreboard({ savedSession = null, pairStatus = 200, sessionResponse = null } = {}) {
   const elements = new Map(),
     sockets = [],
     requests = [],
@@ -153,9 +153,9 @@ async function scoreboard({ savedSession = null, loginStatus = 200, sessionRespo
     location,
     WebSocket,
     fetch: async (url, options) => {
-      assert.ok(url.startsWith('/api/session'));
-      requests.push(options);
-      const status = options.method === 'GET' ? (savedSession ? 200 : 401) : loginStatus;
+      assert.ok(url.startsWith('/api/session') || url === '/api/display/pair');
+      requests.push({ url, ...options });
+      const status = options.method === 'GET' ? (savedSession ? 200 : 401) : pairStatus;
       const response =
         sessionResponse ||
         savedSession ||
@@ -170,17 +170,15 @@ async function scoreboard({ savedSession = null, loginStatus = 200, sessionRespo
   return { $: selector => document.querySelector(selector), sockets, requests, location };
 }
 
-test('scoreboard uses room credentials, clears the password and opens a read-only connection', async () => {
+test('scoreboard uses a pairing code, clears it and opens a read-only connection', async () => {
   const app = await scoreboard(),
     { $ } = app;
-  $('#roomName').value = 'Family Quiz';
-  $('#secret').value = 'a long host password';
+  $('#pairCode').value = 'ABCDEFGH';
   await $('#auth').onsubmit({ preventDefault() {} });
-  assert.deepEqual(JSON.parse(app.requests.find(r => r.method === 'POST').body), {
-    roomName: 'Family Quiz',
-    secret: 'a long host password'
-  });
-  assert.equal($('#secret').value, '');
+  const pair = app.requests.find(r => r.method === 'POST');
+  assert.equal(pair.url, '/api/display/pair');
+  assert.deepEqual(JSON.parse(pair.body), { code: 'ABCDEFGH' });
+  assert.equal($('#pairCode').value, '');
   app.sockets[0].onopen();
   assert.deepEqual(app.sockets[0].messages, [{ type: 'auth', role: 'display', socketTicket: 'signed-ticket' }]);
   app.sockets[0].onmessage({
@@ -196,8 +194,7 @@ test('scoreboard uses room credentials, clears the password and opens a read-onl
 
 test('scoreboard authenticates a new socket once with a short-lived ticket', async () => {
   const app = await scoreboard({ sessionResponse: { roomName: 'Family Quiz', socketTicket: 'signed-ticket' } });
-  app.$('#roomName').value = 'Family Quiz';
-  app.$('#secret').value = 'a long host password';
+  app.$('#pairCode').value = 'ABCDEFGH';
   await app.$('#auth').onsubmit({ preventDefault() {} });
   app.sockets[0].onopen();
   assert.deepEqual(app.sockets[0].messages, [{ type: 'auth', role: 'display', socketTicket: 'signed-ticket' }]);
@@ -222,8 +219,7 @@ test('scoreboard restores after reopening without a password and can log out', a
 
 test('question stage renders in the slide template chosen per question', async () => {
   const app = await scoreboard();
-  app.$('#roomName').value = 'Family Quiz';
-  app.$('#secret').value = 'a long host password';
+  app.$('#pairCode').value = 'ABCDEFGH';
   await app.$('#auth').onsubmit({ preventDefault() {} });
   app.sockets[0].onopen();
   const base = {
@@ -254,14 +250,15 @@ test('question stage renders in the slide template chosen per question', async (
   assert.equal(app.$('#questionStage').getAttribute('data-layout'), 'split');
 });
 
-test('scoreboard shows invalid credentials and returns to login when a session expires', async () => {
-  const invalid = await scoreboard({ loginStatus: 401 });
+test('scoreboard shows an invalid pairing code and returns to the form when a session expires', async () => {
+  const invalid = await scoreboard({ pairStatus: 403 });
+  invalid.$('#pairCode').value = 'WRONGCODE';
   await invalid.$('#auth').onsubmit({ preventDefault() {} });
   assert.equal(invalid.sockets.length, 0);
-  assert.match(invalid.$('#authMessage').textContent, /Ruimtenaam of wachtwoord is onjuist/);
+  assert.match(invalid.$('#authMessage').textContent, /ongeldig, verlopen of al gebruikt/);
   const expired = await scoreboard({ savedSession: { roomName: 'Family Quiz' } });
   expired.sockets[0].onclose({ code: 4401 });
   assert.equal(expired.$('#auth').classList.contains('hidden'), false);
   assert.equal(expired.$('#board').classList.contains('hidden'), true);
-  assert.match(expired.$('#authMessage').textContent, /aanmelding is verlopen/);
+  assert.match(expired.$('#authMessage').textContent, /koppeling is verlopen/);
 });

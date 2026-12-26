@@ -26,6 +26,21 @@ const roomSession = {
     if (!session) throw Error('Ruimtenaam of wachtwoord is onjuist.');
     return session;
   },
+  /* Public scoreboard (P3-3): exchange the one-time pairing code the host
+     shows with "Scherm koppelen" for a display session. */
+  async pair(code) {
+    const response = await fetch('/api/display/pair', {
+      method: 'POST',
+      credentials: 'same-origin',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ code })
+    });
+    if (response.status === 403)
+      throw Error('De koppelcode is ongeldig, verlopen of al gebruikt. Vraag de spelmeester om een nieuwe code.');
+    if (response.status === 429) throw Error('Te veel pogingen. Probeer het later opnieuw.');
+    if (!response.ok) throw Error('Koppelen kon niet worden verwerkt. Probeer opnieuw.');
+    return response.json();
+  },
   restore(role) {
     return this.request('GET', undefined, role);
   },

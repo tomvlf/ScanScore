@@ -159,8 +159,14 @@ test('the quiz image really loads on the scoreboard', async ({ browser }) => {
   ctx.displayPage = display;
   await display.goto('/scoreboard.html');
   await expect(display.locator('#auth')).toBeVisible();
-  await display.fill('#roomName', roomName);
-  await display.fill('#secret', secret);
+  // P3-3: the scoreboard pairs with a one-time code instead of the room
+  // password. The host page holds the host session, so it can issue a code.
+  const code = await ctx.hostPage.evaluate(() =>
+    fetch('/api/display/pairing', { method: 'POST' })
+      .then(response => response.json())
+      .then(body => body.code)
+  );
+  await display.fill('#pairCode', code);
   await display.click('#connect');
   await expect(display.locator('#board')).toBeVisible();
   await expect(display.locator('#title')).toHaveText(roomName);

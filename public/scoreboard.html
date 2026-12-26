@@ -101,21 +101,21 @@
         <span class="tag">Publiek scherm</span>
         <h1>Verbind met het spel</h1>
         <p>
-          Gebruik dezelfde ruimtenaam en hetzelfde wachtwoord als op het bedieningsscherm. Dit scherm kan alleen
-          meekijken.
+          Voer de koppelcode in die de spelmeester op het bedieningsscherm toont met <strong>Scherm koppelen</strong>.
+          De code is 10 minuten geldig en kan maar één keer worden gebruikt. Dit scherm kan alleen meekijken.
         </p>
         <label class="field">
-          <span>Ruimtenaam</span>
+          <span>Koppelcode</span>
           <span class="input-wrap">
-            <svg class="icon" aria-hidden="true"><use href="#i-users" /></svg>
-            <input id="roomName" maxlength="80" required autocomplete="username" />
-          </span>
-        </label>
-        <label class="field">
-          <span>Wachtwoord</span>
-          <span class="input-wrap">
-            <svg class="icon" aria-hidden="true"><use href="#i-lock" /></svg>
-            <input id="secret" type="password" maxlength="128" required autocomplete="current-password" />
+            <svg class="icon" aria-hidden="true"><use href="#i-tv" /></svg>
+            <input
+              id="pairCode"
+              maxlength="8"
+              required
+              autocomplete="off"
+              autocapitalize="characters"
+              spellcheck="false"
+            />
           </span>
         </label>
         <p id="authMessage" class="form-note hidden" role="status"></p>
