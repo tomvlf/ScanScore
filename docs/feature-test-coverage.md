@@ -1,6 +1,6 @@
 # Feature test coverage
 
-Geen eindige testsuite kan letterlijk iedere mogelijke invoer, browser, netwerkstoring of aanvaller simuleren. Deze repository gebruikt daarom meerdere testlagen en houdt de functionele dekking expliciet bij in `test/feature-matrix.json`.
+Geen eindige testsuite kan letterlijk iedere mogelijke invoer, browser, netwerkstoring of aanvaller simuleren. Deze repository gebruikt daarom meerdere testlagen en houdt de functionele dekking expliciet bij in `test/features/` (één JSON-bestand per feature).
 
 ## Bij iedere push en pull request
 

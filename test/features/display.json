@@ -1,0 +1,11 @@
+[
+  "display login",
+  "live score state",
+  "total or per-question view",
+  "game history selection",
+  "display cannot mutate",
+  "podium for top three",
+  "current question highlight",
+  "question stage display mode",
+  "question slide rendered in the per-question template (stacked, split, overlay, text)"
+]

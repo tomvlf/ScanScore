@@ -1,0 +1,10 @@
+[
+  "room image quota counts originals and thumbnails",
+  "upload exactly at the quota passes, one byte over is refused with 413 quota_exceeded",
+  "parallel uploads cannot both pass the quota (room row locked FOR UPDATE)",
+  "thumbnail over the quota is refused, within the quota it is stored",
+  "import over the quota stores nothing (all or nothing)",
+  "invite code required for room creation when configured (403 invite_required)",
+  "invite code guesses are rate limited per client",
+  "unreferenced images are cleaned up after 24 hours"
+]

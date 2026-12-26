@@ -1,0 +1,8 @@
+[
+  "health endpoint",
+  "readiness endpoint",
+  "fresh database initialization",
+  "secret-file loading",
+  "backup script",
+  "compose secret separation"
+]

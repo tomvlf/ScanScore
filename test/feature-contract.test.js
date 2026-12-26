@@ -394,7 +394,12 @@ test('compose wiring keeps secrets out of the app environment', () => {
 });
 
 test('feature matrix is non-empty and categorized', () => {
-  const m = JSON.parse(fs.readFileSync('test/feature-matrix.json'));
-  assert.ok(Object.keys(m).length >= 8);
-  for (const [k, v] of Object.entries(m)) assert.ok(v.length > 0, `${k} empty`);
+  // One JSON file per feature in test/features/ (was feature-matrix.json).
+  const dir = 'test/features',
+    files = fs.readdirSync(dir).filter(f => f.endsWith('.json'));
+  assert.ok(files.length >= 8);
+  for (const f of files) {
+    const behaviors = JSON.parse(fs.readFileSync(`${dir}/${f}`, 'utf8'));
+    assert.ok(Array.isArray(behaviors) && behaviors.length > 0, `${f} empty`);
+  }
 });

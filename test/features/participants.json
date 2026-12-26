@@ -1,0 +1,9 @@
+[
+  "add before/during/after game",
+  "add person",
+  "add team",
+  "reject duplicate QR",
+  "reject malformed participant",
+  "remove player without deleting history",
+  "reuse released QR"
+]

@@ -1,0 +1,23 @@
+[
+  "login form",
+  "play navigation",
+  "participant registration",
+  "scoreboard navigation",
+  "settings navigation",
+  "scanner feedback",
+  "responsive navigation",
+  "public scoreboard",
+  "score podium",
+  "confirmation dialog",
+  "score meters",
+  "public fullscreen control",
+  "question stepper navigation",
+  "player search filter",
+  "auth mode toggle",
+  "live game banner",
+  "theme picker with five color themes plus automatic",
+  "theme choice persisted per device and applied before first paint",
+  "split quiz editor",
+  "validation summary",
+  "optional quiz images"
+]

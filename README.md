@@ -528,7 +528,7 @@ lib/             serverlogica (core, http, ws, features, app)
 public/          browserinterface en quizbouwer
 postgres-init/   volledig schema voor een nieuwe release-database
 scripts/         installatie-, test- en beheerhulpmiddelen (incl. schema-upgrades/)
-test/            unit tests + integratietests en feature-matrix.json
+test/            unit tests + integratietests en test/features/ (featurematrix)
 docs/            handleidingen en beslissingsrecords (index: docs/README.md)
 .github/         CI, containerrelease en Dependabot
 ```

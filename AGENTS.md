@@ -59,7 +59,8 @@ need a generated `.env` first (`scripts/generate-secrets.sh`, then `preflight`).
 - `postgres-init/` — fresh-database schema + security setup.
 - `scripts/schema-upgrades/` — idempotent `NNN-name.sql` migrations for existing
   volumes, applied by the one-shot `schema-upgrade` compose service.
-- `test/` — unit tests plus `test/feature-matrix.json`, the behavior contract.
+- `test/` — unit tests plus `test/features/`, one JSON file per feature:
+  the behavior contract.
 - `docs/` — guides and decision records (index in `docs/README.md`).
 - `.github/workflows/` — CI (`ci.yml`) and container build/scan/publish (`container.yml`).
 
@@ -132,8 +133,8 @@ plus `app.internals` (`auth`, `act`, `hmac`, `ip`, …). When you refactor, keep
 this seam working — do not move logic back into `server.js`. Some tests
 (`http-structure`, `static`, `feature-contract`) assert on the combined source of
 `server.js` + all of `lib/` (recursively) via `test/helper-source.js`; update those assertions
-when you rename identifiers. `test/feature-matrix.json` lists the covered
-behaviors — extend it when you add a feature. End-to-end and privilege tests run
+when you rename identifiers. `test/features/<feature>.json` lists the covered
+behaviors — extend the file of that feature when you add one. End-to-end and privilege tests run
 through compose (`npm run test:e2e`, `npm run test:privileges`).
 
 ## Git rules
@@ -157,7 +158,7 @@ When more than one agent works here at the same time:
   run the whole suite and update those assertions.
 - Claim ownership of shared hotspots before editing them: `lib/http/routes.js`
   (the route table), `lib/ws/actions.js` (the action table), `public/scores.js` (shared frontend helpers),
-  `test/feature-matrix.json`, `AGENTS.md`, `README.md`, `CHANGELOG.md`,
+  `test/features/`, `AGENTS.md`, `README.md`, `CHANGELOG.md`,
   `package.json` + `package-lock.json`, and everything under `postgres-init/`
   and `scripts/schema-upgrades/` (assign migration numbers up front and
   serialize schema changes — one agent owns migrations at a time). Record

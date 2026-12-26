@@ -1,0 +1,12 @@
+[
+  "equal live shares",
+  "fractional shares",
+  "unknown QR",
+  "duplicate scan prevention",
+  "idempotency",
+  "undo current question",
+  "remove winner and redistribute",
+  "next question",
+  "correct previous question",
+  "reject stale question scans"
+]

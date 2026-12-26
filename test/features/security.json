@@ -1,0 +1,9 @@
+[
+  "origin allowlist",
+  "authentication timeout",
+  "message size limit",
+  "rate-limit hooks",
+  "security headers",
+  "parameterized SQL",
+  "runtime database least privilege"
+]
