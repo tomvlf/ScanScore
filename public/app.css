@@ -3186,6 +3186,77 @@ dialog::backdrop {
   max-width: 32ch;
 }
 
+/* Template preview in the quiz editor: the public .question-stage markup is
+   reused inside a dialog on the host screen (same ids, one per document). */
+.question-preview {
+  max-width: min(1040px, calc(100vw - 32px));
+}
+.question-preview-card {
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.question-preview-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+.question-preview-title {
+  flex: 1;
+  min-width: 140px;
+}
+.question-preview-title .tag {
+  margin-bottom: 6px;
+}
+.question-preview-title h2 {
+  font-size: 20px;
+  text-transform: uppercase;
+}
+.preview-layout-field {
+  min-width: 180px;
+}
+.preview-layout-field span {
+  font-size: 11px;
+}
+.preview-stage {
+  min-height: 0;
+  height: clamp(340px, 56vh, 560px);
+  padding: 20px;
+  background: var(--stage);
+  border: 2px solid var(--stage-line);
+}
+.question-preview .question-stage.preview-stage .stage-media img#stageImage {
+  max-height: 38vh;
+}
+.question-preview .question-stage.preview-stage[data-layout='overlay'] .stage-media img#stageImage,
+.question-preview .question-stage.preview-stage[data-layout='text'] .stage-media img#stageImage {
+  max-height: none;
+}
+.preview-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 40px;
+  border: 2px solid var(--border);
+  border-radius: var(--btn-radius);
+  background: var(--card);
+  box-shadow: 2px 2px 0 var(--hard);
+  font-weight: 800;
+  font-size: 13px;
+  cursor: pointer;
+  color: var(--text);
+}
+.preview-toggle:hover {
+  border-color: var(--accent);
+}
+.preview-toggle .icon {
+  width: 16px;
+  height: 16px;
+}
+
 .board.mode-question .podium,
 .board.mode-question .scorelist,
 .board.mode-question .scoretable {

@@ -819,6 +819,49 @@
       </div>
     </dialog>
 
+    <dialog id="questionPreview" class="question-preview" aria-labelledby="questionPreviewTitle">
+      <div class="card question-preview-card">
+        <div class="question-preview-head">
+          <div class="question-preview-title">
+            <span class="tag">Publiek scherm</span>
+            <h2 id="questionPreviewTitle">Voorbeeld vraag</h2>
+          </div>
+          <label class="field preview-layout-field"
+            ><span>Sjabloon in voorbeeld</span
+            ><select id="questionPreviewLayout" aria-label="Sjabloon kiezen in het voorbeeld">
+              <option value="stacked">Gestapeld</option>
+              <option value="split">Splitscreen</option>
+              <option value="overlay">Tekst op beeld</option>
+              <option value="text">Alleen tekst</option>
+            </select></label
+          >
+          <button id="closeQuestionPreview" class="ghost icon-button" type="button" aria-label="Voorbeeld sluiten">
+            <svg class="icon" aria-hidden="true"><use href="#i-x" /></svg>
+          </button>
+        </div>
+        <section
+          id="previewStage"
+          class="question-stage preview-stage"
+          aria-label="Voorbeeld van de vraag op het publieke scherm"
+        >
+          <div class="stage-top">
+            <span class="tag" id="stageEyebrow">Vraag</span>
+            <span id="stageMeta" class="stage-meta"></span>
+          </div>
+          <div id="stageMedia" class="stage-media hidden">
+            <img id="stageBackdrop" class="stage-backdrop" alt="" aria-hidden="true" /><img id="stageImage" alt="" />
+          </div>
+          <h2 id="stagePrompt"></h2>
+          <p id="stagePromptAlt" class="stage-prompt-alt hidden"></p>
+          <p id="stageFooter" class="stage-footer"></p>
+        </section>
+        <p class="hint">
+          Zo toont het publieke scherm deze vraag. Kies hierboven een ander sjabloon om te vergelijken; de vraag zelf
+          houdt het sjabloon dat je in de bewerker hebt gekozen.
+        </p>
+      </div>
+    </dialog>
+
     <div id="toast" class="toast" aria-live="polite"></div>
     <div id="confetti"></div>
   </body>

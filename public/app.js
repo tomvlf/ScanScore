@@ -84,6 +84,11 @@ $('#questionImage').onerror = () => {
   $('#currentQuestion').classList.add('no-media');
 };
 
+$('#stageImage').onerror = () => {
+  $('#stageMedia').classList.add('hidden');
+  $('#previewStage')?.classList.add('no-media');
+};
+
 /* ---------- Navigation ---------- */
 
 function page(name) {
@@ -570,6 +575,7 @@ function renderQuizEditor() {
           layout =>
             `<option value="${layout}"${layout === scoreLayout(question.layout) ? ' selected' : ''}>${questionLayoutLabels[layout]}</option>`
         ).join('')}</select></label>
+        <button type="button" class="preview-toggle" data-preview-question="${index}" title="Bekijk hoe deze vraag met het gekozen sjabloon op het publieke scherm staat" aria-label="Voorbeeld van vraag ${index + 1} op het publieke scherm">${icon('eye')}Voorbeeld</button>
         <div class="editor-question-actions">
           <button type="button" data-move-up="${index}" aria-label="Vraag ${index + 1} omhoog verplaatsen"${index === 0 ? ' disabled' : ''}>↑</button>
           <button type="button" data-move-down="${index}" aria-label="Vraag ${index + 1} omlaag verplaatsen"${index === draftQuiz.questions.length - 1 ? ' disabled' : ''}>↓</button>
@@ -601,6 +607,67 @@ function readQuizInputs() {
 function markQuizDirty() {
   if (draftQuiz) $('#quizDirty').classList.remove('hidden');
 }
+
+/* Template preview: renders the draft question exactly like the public
+   display's question stage (same .question-stage markup and data-layout). */
+let previewQuestionIndex = null;
+
+function openQuestionPreview(index) {
+  if (!draftQuiz) return;
+  readQuizInputs();
+  const question = draftQuiz.questions[index];
+  if (!question) return;
+  previewQuestionIndex = index;
+  $('#questionPreviewLayout').value = scoreLayout(question.layout);
+  renderQuestionPreview();
+  $('#questionPreview').showModal?.();
+  $('#closeQuestionPreview').focus?.();
+}
+
+function renderQuestionPreview() {
+  const stage = $('#previewStage');
+  if (!stage || previewQuestionIndex === null || !draftQuiz) return;
+  const question = draftQuiz.questions[previewQuestionIndex];
+  if (!question) return;
+  const count = draftQuiz.questions.length;
+  const ordinal = previewQuestionIndex + 1;
+  const layout = scoreLayout($('#questionPreviewLayout').value || question.layout);
+  const prompt = question.prompt.trim();
+  const promptAlt = (question.promptAlt || '').trim();
+  const imageSrc = question.imageUrl || (question.imageId ? `/api/images/${question.imageId}` : null);
+  const hasImage = !!imageSrc;
+  stage.setAttribute('data-layout', layout);
+  stage.classList.toggle('empty', !prompt && !hasImage);
+  stage.classList.toggle('no-media', !hasImage);
+  stage.classList.toggle('has-alt', !!promptAlt);
+  $('#questionPreviewTitle').textContent = `Vraag ${ordinal}${count > 1 ? ` van ${count}` : ''}`;
+  $('#stageEyebrow').textContent =
+    `${draftQuiz.title.trim() ? `${draftQuiz.title.trim()} · ` : ''}Vraag ${ordinal}${count > 1 ? ` van ${count}` : ''}`;
+  $('#stageMeta').textContent =
+    Number.isInteger(question.points) && question.points > 0 ? `${formatPoints(question.points)} punten` : '';
+  $('#stageMedia').classList.toggle('hidden', !hasImage);
+  if (hasImage) {
+    const image = $('#stageImage');
+    if (image.getAttribute('src') !== imageSrc) {
+      image.src = imageSrc;
+      $('#stageBackdrop').src = imageSrc;
+    }
+    image.alt = prompt || 'Vraagafbeelding';
+  }
+  $('#stagePrompt').textContent = prompt || 'Deze vraag heeft nog geen tekst.';
+  $('#stagePromptAlt').textContent = promptAlt;
+  $('#stagePromptAlt').classList.toggle('hidden', !promptAlt);
+  $('#stageFooter').textContent = state?.title || '';
+}
+
+$('#questionPreviewLayout').onchange = () => renderQuestionPreview();
+$('#closeQuestionPreview').onclick = () => $('#questionPreview').close?.();
+$('#questionPreview').addEventListener?.('click', event => {
+  if (event.target === event.currentTarget) event.currentTarget.close?.();
+});
+$('#questionPreview').addEventListener?.('close', () => {
+  previewQuestionIndex = null;
+});
 
 async function saveQuiz() {
   if (!draftQuiz || quizSaving) return;
@@ -953,9 +1020,11 @@ $('#quizQuestions').onclick = event => {
   const row = event.target.closest('[data-question-row]');
   if (!row) return;
   const index = Number(row.dataset.questionRow);
+  const preview = event.target.closest('[data-preview-question]');
   const up = event.target.closest('[data-move-up]');
   const down = event.target.closest('[data-move-down]');
   const remove = event.target.closest('[data-remove-question]');
+  if (preview) return openQuestionPreview(index);
   if (up && index > 0) {
     const [question] = draftQuiz.questions.splice(index, 1);
     draftQuiz.questions.splice(index - 1, 0, question);

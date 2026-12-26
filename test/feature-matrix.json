@@ -96,6 +96,7 @@
     "prompt required, image optional",
     "points per question",
     "per-question slide template choice",
+    "template preview of the question on the public stage from the quiz editor",
     "unknown slide template falls back to stacked",
     "slide template copied into the game session snapshot",
     "reusable quiz",

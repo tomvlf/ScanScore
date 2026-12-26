@@ -136,7 +136,10 @@ test('quiz builder, image uploads and public question view are wired', () => {
     'displayLanguageGroup',
     'exportQuizzes',
     'importQuizzes',
-    'importFile'
+    'importFile',
+    'questionPreview',
+    'questionPreviewLayout',
+    'previewStage'
   ])
     has(html, `id="${id}"`);
   for (const x of [
@@ -148,7 +151,17 @@ test('quiz builder, image uploads and public question view are wired', () => {
   ])
     has(html, x);
   for (const x of ['id="questionStage"', 'id="stageImage"', 'id="stagePrompt"', 'id="stagePromptAlt"']) has(board, x);
-  for (const x of ['quiz-card', 'question-stage', 'image-drop', 'display-switch', 'stage-prompt-alt']) has(css, x);
+  for (const x of [
+    'quiz-card',
+    'question-stage',
+    'image-drop',
+    'display-switch',
+    'stage-prompt-alt',
+    'question-preview',
+    'preview-stage',
+    'preview-toggle'
+  ])
+    has(css, x);
   for (const x of [
     "m.type === 'display.mode'",
     "m.type === 'display.language'",
