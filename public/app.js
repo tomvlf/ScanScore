@@ -1,24 +1,19 @@
 'use strict';
 
-/* ScoreScan host controller — server-authoritative, thin browser client.
-   P4-2/P4-3: login, session, quiz and transfer code lives in host/login.js,
-   host/session.js, host/quizzes.js and host/transfer.js; this file keeps the
-   shared helpers, rendering and the game/players/camera controller until
-   lanes C and D move theirs out (P4-2) and boot.js takes over the bootstrap
-   (P4-3). Classic scripts share top-level names: never redeclare a name that
-   another loaded script declares. */
+/* ScoreScan host shared core — server-authoritative, thin browser client.
+   P4-2/P4-3: the per-lane controllers live in host/login.js, host/session.js,
+   host/quizzes.js, host/transfer.js, host/game.js, host/players.js,
+   host/camera.js and host/display.js; the page wiring lives in host/boot.js
+   (loaded last). This file keeps the shared helpers, the shared state and the
+   render coordinator. Classic scripts share top-level names: never redeclare
+   a name that another loaded script declares. Calls into the lane files
+   (renderPlayers, renderQuizPicker, renderCurrentQuestion, cameraAction, ...)
+   resolve at runtime, after every script has loaded. */
 
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 
-let ws,
-  state,
-  scanner,
-  pairScanner,
-  lastScan = '',
-  lastAt = 0,
-  lastQuestionId;
-let cameraTask = Promise.resolve();
+let ws, state, lastQuestionId;
 
 /* ---------- Small helpers ---------- */
 
@@ -83,11 +78,6 @@ function confetti() {
   }
 }
 
-$('#questionImage').onerror = () => {
-  $('#questionMedia').classList.add('hidden');
-  $('#currentQuestion').classList.add('no-media');
-};
-
 /* ---------- Navigation ---------- */
 
 function page(name) {
@@ -110,16 +100,7 @@ function page(name) {
 
 $$('[data-page]').forEach(element => (element.onclick = () => page(element.dataset.page)));
 
-/* Add-player dialog: explicit camera handoff, closed via the X button. */
-$('#openPlayerDialog').onclick = () => {
-  $('#playerDialog').showModal?.();
-  $('#playerName').focus?.();
-};
-$('#closePlayerDialog').onclick = () => $('#playerDialog').close?.();
-$('#playerDialog').addEventListener?.('close', () => {
-  if (pairScanner) cameraAction(stopCameras).catch(() => {});
-});
-$('#playerSearch').oninput = () => renderPlayers($('#playerSearch').value || '');
+/* ---------- Public display controls (lane D: host/display.js) ---------- */
 
 $$('[data-display-mode]').forEach(button => {
   button.onclick = () => {
@@ -134,24 +115,6 @@ $$('[data-display-language]').forEach(button => {
     send({ type: 'display.language', language: button.dataset.displayLanguage });
   };
 });
-
-/* ---------- Game helpers ---------- */
-
-function currentQuestion() {
-  return state?.game?.questions.find(question => question.ordinal === state.game.question);
-}
-
-function canScore() {
-  return !!state?.game && state.game.id === state.activeGameId;
-}
-
-function gameAction(type, extra = {}) {
-  if (!canScore()) {
-    toast('Open eerst het actieve spel.');
-    return false;
-  }
-  return send({ type, gameId: state.game.id, questionId: currentQuestion().id, ...extra });
-}
 
 /* ---------- Render ---------- */
 
@@ -331,103 +294,6 @@ function render() {
     cameraAction(stopCameras).catch(error => feedback('error', 'Camera kon niet stoppen', cameraError(error)));
 }
 
-function renderPlayers(query = '') {
-  const players = (state?.players || []).filter(player => !player.deleted);
-  $('#playerCount').textContent = `${players.length} ${players.length === 1 ? 'deelnemer' : 'deelnemers'}`;
-  const needle = String(query || '')
-    .trim()
-    .toLowerCase();
-  const visible = needle ? players.filter(player => player.name.toLowerCase().includes(needle)) : players;
-  $('#playerCards').innerHTML = visible.length
-    ? visible
-        .map(
-          player => `<article class="playercard">
-        <div class="playercard-main">
-          <span class="avatar ${scoreAvatarClass(player.name)}" aria-hidden="true">${scoreEscape(scoreInitials(player.name))}</span>
-          <div class="playercard-copy"><h3>${scoreEscape(player.name)}</h3><p>${player.kind === 'team' ? 'Ploeg' : 'Persoon'}</p></div>
-          <span class="scoreline"><b>${formatPoints(player.score)}</b><small>pt</small></span>
-        </div>
-        <div class="playercard-foot">
-          <span class="kind-tag linked">${icon('check')}QR gekoppeld</span>
-          <button class="remove-player" type="button" data-remove-player="${player.id}" aria-label="${scoreEscape(player.name)} uit de ruimte verwijderen">${icon('trash')}Verwijderen</button>
-        </div>
-      </article>`
-        )
-        .join('')
-    : players.length
-      ? `<div class="empty-state"><span class="icon-tile">${icon('search')}</span><strong>Geen deelnemers gevonden</strong><small>Pas je zoekopdracht aan.</small></div>`
-      : `<div class="empty-state"><span class="icon-tile">${icon('users')}</span><strong>Nog geen deelnemers</strong><small>Klik op "Nieuwe deelnemer" om een persoon of ploeg toe te voegen en de QR-kaart te koppelen.</small></div>`;
-}
-
-function renderQuizPicker() {
-  const select = $('#quizSelect');
-  if (!select) return;
-  const previous = select.value;
-  const quizzes = state?.quizzes || [];
-  select.innerHTML =
-    '<option value="">Snel spel zonder quiz</option>' +
-    quizzes
-      .map(
-        quiz =>
-          `<option value="${quiz.id}">${scoreEscape(quiz.title)} · ${quiz.questions.length} ${quiz.questions.length === 1 ? 'vraag' : 'vragen'}</option>`
-      )
-      .join('');
-  select.value = quizzes.some(quiz => quiz.id === previous) ? previous : '';
-  updateGameFormMode();
-}
-
-function updateGameFormMode() {
-  const select = $('#quizSelect');
-  if (!select) return;
-  const quiz = (state?.quizzes || []).find(entry => entry.id === select.value);
-  $('#gameForm').classList.toggle('quiz-mode', !!quiz);
-  $('#pointsField').classList.toggle('hidden', !!quiz);
-  $('#presets').classList.toggle('hidden', !!quiz);
-  const points = $('#pointsPerQuestion');
-  points.disabled = !!quiz;
-  points.required = !quiz;
-  $('#startGameLabel').textContent = quiz ? 'Quiz starten' : 'Spel starten';
-  if (quiz) {
-    const total = quiz.questions.reduce((sum, question) => sum + question.points, 0);
-    $('#quizHint').textContent =
-      `${quiz.questions.length} ${quiz.questions.length === 1 ? 'vraag' : 'vragen'} · ${formatPoints(total)} punten in totaal. De punten per vraag komen uit de quiz.`;
-  } else {
-    $('#quizHint').textContent = (state?.quizzes || []).length
-      ? 'Kies een quiz, of laat dit leeg voor een snel spel zonder voorbereide vragen.'
-      : 'Nog geen quizzen. Maak er een via Quizzen, of start hier een snel spel.';
-  }
-}
-
-function renderCurrentQuestion(game, question) {
-  const box = $('#currentQuestion');
-  if (!box) return;
-  const hasContent = !!(game && question && (question.prompt || question.imageId));
-  box.classList.toggle('hidden', !hasContent);
-  if (!hasContent) return;
-  const hasImage = !!question.imageId;
-  box.classList.toggle('no-media', !hasImage);
-  $('#questionMedia').classList.toggle('hidden', !hasImage);
-  $('#questionLabel').textContent =
-    `Vraag ${question.ordinal}${game.questionCount ? ` van ${game.questionCount}` : ''}`;
-  $('#questionPrompt').textContent = question.prompt || '';
-  $('#questionMeta').textContent = [
-    game.quizTitle,
-    `${formatPoints(question.points)} punten`,
-    game.endedAt ? 'gestopt' : ''
-  ]
-    .filter(Boolean)
-    .join(' · ');
-  if (hasImage) {
-    $('#questionMedia').classList.remove('hidden');
-    const image = $('#questionImage');
-    const src = question.imageUrl || `/api/images/${question.imageId}`;
-    if (!image.getAttribute || image.getAttribute('src') !== src) {
-      image.src = src;
-      image.alt = question.prompt || 'Vraagafbeelding';
-    }
-  }
-}
-
 function renderScoreViews() {
   if (!state) return;
   const view = $('#scoreView').value || 'total';
@@ -455,99 +321,9 @@ function ask(title, text, label = 'Verwijderen') {
   });
 }
 
-/* ---------- Game controls ---------- */
-
-$('#gameForm').onsubmit = event => {
-  event.preventDefault();
-  if (!$('#gameForm').reportValidity()) return;
-  const quizId = $('#quizSelect').value;
-  if (quizId) {
-    if (send({ type: 'game.start', quizId })) toast('Quiz gestart.');
-    return;
-  }
-  if (send({ type: 'game.start', pointsPerQuestion: Number($('#pointsPerQuestion').value) }))
-    $('#pointsPerQuestion').value = '';
-};
-
-$('#quizSelect').onchange = updateGameFormMode;
-
-$$('[data-points]').forEach(button => {
-  button.onclick = () => {
-    $('#pointsPerQuestion').value = button.dataset.points;
-    $('#pointsPerQuestion').focus();
-  };
-});
-
-$('#stopGame').onclick = async () => {
-  if (
-    await ask(
-      'Spel stoppen?',
-      'De scores blijven bewaard, maar daarna zijn geen correcties meer mogelijk.',
-      'Spel stoppen'
-    )
-  )
-    gameAction('game.stop');
-};
-
-$('#next').onclick = async () => {
-  if (state?.game?.questionCount && state.game.question >= state.game.questionCount) {
-    if (
-      await ask(
-        'Quiz afronden?',
-        'Alle vragen zijn gespeeld. De scores blijven bewaard in de spelhistoriek.',
-        'Quiz afronden'
-      )
-    )
-      gameAction('game.stop');
-    return;
-  }
-  gameAction('question.next');
-};
-
-$('#previous').onclick = () => {
-  const previous = state.game.questions.find(question => question.ordinal === state.game.question - 1);
-  if (previous) gameAction('question.select', { targetQuestionId: previous.id });
-};
-
-$('#questionSelect').onchange = () => gameAction('question.select', { targetQuestionId: $('#questionSelect').value });
-$('#questionStepper').onclick = event => {
-  const button = event.target.closest?.('[data-step]');
-  if (button && canScore()) gameAction('question.select', { targetQuestionId: button.dataset.step });
-};
-$('#gameHistory').onchange = () => {
-  if (ws?.readyState === 1) send({ type: 'game.select', gameId: $('#gameHistory').value || null });
-};
-$('#undo').onclick = () => gameAction('award.undo');
-
-$('#winners').onclick = event => {
-  const button = event.target.closest('[data-remove-winner]');
-  if (button) gameAction('winner.remove', { playerId: button.dataset.removeWinner });
-};
-
-$('#playerCards').onclick = async event => {
-  const button = event.target.closest('[data-remove-player]');
-  if (!button) return;
-  const player = state?.players.find(candidate => candidate.id === button.dataset.removePlayer);
-  const name = player?.name || 'Deze speler';
-  if (
-    await ask(
-      'Speler verwijderen?',
-      `${name} verdwijnt uit de deelnemerslijst. Behaalde punten blijven in de spelhistoriek bewaard.`,
-      'Verwijderen'
-    )
-  ) {
-    send({ type: 'player.remove', playerId: button.dataset.removePlayer });
-  }
-};
+/* ---------- Shared page wiring ---------- */
 
 $('#scoreView').onchange = renderScoreViews;
-
-$('#viewGame').onclick = () => {
-  send({ type: 'game.select', gameId: $('#gameHistory').value });
-  page('scores');
-};
-
-$('#returnToGame').onclick = () => send({ type: 'game.select', gameId: null });
 
 $('#copyDisplay').onclick = () => {
   const url = displayUrl();
@@ -564,176 +340,4 @@ $('#copyDisplay').onclick = () => {
 $('#logoutMore').onclick = () => {
   const button = $('#logout');
   if (typeof button.click === 'function') button.click();
-};
-
-/* ---------- Camera ---------- */
-
-function cameraAction(action) {
-  const task = cameraTask.then(action);
-  cameraTask = task.catch(error => console.warn('camera_operation_failed', error));
-  return task;
-}
-
-function cameraError(error) {
-  const reason = String(error?.name || '') + ' ' + String(error?.message || error);
-  if (reason.includes('https_required')) return 'Open ScoreScan via HTTPS om de camera te gebruiken.';
-  if (reason.includes('camera_unsupported'))
-    return 'Deze browser ondersteunt geen cameratoegang. Open ScoreScan in Chrome of Safari.';
-  if (reason.includes('scanner_unavailable'))
-    return 'De QR-scanner kon niet laden. Vernieuw de pagina en probeer opnieuw.';
-  if (reason.includes('connection_closed'))
-    return 'Verbinding verbroken. Meld je opnieuw aan voordat je een speler toevoegt.';
-  if (reason.includes('camera_video_failed'))
-    return 'De camera geeft geen beeld. Sluit andere camera-apps en vernieuw deze pagina.';
-  if (/NotAllowed|SecurityError|Permission denied/i.test(reason))
-    return 'Cameratoegang is geblokkeerd. Sta de camera toe in de site-instellingen van je browser.';
-  if (/NotReadable|TrackStart|Could not start video source|in use/i.test(reason))
-    return 'De camera is bezet. Sluit andere camera-apps of browsertabbladen en probeer opnieuw.';
-  if (/NotFound|DevicesNotFound/i.test(reason)) return 'Geen camera gevonden op dit apparaat.';
-  return 'Camera kon niet starten. Controleer de cameratoegang en probeer opnieuw.';
-}
-
-function cameraPreflight() {
-  if (!globalThis.isSecureContext) throw Error('https_required');
-  if (!navigator.mediaDevices?.getUserMedia) throw Error('camera_unsupported');
-  if (typeof Html5Qrcode !== 'function') throw Error('scanner_unavailable');
-}
-
-function cameraReady(instance, id) {
-  if (instance.isScanning) return Promise.resolve();
-  const video = $('#' + id + ' video');
-  if (!video) throw Error('camera_video_failed');
-  return new Promise((resolve, reject) => {
-    const finish = error => {
-      clearTimeout(timer);
-      video.removeEventListener('playing', playing);
-      video.removeEventListener('error', failed);
-      if (error) {
-        for (const track of video.srcObject?.getTracks() || []) track.stop();
-        reject(error);
-      } else {
-        resolve();
-      }
-    };
-    const playing = () => finish(instance.isScanning ? null : Error('camera_video_failed'));
-    const failed = () => finish(Error('camera_video_failed'));
-    const timer = setTimeout(failed, 10000);
-    video.addEventListener('playing', playing, { once: true });
-    video.addEventListener('error', failed, { once: true });
-  });
-}
-
-async function stopScanner(instance) {
-  const current = instance.getState();
-  if (current === Html5QrcodeScannerState.SCANNING || current === Html5QrcodeScannerState.PAUSED) await instance.stop();
-  instance.clear();
-}
-
-async function stopCameras() {
-  if (scanner) {
-    await stopScanner(scanner);
-    scanner = null;
-    $('#reader').classList.remove('live');
-    $('#stop').classList.add('hidden');
-    $('#start').classList.remove('hidden');
-    feedback('ready', 'Scanner gestopt', 'Start de camera wanneer de volgende winnaar klaarstaat.');
-  }
-  if (pairScanner) {
-    await stopScanner(pairScanner);
-    pairScanner = null;
-    $('#pairStatus').textContent = 'Camera gestopt.';
-  }
-}
-
-$('#start').onclick = async () => {
-  if (!canScore()) {
-    toast('Start eerst een spel om winnaars te scannen.');
-    return;
-  }
-  $('#start').disabled = true;
-  try {
-    await cameraAction(async () => {
-      await stopCameras();
-      cameraPreflight();
-      scanner = new Html5Qrcode('reader');
-      await scanner.start(
-        { facingMode: 'environment' },
-        {
-          fps: 15,
-          aspectRatio: 1,
-          qrbox: (width, height) => {
-            const size = Math.min(240, Math.floor(Math.min(width, height) * 0.8));
-            return { width: size, height: size };
-          }
-        },
-        code => {
-          const now = Date.now();
-          if (code === lastScan && now - lastAt < 1200) return;
-          lastScan = code;
-          lastAt = now;
-          gameAction('scan.award', { code, idempotencyKey: crypto.randomUUID() });
-        },
-        () => {}
-      );
-      await cameraReady(scanner, 'reader');
-      $('#reader').classList.add('live');
-      $('#start').classList.add('hidden');
-      $('#stop').classList.remove('hidden');
-      feedback('ready', 'Scanner actief', 'Scan een persoonlijke QR-code.');
-    });
-  } catch (error) {
-    feedback('error', 'Camera niet beschikbaar', cameraError(error));
-  } finally {
-    $('#start').disabled = false;
-  }
-};
-
-$('#stop').onclick = () =>
-  cameraAction(stopCameras).catch(error => feedback('error', 'Camera kon niet stoppen', cameraError(error)));
-
-$('#pair').onclick = async () => {
-  const name = $('#playerName').value.trim();
-  const playerType = $('#playerType').value;
-  if (!name) {
-    $('#pairStatus').textContent = 'Vul eerst een naam in.';
-    $('#playerName').focus();
-    return;
-  }
-  $('#pair').disabled = true;
-  $('#pairStatus').textContent = 'Camera starten...';
-  try {
-    await cameraAction(async () => {
-      await stopCameras();
-      cameraPreflight();
-      pairScanner = new Html5Qrcode('pairReader');
-      let paired = false;
-      await pairScanner.start(
-        { facingMode: 'environment' },
-        { fps: 12, qrbox: 230 },
-        code => {
-          if (paired) return;
-          paired = true;
-          cameraAction(async () => {
-            await stopCameras();
-            if (ws?.readyState !== 1) throw Error('connection_closed');
-            send({ type: 'player.add', name, playerType, code });
-            $('#playerName').value = '';
-            $('#pairStatus').textContent = 'QR-code gescand en verzonden.';
-            toast('QR-code verzonden. Controleer de deelnemerslijst.');
-          }).catch(error => {
-            $('#pairStatus').textContent = cameraError(error);
-          });
-        },
-        () => {}
-      );
-      await cameraReady(pairScanner, 'pairReader');
-      $('#pairStatus').textContent = 'Camera actief. Houd de QR-code voor de camera.';
-    });
-  } catch (error) {
-    const message = cameraError(error);
-    $('#pairStatus').textContent = message;
-    toast(message);
-  } finally {
-    $('#pair').disabled = false;
-  }
 };
