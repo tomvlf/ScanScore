@@ -3,11 +3,59 @@ const test = require('node:test'),
   assert = require('node:assert/strict'),
   fs = require('node:fs'),
   net = require('node:net'),
+  { EventEmitter } = require('node:events'),
+  { Writable } = require('node:stream'),
   WebSocket = require('ws');
 const { serverSource } = require('./helper-source.js');
+const { application } = require('./helper-app.js');
 const { startServer, ORIGIN } = require('./helper-server.js');
 const schema = fs.readFileSync('postgres-init/003-schema.sql', 'utf8'),
   server = serverSource();
+
+function mockResponse() {
+  return {
+    statusCode: 200,
+    headers: {},
+    body: '',
+    setHeader(name, value) {
+      this.headers[name.toLowerCase()] = value;
+    },
+    writeHead(status) {
+      this.statusCode = status;
+    },
+    end(body = '') {
+      this.body = String(body);
+    }
+  };
+}
+
+/* Drives app.handle() with a real writable response so static file streams
+   can pipe into it. */
+function requester(app) {
+  return (url, { method = 'GET', headers = {} } = {}) =>
+    new Promise((resolve, reject) => {
+      const chunks = [],
+        response = new Writable({
+          write(chunk, _encoding, done) {
+            chunks.push(Buffer.from(chunk));
+            done();
+          }
+        });
+      response.statusCode = 200;
+      response.headers = {};
+      response.setHeader = (name, value) => {
+        response.headers[name.toLowerCase()] = value;
+      };
+      response.writeHead = status => {
+        response.statusCode = status;
+      };
+      response.on('error', reject);
+      response.on('finish', () =>
+        resolve({ status: response.statusCode, headers: response.headers, body: Buffer.concat(chunks) })
+      );
+      app.handle({ method, url, headers, socket: { remoteAddress: 'test-client' } }, response).catch(reject);
+    });
+}
 
 /* Sends a raw request over a TCP socket and resolves with the full reply.
    Used when the exact request bytes matter, such as upgrade headers. */
@@ -85,9 +133,60 @@ test('an oversized websocket message closes the connection', async t => {
   assert.equal(await closed, 1009, 'oversized frames are rejected with 1009');
 });
 
-test('server pins static containment, image read limits, stream errors and timeouts', () => {
-  assert(server.includes('startsWith(config.publicDir + path.sep)'));
-  assert(server.includes('sec.limited(sec.imageReadBuckets, sec.ip(req), 300, 60000)'));
+test('static file serving never returns files outside public/', async () => {
+  class Pool {
+    on() {}
+  }
+  const { app } = application({ Pool });
+  const request = requester(app);
+  for (const url of [
+    '/../lib/store.js',
+    '/..%2flib%2fstore.js',
+    '/%2e%2e/lib/store.js',
+    '/..%2f..%2fetc%2fpasswd',
+    '/%2e%2e%2f%2e%2e%2fetc%2fpasswd'
+  ]) {
+    const response = await request(url);
+    assert.ok([403, 404].includes(response.status), `${url} answered ${response.status}`);
+    assert.ok(!response.body.includes('use strict'), `${url} leaked a file outside public/`);
+    assert.ok(!response.body.includes('CREATE TABLE'), `${url} leaked a file outside public/`);
+  }
+  const index = await request('/index.html');
+  assert.equal(index.status, 200, 'files inside public/ are still served');
+  assert.match(index.body.toString(), /<!DOCTYPE html>/i);
+});
+
+test('image reads are rate limited: the 301st request within a minute gets 429', async () => {
+  class Pool {
+    on() {}
+    async connect() {
+      return {
+        async query() {
+          return { rows: [], rowCount: 0 };
+        },
+        release() {}
+      };
+    }
+  }
+  const { app } = application({ Pool });
+  const statuses = [];
+  for (let i = 0; i < 301; i++) {
+    const req = new EventEmitter();
+    Object.assign(req, {
+      method: 'GET',
+      url: '/api/images/33333333-3333-4333-8333-333333333333',
+      headers: {},
+      socket: { remoteAddress: 'test-client' }
+    });
+    const res = mockResponse();
+    await app.handle(req, res);
+    statuses.push(res.statusCode);
+  }
+  assert.deepEqual([...new Set(statuses.slice(0, 300))], [401], 'the first 300 reads pass the limiter');
+  assert.equal(statuses[300], 429, 'the 301st read within a minute is rate limited');
+});
+
+test('server pins stream errors, timeouts and cookie hardening', () => {
   assert(server.includes('server.headersTimeout = 10000'));
   assert(server.includes('server.requestTimeout = 180000'));
   assert(server.includes("vendor.on('error'"));
