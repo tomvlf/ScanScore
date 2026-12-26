@@ -56,9 +56,15 @@ need a generated `.env` first (`scripts/generate-secrets.sh`, then `preflight`).
   the host's Meer page. The public scoreboard is not themed. Styles are split
   by section into ordered files `public/css/NN-name.css`; every page loads all
   of them in that order (their concatenation is the old `app.css`, minus the
-  blank separator lines). `public/host/` holds the empty classic-script stubs
-  the P4-2 lanes fill, in lane order with `boot.js` last; `public/app.js` still
-  holds the host controller until the lanes move code out of it (P4-3).
+  blank separator lines). `public/host/` holds the per-lane classic scripts in
+  lane order with `boot.js` last. Lanes A and B have moved their code out of
+  `public/app.js` into `host/login.js`, `host/session.js`, `host/quizzes.js`
+  and `host/transfer.js`; `public/app.js` still holds the shared helpers
+  (including the shared `ask()` confirm dialog), rendering and the
+  game/players/camera/display controller until lanes C and D move theirs
+  (P4-2) and `boot.js` takes over the bootstrap (P4-3). Classic scripts share
+  top-level names: never declare the same top-level name in two loaded
+  scripts.
 - `postgres-init/` — fresh-database schema + security setup.
 - `scripts/schema-upgrades/` — idempotent migrations for existing volumes,
   applied in filename order by the one-shot `schema-upgrade` compose service on
