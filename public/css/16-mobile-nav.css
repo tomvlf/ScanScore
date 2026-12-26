@@ -72,12 +72,10 @@
     color: var(--on-accent);
   }
   .login {
-    grid-template-columns: 1fr;
-    gap: 32px;
-    padding: 40px 16px 72px;
+    padding-top: 24px;
   }
   .auth {
-    position: static;
+    padding: 22px 18px;
   }
   .playgrid {
     grid-template-columns: 1fr;

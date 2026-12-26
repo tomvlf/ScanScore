@@ -42,9 +42,11 @@ Het publieke scherm is een donkere stage die óf de vraag óf de punten toont.
 
 ## Screenflows
 
-- **Aanmelden:** expliciete segmented keuze "Nieuwe ruimte" / "Aanmelden";
-  de primaire knop en helptekst wisselen mee. Een dubbele ruimtenaam geeft een
-  inline hint om aan te melden met het bestaande wachtwoord.
+- **Aanmelden:** twee aparte schermen met elk één formulier en één knop, zodat
+  Enter altijd doet wat er staat: "Aanmelden" (standaard, laatste ruimtenaam
+  ingevuld) en "Nieuwe ruimte maken" (met een voorgesteld wachtwoord). Een derde
+  link leidt naar het grote scherm. Een dubbele ruimtenaam geeft een inline hint om
+  aan te melden met het bestaande wachtwoord.
 - **Spelen (live console):** paginakop met puntenchips; vraags stepper
   (`#questionStepper`, klikbaar tijdens een actief spel); display-switch;
   huidige vraag; scanner + winnaars; sticky aktiebalk met "Volgende vraag" /

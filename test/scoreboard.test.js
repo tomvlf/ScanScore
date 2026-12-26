@@ -161,11 +161,17 @@ test('players without points get no rank and nobody leads before the first score
   );
 });
 
-async function scoreboard({ savedSession = null, pairStatus = 200, sessionResponse = null } = {}) {
+async function scoreboard({
+  savedSession = null,
+  pairStatus = 200,
+  sessionResponse = null,
+  hostHere = false,
+  hash = ''
+} = {}) {
   const elements = new Map(),
     sockets = [],
     requests = [],
-    location = { protocol: 'https:', host: 'quiz.example.test' };
+    location = { protocol: 'https:', host: 'quiz.example.test', pathname: '/scoreboard.html', hash };
   const document = {
     querySelector(selector) {
       if (!elements.has(selector)) {
@@ -217,8 +223,11 @@ async function scoreboard({ savedSession = null, pairStatus = 200, sessionRespon
     location,
     WebSocket,
     fetch: async (url, options) => {
-      assert.ok(url.startsWith('/api/session') || url === '/api/display/pair');
+      assert.ok(url.startsWith('/api/session') || url.startsWith('/api/display/pair'));
       requests.push({ url, ...options });
+      // Only a browser with a host session may issue a code.
+      if (url === '/api/display/pairing')
+        return { status: hostHere ? 200 : 401, ok: hostHere, json: async () => ({ code: 'HERECODE' }) };
       const status = options.method === 'GET' ? (savedSession ? 200 : 401) : pairStatus;
       const response =
         sessionResponse ||
@@ -228,6 +237,7 @@ async function scoreboard({ savedSession = null, pairStatus = 200, sessionRespon
           : { roomName: 'Family Quiz' });
       return { status, ok: status === 200, json: async () => response };
     },
+    history: { replaceState: (_state, _title, url) => (location.hash = url.includes('#') ? url : '') },
     setTimeout() {},
     clearTimeout() {}
   });
@@ -241,8 +251,7 @@ test('scoreboard uses a pairing code, clears it and opens a read-only connection
     { $ } = app;
   $('#pairCode').value = 'ABCDEFGH';
   await $('#auth').onsubmit({ preventDefault() {} });
-  const pair = app.requests.find(r => r.method === 'POST');
-  assert.equal(pair.url, '/api/display/pair');
+  const pair = app.requests.find(r => r.url === '/api/display/pair');
   assert.deepEqual(JSON.parse(pair.body), { code: 'ABCDEFGH' });
   assert.equal($('#pairCode').value, '');
   app.sockets[0].onopen();
@@ -281,6 +290,37 @@ test('scoreboard restores after reopening without a password and can log out', a
     ['GET', 'DELETE']
   );
   assert.equal(app.location.href, '/');
+});
+
+test('the host opens the big screen in the same browser without a code', async () => {
+  const app = await scoreboard({ hostHere: true });
+  assert.deepEqual(
+    app.requests.map(r => `${r.method} ${r.url}`),
+    ['GET /api/session?role=display', 'POST /api/display/pairing', 'POST /api/display/pair']
+  );
+  assert.deepEqual(JSON.parse(app.requests[2].body), { code: 'HERECODE' });
+  app.sockets[0].onopen();
+  assert.deepEqual(app.sockets[0].messages, [{ type: 'auth', role: 'display', socketTicket: 'signed-ticket' }]);
+  await app.$('#logout').onclick();
+  assert.equal(app.requests.at(-1).url, '/api/session?role=display', 'disconnecting ends only the screen');
+});
+
+test('without a host in this browser the screen asks for a code', async () => {
+  const app = await scoreboard();
+  assert.equal(app.sockets.length, 0);
+  assert.equal(app.$('#auth').classList.contains('hidden'), false);
+  assert.equal(app.$('#authMessage').classList.contains('hidden'), true, 'no error before anything was tried');
+});
+
+test('a screen of another room moves to the room the host opens it for', async () => {
+  const savedSession = { roomName: 'Oude ruimte', socketTicket: 'old-ticket' };
+  const moved = await scoreboard({ savedSession, hostHere: true, hash: '#Caf%C3%A9' });
+  assert.ok(moved.requests.some(r => r.url === '/api/display/pair'));
+  assert.equal(moved.location.hash, '', 'a reload keeps the screen as it is');
+  const same = await scoreboard({ savedSession, hostHere: true, hash: '#Oude%20ruimte' });
+  assert.ok(!same.requests.some(r => r.url === '/api/display/pair'));
+  const signedOut = await scoreboard({ savedSession, hash: '#Caf%C3%A9' });
+  assert.equal(signedOut.sockets.length, 0, 'never the wrong room');
 });
 
 test('question stage renders in the slide template chosen per question', async () => {

@@ -60,6 +60,12 @@ function displayUrl() {
   return typeof location !== 'undefined' && location.origin ? `${location.origin}/scoreboard.html` : '/scoreboard.html';
 }
 
+/* Opening the big screen on this device: the room name after the # lets
+   scoreboard.js notice that this browser still shows another room. */
+function displayLink() {
+  return '/scoreboard.html' + (state?.title ? '#' + encodeURIComponent(state.title) : '');
+}
+
 function confetti() {
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   const box = $('#confetti');
@@ -267,8 +273,8 @@ function render() {
   renderQuizList();
 
   if ($('#displayUrl')) $('#displayUrl').textContent = displayUrl();
-  for (const id of ['display', 'displayTop', 'displayMore']) $('#' + id).href = '/scoreboard.html';
-  $('#roomTitle').textContent = state.title || 'Live spelstudio';
+  for (const id of ['display', 'displayTop', 'displayMore']) $('#' + id).href = displayLink();
+  $('#roomTitle').textContent = state.title || 'Spelbediening';
 
   if (scanner && !editable)
     cameraAction(stopCameras).catch(error => feedback('error', 'Camera kon niet stoppen', cameraError(error)));

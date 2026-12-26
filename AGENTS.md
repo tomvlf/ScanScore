@@ -65,7 +65,7 @@ need a generated `.env` first (`scripts/generate-secrets.sh`, then `preflight`).
   `state`), the small helpers (`send`, `toast`, `status`, `feedback`, `ask`,
   …), the `page()` navigation and the `render()` coordinator. It has no
   load-time side effects. `public/host/` holds the per-lane classic scripts
-  in lane order with `boot.js` last: `login.js` + `session.js` (lane A),
+  in lane order with `boot.js` last: `passphrase.js` + `login.js` + `session.js` (lane A),
   `quizzes.js` + `transfer.js` (lane B), `game.js` + `players.js` +
   `camera.js` (lane C) and `display.js` (lane D) hold the per-lane code moved
   out of the old monolithic `app.js`; `boot.js` holds the shared bootstrap

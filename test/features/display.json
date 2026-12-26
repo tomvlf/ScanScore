@@ -4,6 +4,8 @@
   "wrong, used, expired and malformed pairing codes all refused with the same error",
   "pairing code guesses rate limited per client and globally",
   "password rotation and log out everywhere invalidate open pairing codes",
+  "the host opens the big screen in the same browser without a code",
+  "host and display sessions work side by side in one browser and end separately",
   "live score state",
   "one thing at a time: the room name, the question or the points",
   "the public screen follows the active or most recent game",

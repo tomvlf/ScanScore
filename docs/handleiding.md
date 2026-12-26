@@ -73,7 +73,8 @@ Maak een back-up met `./scripts/backup.sh`; de dump wordt versleuteld met `BACKU
 
 ## Aanmelden
 De spelbediening meldt je aan met de ruimtenaam en het wachtwoord van de
-ruimte. Het publieke scorescherm gebruikt daarvoor een eenmalige **koppelcode**:
+ruimte. Op hetzelfde toestel open je het publieke scherm met **Meer > Groot scherm
+openen**; dat koppelt zichzelf. Een ander toestel gebruikt een eenmalige **koppelcode**:
 klik op het bedieningsscherm onder **Meer > Publiek scorebord** op **Scherm
 koppelen** en voer de getoonde code van 8 tekens in op het scorescherm. De code
 is 10 minuten geldig en kan maar één keer worden gebruikt; een nieuwe code vraag
@@ -81,9 +82,11 @@ je eenvoudig opnieuw aan. Een intrekbare `Secure`, `HttpOnly`-cookie bewaart de
 aanmelding maximaal 24 uur. Na de login gebruikt de WebSocket alleen een
 rolgebonden, eenmalige ticket met een geldigheid van 30 seconden; wachtwoorden
 en koppelcodes gaan nooit via de WebSocket. In productie is de cookie
-uitsluitend via HTTPS beschikbaar. **Afmelden** trekt de browsersessie en open
-tickets in. Het wachtwoord wordt niet in browseropslag bewaard. Het scorescherm
-blijft alleen-lezen, maar wie het gedeelde wachtwoord kent kan ook de
+uitsluitend via HTTPS beschikbaar. De spelbediening en het grote scherm hebben elk een
+eigen cookie, zodat ze naast elkaar in één browser werken. **Afmelden** en
+**Ontkoppelen** trekken alleen de eigen sessie en haar open tickets in. Het
+wachtwoord wordt niet in browseropslag bewaard, de laatst gebruikte ruimtenaam
+wel. Het scorescherm blijft alleen-lezen, maar wie het gedeelde wachtwoord kent kan ook de
 spelbediening openen.
 
 Wijzig een vermoed gelekt wachtwoord via **Meer > Wachtwoord wijzigen**. Alle

@@ -347,6 +347,77 @@ test('persistent cookie restores both screens and logout revokes future access',
   assert.equal(sockets[1].closed, 4401);
 });
 
+test('host and display work side by side in one browser and end separately', async () => {
+  const app = application({ production: true }),
+    hostSecret = 'a long host password';
+  await app.create({ roomName: 'Family Quiz', hostSecret });
+  const pair = async () => {
+    const host = (await app.signIn('Family Quiz', hostSecret, 'host')).headers['set-cookie'].split(';')[0],
+      display = (await app.signIn('Family Quiz', hostSecret, 'display')).headers['set-cookie'].split(';')[0];
+    return { host, display, both: `${host}; ${display}` };
+  };
+  const status = async (role, cookie) =>
+    (await app.request('GET', '/api/session?role=' + role, {}, { cookie })).statusCode;
+
+  const first = await pair();
+  assert.match(first.host, /^__Host-scorescan_session=/);
+  assert.match(first.display, /^__Host-scorescan_display=/);
+  assert.equal(await status('host', first.both), 200);
+  assert.equal(await status('display', first.both), 200);
+  const screenOff = await app.request('DELETE', '/api/session?role=display', {}, { cookie: first.both });
+  assert.match(screenOff.headers['set-cookie'], /^__Host-scorescan_display=;.*Max-Age=0/);
+  assert.equal(await status('display', first.both), 401);
+  assert.equal(await status('host', first.both), 200, 'disconnecting the screen keeps the host signed in');
+
+  const second = await pair();
+  const hostOff = await app.request('DELETE', '/api/session?role=host', {}, { cookie: second.both });
+  assert.match(hostOff.headers['set-cookie'], /^__Host-scorescan_session=;.*Max-Age=0/);
+  assert.equal(await status('host', second.both), 401);
+  assert.equal(await status('display', second.both), 200, 'signing out the host keeps the screen connected');
+
+  const third = await pair();
+  const allOff = await app.request('DELETE', '/api/session', {}, { cookie: third.both });
+  assert.equal(allOff.headers['set-cookie'].length, 2, 'without a role both sessions of this browser end');
+  assert.equal(await status('host', third.both), 401);
+  assert.equal(await status('display', third.both), 401);
+  assert.equal((await app.request('DELETE', '/api/session?role=admin', {}, { cookie: third.both })).statusCode, 400);
+});
+
+test('a display session never counts as a host, whichever cookie carries it', async () => {
+  const app = application(),
+    hostSecret = 'a long host password';
+  await app.create({ roomName: 'Family Quiz', hostSecret });
+  const token = async role =>
+    /=([A-Za-z0-9_-]{43});/.exec((await app.signIn('Family Quiz', hostSecret, role)).headers['set-cookie'])[1];
+  const display = await token('display'),
+    host = await token('host');
+  const upload = cookie =>
+    app.request('POST', '/api/images', Buffer.from('bad'), {
+      cookie,
+      origin: 'http://localhost:8080',
+      'content-type': 'image/png'
+    });
+  for (const cookie of [
+    `scorescan_session=${display}`,
+    `scorescan_display=${display}`,
+    // A host token in the display cookie opens nothing either.
+    `scorescan_display=${host}`
+  ]) {
+    assert.equal((await app.request('GET', '/api/session?role=host', {}, { cookie })).statusCode, 401);
+    assert.equal((await app.request('POST', '/api/display/pairing', {}, { cookie })).statusCode, 401);
+    assert.equal((await upload(cookie)).statusCode, 401);
+  }
+  assert.equal(
+    (await app.request('GET', '/api/session?role=display', {}, { cookie: `scorescan_display=${host}` })).statusCode,
+    401
+  );
+  // Screens paired before displays had their own cookie stay connected.
+  assert.equal(
+    (await app.request('GET', '/api/session?role=display', {}, { cookie: `scorescan_session=${display}` })).statusCode,
+    200
+  );
+});
+
 test('one-time opaque tickets authenticate sockets without a forwarded cookie', async () => {
   const app = application({ production: true }),
     hostSecret = 'a long host password';
