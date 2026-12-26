@@ -92,6 +92,14 @@ CREATE TABLE login_attempts(
 );
 CREATE INDEX login_attempts_expiry ON login_attempts(expires_at);
 
+CREATE TABLE display_pairings(
+ hash bytea PRIMARY KEY,
+ room_id uuid NOT NULL REFERENCES rooms ON DELETE CASCADE,
+ expires_at timestamptz NOT NULL,
+ created_at timestamptz NOT NULL DEFAULT clock_timestamp()
+);
+CREATE INDEX display_pairings_expiry ON display_pairings(expires_at);
+
 CREATE TABLE audit_events(
  id bigserial PRIMARY KEY,
  room_id uuid REFERENCES rooms ON DELETE SET NULL,
@@ -202,6 +210,7 @@ GRANT SELECT,INSERT,UPDATE ON players TO scanscore_runtime;
 GRANT SELECT,INSERT,UPDATE,DELETE ON host_sessions TO scanscore_runtime;
 GRANT SELECT,INSERT,DELETE ON socket_tickets TO scanscore_runtime;
 GRANT SELECT,INSERT,UPDATE,DELETE ON login_attempts TO scanscore_runtime;
+GRANT SELECT,INSERT,DELETE ON display_pairings TO scanscore_runtime;
 GRANT INSERT ON audit_events TO scanscore_runtime;
 GRANT SELECT,INSERT,UPDATE,DELETE ON quiz_images TO scanscore_runtime;
 GRANT SELECT,INSERT,UPDATE,DELETE ON quizzes TO scanscore_runtime;

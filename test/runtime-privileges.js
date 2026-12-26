@@ -42,10 +42,24 @@ async function denied(sql) {
  has_table_privilege(current_user,'game_scans','UPDATE') update_scans,
  has_table_privilege(current_user,'game_scans','DELETE') delete_scans,
  has_table_privilege(current_user,'socket_tickets','UPDATE') update_tickets,
+ has_table_privilege(current_user,'display_pairings','SELECT') select_pairings,
+ has_table_privilege(current_user,'display_pairings','INSERT') insert_pairings,
+ has_table_privilege(current_user,'display_pairings','UPDATE') update_pairings,
+ has_table_privilege(current_user,'display_pairings','DELETE') delete_pairings,
  has_table_privilege(current_user,'rounds','SELECT') select_rounds,
  has_table_privilege(current_user,'score_events','SELECT') select_score_events`)
   ).rows[0];
-  for (const k of ['connect', 'usage', 'select_rooms', 'insert_rooms', 'update_rooms', 'insert_audit'])
+  for (const k of [
+    'connect',
+    'usage',
+    'select_rooms',
+    'insert_rooms',
+    'update_rooms',
+    'insert_audit',
+    'select_pairings',
+    'insert_pairings',
+    'delete_pairings'
+  ])
     assert.equal(checks[k], true, `${k} should be true`);
   for (const k of [
     'create_schema',
@@ -63,6 +77,7 @@ async function denied(sql) {
     'update_scans',
     'delete_scans',
     'update_tickets',
+    'update_pairings',
     'select_rounds',
     'select_score_events'
   ])

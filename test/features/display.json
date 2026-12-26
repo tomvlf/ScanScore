@@ -1,5 +1,9 @@
 [
   "display login",
+  "display pairing code issued by the host and exchanged once for a display session",
+  "wrong, used, expired and malformed pairing codes all refused with the same error",
+  "pairing code guesses rate limited per client and globally",
+  "password rotation and log out everywhere invalidate open pairing codes",
   "live score state",
   "total or per-question view",
   "game history selection",
