@@ -9,6 +9,8 @@
   "game history selection",
   "display cannot mutate",
   "podium for top three",
+  "tied players share a rank",
+  "no rank without points",
   "current question highlight",
   "question stage display mode",
   "question slide rendered in the per-question template (stacked, split, overlay, text)",
