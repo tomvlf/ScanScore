@@ -435,3 +435,55 @@ test('idempotent schema upgrades cover display and bilingual columns', () => {
   ])
     assert(upgrades.includes(x));
 });
+
+test('static files get their own rate bucket: a page-load burst does not hit the API limit', async () => {
+  class Pool {
+    on() {}
+    async connect() {
+      return {
+        async query() {
+          return { rows: [], rowCount: 0 };
+        },
+        release() {}
+      };
+    }
+  }
+  const { app } = application({ Pool });
+  const request = requester(app);
+  // A page now loads ~29 static files (split CSS + per-lane scripts); well
+  // over the old shared 120/minute API bucket must still serve them all.
+  for (let i = 0; i < 150; i++) {
+    const res = await request('/index.html');
+    assert.equal(res.status, 200, `static request ${i + 1} must not be rate limited`);
+  }
+});
+
+test('API routes keep the global per-IP limit of 120 requests per minute', async () => {
+  class Pool {
+    on() {}
+    async connect() {
+      return {
+        async query() {
+          return { rows: [], rowCount: 0 };
+        },
+        release() {}
+      };
+    }
+  }
+  const { app } = application({ Pool });
+  const statuses = [];
+  for (let i = 0; i < 121; i++) {
+    const req = new EventEmitter();
+    Object.assign(req, {
+      method: 'GET',
+      url: '/api/rooms/invite',
+      headers: {},
+      socket: { remoteAddress: 'test-client' }
+    });
+    const res = mockResponse();
+    await app.handle(req, res);
+    statuses.push(res.statusCode);
+  }
+  assert.deepEqual([...new Set(statuses.slice(0, 120))], [200], 'the first 120 API calls pass the limiter');
+  assert.equal(statuses[120], 429, 'the 121st API call within a minute is rate limited');
+});

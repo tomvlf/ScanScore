@@ -107,7 +107,9 @@ need a generated `.env` first (`scripts/generate-secrets.sh`, then `preflight`).
 - Passwords: scrypt + per-room salt + pepper, behind a bounded hash queue.
   Sessions/tickets: HMAC-SHA256 token hashes; `__Host-` cookies in production.
 - Rate limiting via in-memory buckets; `TRUST_PROXY_HOPS` controls how many
-  `X-Forwarded-For` hops are trusted.
+  `X-Forwarded-For` hops are trusted. API routes and probes share the 120/min
+  per-IP bucket; static files use a separate 600/min bucket so a page load
+  with split CSS/scripts cannot trip the API limit (`test/static.test.js`).
 - Static serving is path-contained under `public/`; uploads are mime-sniffed
   and size-capped; the runtime DB role must not be able to run DDL
   (`test/runtime-privileges.js`).
