@@ -474,6 +474,13 @@ docker compose logs --tail=100 db
 
 Controleer ook of de reverse proxy WebSocket-upgrades doorstuurt en of `ALLOWED_ORIGINS` exact overeenkomt met het publieke adres.
 
+Valt de verbinding tijdens een spel weg, dan verbinden het bedieningsscherm en
+het scorebord automatisch opnieuw. De server houdt stille verbindingen elke 25
+seconden actief; stel de time-out van de reverse proxy voor WebSockets daarom op
+minstens 60 seconden in (bijvoorbeeld `proxy_read_timeout 60s` in nginx). De
+melding `db_connection_lost` of `http_error` in het applog wijst op een
+databaseverbinding die wegviel of te traag was.
+
 ## `preflight.sh` weigert de origin
 
 Gebruik één exact HTTPS-adres zonder wildcard of slash op het einde:

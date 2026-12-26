@@ -227,7 +227,9 @@ async function scoreboard({ savedSession = null, pairStatus = 200, sessionRespon
           ? { roomName: 'Family Quiz', socketTicket: 'signed-ticket' }
           : { roomName: 'Family Quiz' });
       return { status, ok: status === 200, json: async () => response };
-    }
+    },
+    setTimeout() {},
+    clearTimeout() {}
   });
   loadPageScripts(browser, 'scoreboard.html');
   await new Promise(setImmediate);
