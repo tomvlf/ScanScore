@@ -47,11 +47,13 @@ Het publieke scherm is een donkere stage die óf de vraag óf de punten toont.
   ingevuld) en "Nieuwe ruimte maken" (met een voorgesteld wachtwoord). Een derde
   link leidt naar het grote scherm. Een dubbele ruimtenaam geeft een inline hint om
   aan te melden met het bestaande wachtwoord.
-- **Spelen (live console):** paginakop met puntenchips; vraags stepper
-  (`#questionStepper`, klikbaar tijdens een actief spel); display-switch;
-  huidige vraag; scanner + winnaars; sticky aktiebalk met "Volgende vraag" /
-  "Quiz afronden"; correcties in een uitklapbare balk onderaan. Tijdens een
-  actief spel toont een banner bovenaan elke pagina "Naar het actieve spel".
+- **Spelen:** zonder spel alleen het startformulier. Tijdens een spel vult de
+  console het scherm en verdwijnt de navigatie: vraag met het juiste antwoord,
+  camera, winnaars en één rode knop onderaan. De knop volgt uit de serverstatus
+  (`roundStep()`): Toon antwoord → Toon stand → Volgende vraag / Quiz afronden. De
+  knop verspringt nooit van plaats. Alles wat niet elke ronde nodig is, zit in het
+  `<dialog>` "Menu". Bekijk je onder Scores een ouder spel, dan toont een
+  banner "Naar het actieve spel"; Spelen opent altijd het lopende spel.
 - **Deelnemers:** doorzoekbare roster-kaarten; "Nieuwe deelnemer" opent een
   `<dialog>` met eigen pair-scanner (expliciete camera-overdracht; sluiten
   stopt de scanner).

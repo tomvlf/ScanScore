@@ -48,6 +48,8 @@ function status(text, online = false) {
   if (label) label.textContent = text;
   else element.textContent = text;
   element.classList.toggle('online', online);
+  // The console hides the page header on a phone, except while offline.
+  document.body?.classList.toggle('offline', !online);
 }
 
 function feedback(kind, title, text) {
@@ -96,6 +98,8 @@ function page(name) {
       if (active) element.setAttribute?.('aria-current', 'page');
       else element.removeAttribute?.('aria-current');
     });
+    $('#gameMenu').close?.();
+    updatePlaying();
     scrollTo({ top: 0, behavior: 'smooth' });
   }).catch(error => {
     const message = cameraError(error);
@@ -111,140 +115,8 @@ function render() {
 
   const game = state.game;
   const question = currentQuestion();
-  const winners = question?.winners || [];
-  const editable = canScore();
 
-  if (lastQuestionId !== question?.id) {
-    if (lastQuestionId && editable) {
-      feedback(
-        'ready',
-        `Vraag ${game.question}`,
-        scanner ? 'Scan de eerste winnaar.' : 'Start de camera en scan een winnaar.'
-      );
-    }
-    lastQuestionId = question?.id;
-  }
-
-  const lastQuestion = !!(game?.questionCount && game.question >= game.questionCount);
-  $('#play').classList.toggle('is-playing', editable);
-  $('#playActions').classList.toggle('hidden', !editable);
-  $('#nextHint').textContent = winners.length
-    ? `${winners.length} ${winners.length === 1 ? 'winnaar' : 'winnaars'} gescand`
-    : lastQuestion
-      ? 'Laatste vraag'
-      : 'Klaar met scannen?';
-  if ($('#nextLabel')) $('#nextLabel').textContent = lastQuestion ? 'Quiz afronden' : 'Volgende vraag';
-  if ($('#nextSub')) {
-    $('#nextSub').textContent = lastQuestion
-      ? 'Rond de quiz af wanneer alle winnaars gescand zijn.'
-      : winners.length
-        ? `${formatPoints(question.points / winners.length)} punten per winnaar · volgende vraag begint leeg`
-        : 'De volgende vraag begint met een lege winnaarslijst.';
-  }
-  $('#gameForm').classList.toggle('hidden', !!state.activeGameId);
-  $('#gameControls').classList.toggle('hidden', !game);
-  $('#returnToGame').classList.toggle('hidden', !state.activeGameId || editable);
-  $('#liveBanner').classList.toggle('hidden', !state.activeGameId || editable);
-  $('#liveBannerText').textContent = game
-    ? `Live spel${game.quizTitle ? `: ${game.quizTitle}` : ''} · vraag ${game.question}${game.questionCount ? ` van ${game.questionCount}` : ''}`
-    : 'Er loopt een spel in deze ruimte.';
-  const stepper = $('#questionStepper');
-  if (stepper) {
-    stepper.innerHTML = (game?.questions || [])
-      .map(q => {
-        const cls = game && q.ordinal < game.question ? ' done' : q.ordinal === game?.question ? ' now' : '';
-        return `<button type="button" class="step${cls}" data-step="${q.id}" aria-label="Vraag ${q.ordinal}"${q.ordinal === game?.question ? ' aria-current="step"' : ''}${editable ? '' : ' disabled'}>${q.ordinal}</button>`;
-      })
-      .join('');
-  }
-  $('#gameBar').classList.toggle('hidden', !game);
-  $('.play-meta').classList.toggle('hidden', !game);
-  $('#reader').classList.toggle('hidden', !editable);
-  const displayMode = state.displayMode === 'question' ? 'question' : 'scores';
-  $('#displaySwitch').classList.toggle('hidden', !game && displayMode !== 'question');
-  $$('[data-display-mode]').forEach(button => {
-    const active = button.dataset.displayMode === displayMode;
-    button.classList.toggle('active', active);
-    button.setAttribute?.('aria-pressed', active ? 'true' : 'false');
-  });
-  const languagePrimary = game?.languagePrimary || 'Nederlands';
-  const languageSecondary = game?.languageSecondary || 'English';
-  const hasAlt = !!(game?.questions || []).some(question => question.promptAlt);
-  const displayLanguage = ['primary', 'secondary', 'both'].includes(state.displayLanguage)
-    ? state.displayLanguage
-    : 'primary';
-  const effectiveLanguage = hasAlt ? displayLanguage : 'primary';
-  $('#displayLanguageGroup').classList.toggle('hidden', !hasAlt);
-  for (const [id, label] of [
-    ['displayLanguagePrimary', languagePrimary],
-    ['displayLanguageSecondary', languageSecondary]
-  ]) {
-    $('#' + id).textContent = label;
-    $('#' + id).title = label;
-  }
-  $$('[data-display-language]').forEach(button => {
-    const active = button.dataset.displayLanguage === effectiveLanguage;
-    button.classList.toggle('active', active);
-    button.setAttribute?.('aria-pressed', active ? 'true' : 'false');
-  });
-  const languageLabel =
-    effectiveLanguage === 'both'
-      ? 'beide talen'
-      : effectiveLanguage === 'secondary'
-        ? languageSecondary
-        : languagePrimary;
-  $('#displaySwitchNote').textContent =
-    displayMode === 'question'
-      ? `Het grote scherm toont de actieve vraag met afbeelding · ${languageLabel}.`
-      : `Het grote scherm toont het klassement · ${languageLabel}.`;
-  $('#playTitle').textContent = game ? `${editable ? '' : 'Gestopt spel · '}Vraag ${game.question}` : 'Nog geen spel';
-  const quizPrefix = game?.quizTitle ? `Quiz “${game.quizTitle}” · ` : '';
-  $('#gameStatus').textContent = game
-    ? game.legacy
-      ? 'Historische scores uit de vorige versie.'
-      : game.endedAt
-        ? 'Dit spel is gestopt. De scores blijven bewaard.'
-        : `${quizPrefix}Scan alle winnaars en ga daarna naar de volgende vraag.`
-    : 'Voeg spelers toe en start een spel.';
-  $('#questionSelect').innerHTML = (game?.questions || [])
-    .map(q => {
-      const prompt = q.prompt ? ' · ' + q.prompt.slice(0, 48) : '';
-      return `<option value="${q.id}">${scoreEscape((q.label || 'Vraag ' + q.ordinal) + prompt)}</option>`;
-    })
-    .join('');
-  $('#questionSelect').value = question?.id || '';
-  $('#questionSelect').disabled = !editable;
-  $('#previous').disabled = !editable || game.question === 1;
-  $('#next').disabled = !editable;
-  $('#stopGame').disabled = !editable;
-  $('#start').disabled = !editable;
-  $('#undo').disabled = !editable || !winners.length;
-
-  if ($('#potValue')) $('#potValue').textContent = question?.points ? formatPoints(question.points) : '—';
-  if ($('#shareValue'))
-    $('#shareValue').textContent =
-      winners.length && question?.points ? formatPoints(question.points / winners.length) : '—';
-  $('#poolInfo').textContent = question?.points
-    ? `${formatPoints(question.points)} punten · ${winners.length} ${winners.length === 1 ? 'winnaar' : 'winnaars'} · ${formatPoints(winners.length ? question.points / winners.length : 0)} per winnaar`
-    : '';
-
-  $('#winnerCount').textContent = winners.length;
-  $('#winners').innerHTML = winners.length
-    ? winners
-        .map((winner, index) => {
-          const player = state.players.find(candidate => candidate.id === winner.playerId);
-          const name = player?.name || 'Onbekende speler';
-          return `<li>
-          <span class="rank">${index + 1}</span>
-          <span class="avatar ${scoreAvatarClass(name)}" aria-hidden="true">${scoreEscape(scoreInitials(name))}</span>
-          <span class="winner-name">${scoreEscape(name)}</span>
-          <b class="winner-points">${formatPoints(winner.points)}</b>
-          ${editable ? `<button class="remove-winner" type="button" data-remove-winner="${winner.playerId}" aria-label="${scoreEscape(name)} uit deze vraag verwijderen" title="Verwijder uit deze vraag">${icon('trash')}</button>` : '<span></span>'}
-        </li>`;
-        })
-        .join('')
-    : `<li class="empty"><span class="icon-tile">${icon('qr')}</span><strong>Nog geen winnaars</strong><small>Scan een gekoppelde QR-code tijdens het spel.</small></li>`;
-
+  renderPlay(game, question);
   renderPlayers($('#playerSearch')?.value || '');
 
   const selected = $('#gameHistory').value;
@@ -269,14 +141,13 @@ function render() {
 
   renderScoreViews();
   renderQuizPicker();
-  renderCurrentQuestion(game, question);
   renderQuizList();
 
   if ($('#displayUrl')) $('#displayUrl').textContent = displayUrl();
   for (const id of ['display', 'displayTop', 'displayMore']) $('#' + id).href = displayLink();
   $('#roomTitle').textContent = state.title || 'Spelbediening';
 
-  if (scanner && !editable)
+  if (scanner && !canScore())
     cameraAction(stopCameras).catch(error => feedback('error', 'Camera kon niet stoppen', cameraError(error)));
 }
 

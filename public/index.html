@@ -311,85 +311,14 @@
 
         <div class="work">
           <section id="play" class="page active">
-            <div class="pagehead">
+            <div id="playHead" class="pagehead">
               <div class="pagehead-copy">
-                <span class="tag">Spelbediening</span>
-                <h1 id="playTitle">Nog geen spel</h1>
-                <p id="gameStatus" class="muted">Voeg spelers toe en start een spel.</p>
-              </div>
-              <div class="play-meta" aria-hidden="true">
-                <div class="stat-chip"><span>Puntenpot</span><b id="potValue">—</b></div>
-                <div class="stat-chip accent"><span>Per winnaar</span><b id="shareValue">—</b></div>
+                <h1>Start een spel</h1>
+                <p id="gameStatus" class="muted">Kies een quiz, of speel zonder voorbereide vragen.</p>
               </div>
             </div>
-
-            <div class="gamebar hidden" id="gameBar">
-              <div id="questionStepper" class="stepper" aria-label="Vragen in dit spel"></div>
-              <p id="poolInfo" class="pool-info" role="status"></p>
-            </div>
-
-            <div id="displaySwitch" class="display-switch hidden">
-              <div class="display-switch-copy">
-                <span class="icon-tile"
-                  ><svg class="icon" aria-hidden="true"><use href="#i-tv" /></svg
-                ></span>
-                <div>
-                  <strong>Publiek scherm</strong
-                  ><small id="displaySwitchNote">Het grote scherm toont het klassement.</small>
-                </div>
-              </div>
-              <div class="display-switch-groups">
-                <div class="segmented" role="group" aria-label="Weergave op het publieke scherm">
-                  <button type="button" data-display-mode="scores">
-                    <svg class="icon" aria-hidden="true"><use href="#i-trophy" /></svg>Klassement
-                  </button>
-                  <button type="button" data-display-mode="question">
-                    <svg class="icon" aria-hidden="true"><use href="#i-image" /></svg>Vraag + beeld
-                  </button>
-                </div>
-                <div
-                  id="displayLanguageGroup"
-                  class="segmented hidden"
-                  role="group"
-                  aria-label="Taal op het publieke scherm"
-                >
-                  <button type="button" data-display-language="primary" id="displayLanguagePrimary">Nederlands</button>
-                  <button type="button" data-display-language="secondary" id="displayLanguageSecondary">English</button>
-                  <button type="button" data-display-language="both">Beide</button>
-                </div>
-              </div>
-            </div>
-
-            <section id="currentQuestion" class="card question-card hidden">
-              <div id="questionMedia" class="question-card-media hidden"><img id="questionImage" alt="" /></div>
-              <div class="question-card-copy">
-                <span class="tag" id="questionLabel">Vraag</span>
-                <h2 id="questionPrompt"></h2>
-                <p id="questionMeta" class="muted"></p>
-                <div id="questionAnswer" class="question-answer hidden">
-                  <span class="tag">Antwoord</span>
-                  <p id="answerText"></p>
-                  <p id="answerAlt" class="muted hidden"></p>
-                  <button id="revealAnswer" type="button" class="ghost">
-                    <svg class="icon" aria-hidden="true"><use href="#i-tv" /></svg
-                    ><span id="revealAnswerLabel">Toon op scoreboard</span>
-                  </button>
-                </div>
-              </div>
-            </section>
 
             <form id="gameForm" class="card game-start">
-              <div class="game-start-head">
-                <span class="icon-tile"
-                  ><svg class="icon" aria-hidden="true"><use href="#i-play" /></svg
-                ></span>
-                <div>
-                  <h2>Start een sessie</h2>
-                  <p class="muted">
-                    Kies een quiz of start een snel spel. Spelers, QR-kaarten en eerdere spellen blijven bewaard.
-                  </p>
-                </div>
-              </div>
               <label class="field quiz-pick"
                 ><span>Quiz</span
                 ><select id="quizSelect"></select
@@ -423,101 +352,60 @@
               </div>
             </form>
 
-            <div class="playgrid">
-              <section class="card scanner">
-                <div class="sectionhead">
-                  <div>
-                    <span class="tag">Camera</span>
-                    <h2>Scan een winnaar</h2>
-                  </div>
-                  <div class="row">
-                    <button id="start" class="primary" type="button" disabled>
-                      <svg class="icon" aria-hidden="true"><use href="#i-camera" /></svg>Camera starten</button
-                    ><button id="stop" class="ghost hidden" type="button">
-                      <svg class="icon" aria-hidden="true"><use href="#i-stop" /></svg>Stoppen
-                    </button>
-                  </div>
+            <!-- The console: everything for one round on one screen. The red
+                 button leads the round and the big screen follows. -->
+            <div id="console" class="console hidden">
+              <div class="console-top">
+                <div>
+                  <h1 id="playTitle">Vraag</h1>
+                  <p id="tvState" class="muted" aria-live="polite"></p>
                 </div>
-                <div id="reader" class="reader">
-                  <div class="reader-empty">
-                    <span class="icon-tile"
-                      ><svg class="icon" aria-hidden="true"><use href="#i-qr" /></svg
-                    ></span>
-                    <strong>Camera staat klaar</strong>
-                    <small>Start de camera en houd de persoonlijke QR-kaart voor het beeld.</small>
-                  </div>
+                <button id="openMenu" class="ghost" type="button" aria-haspopup="dialog">Menu</button>
+              </div>
+
+              <section id="currentQuestion" class="console-question hidden">
+                <div class="console-prompt">
+                  <h2 id="questionPrompt"></h2>
+                  <div id="questionMedia" class="console-media hidden"><img id="questionImage" alt="" /></div>
                 </div>
-                <div id="feedback" class="feedback ready" role="status" aria-live="assertive">
-                  <b>◎</b>
-                  <div>
-                    <strong>Start eerst een spel</strong>
-                    <p>Spelers kun je op elk moment toevoegen.</p>
-                  </div>
-                </div>
-                <div class="scanner-foot">
-                  <button id="undo" class="link" type="button" disabled>
-                    <svg class="icon" aria-hidden="true"><use href="#i-undo" /></svg>Laatste scan ongedaan maken
-                  </button>
-                  <span class="scan-tip">Eén kaart per winnaar</span>
+                <ol id="questionOptions" class="console-options hidden"></ol>
+                <div id="questionAnswer" class="question-answer hidden">
+                  <span>Antwoord</span>
+                  <p id="answerText"></p>
+                  <p id="answerAlt" class="muted hidden"></p>
                 </div>
               </section>
 
-              <aside class="winners-col">
-                <section class="card winners-card">
-                  <div class="sectionhead">
-                    <div>
-                      <span class="tag">Deze vraag</span>
-                      <h2>Winnaars</h2>
-                    </div>
-                    <span id="winnerCount" class="count">0</span>
-                  </div>
-                  <ol id="winners" class="winners"></ol>
-                </section>
-                <div class="tip">
-                  <span class="tip-icon">÷</span>
-                  <div>
-                    <small>GELIJKE DELEN</small>
-                    <p>
-                      Bij <b>50 punten</b> en 2 winnaars krijgt iedereen 25 punten. Elke extra winnaar herverdeelt de
-                      pot meteen.
-                    </p>
-                  </div>
-                </div>
-              </aside>
-            </div>
-
-            <div id="playActions" class="play-actions hidden">
-              <div>
-                <span id="nextHint">Klaar met scannen?</span
-                ><small id="nextSub">De volgende vraag begint met een lege winnaarslijst.</small>
-              </div>
-              <button id="next" class="primary" type="button">
-                <span id="nextLabel">Volgende vraag</span
-                ><svg class="icon" aria-hidden="true"><use href="#i-arrow" /></svg>
-              </button>
-            </div>
-
-            <details id="gameControls" class="card question-controls hidden">
-              <summary>
-                <span
-                  ><svg class="icon" aria-hidden="true"><use href="#i-undo" /></svg>Vraag corrigeren of spel
-                  stoppen</span
-                ><svg class="icon" aria-hidden="true"><use href="#i-chevron" /></svg>
-              </summary>
-              <div class="question-options">
-                <label class="field"
-                  ><span>Vraag bekijken of corrigeren</span
-                  ><select id="questionSelect"></select
-                ></label>
-                <div class="row">
-                  <button id="previous" type="button">
-                    <svg class="icon" aria-hidden="true"><use href="#i-undo" /></svg>Vorige vraag</button
-                  ><button id="stopGame" class="danger-ghost" type="button">
-                    <svg class="icon" aria-hidden="true"><use href="#i-stop" /></svg>Spel stoppen
+              <section id="camera" class="camera" aria-label="Winnaars scannen">
+                <div class="camera-view">
+                  <div id="reader" class="reader"></div>
+                  <button id="start" class="camera-start" type="button" disabled>
+                    <svg class="icon" aria-hidden="true"><use href="#i-camera" /></svg>
+                    <strong>Camera starten</strong>
+                    <small>Scan daarna de kaart van elke winnaar.</small>
+                  </button>
+                  <button id="stop" class="camera-stop hidden" type="button" aria-label="Camera stoppen">
+                    <svg class="icon" aria-hidden="true"><use href="#i-stop" /></svg>
                   </button>
                 </div>
+                <div id="feedback" class="feedback ready" role="status" aria-live="assertive"></div>
+              </section>
+
+              <div class="console-winners">
+                <p>
+                  <strong id="poolInfo"></strong>
+                  <span id="winnerNames"></span>
+                </p>
+                <button id="undo" class="ghost" type="button" aria-label="Laatste scan ongedaan maken" disabled>
+                  <svg class="icon" aria-hidden="true"><use href="#i-undo" /></svg>Ongedaan
+                </button>
               </div>
-            </details>
+
+              <div class="console-actions">
+                <button id="skipStandings" class="text-link hidden" type="button">Stand overslaan</button>
+                <button id="next" class="primary wide" type="button">Volgende vraag</button>
+              </div>
+            </div>
           </section>
 
           <section id="players" class="page">
@@ -797,6 +685,59 @@
         <svg class="icon" aria-hidden="true"><use href="#i-more" /></svg>Meer
       </button>
     </nav>
+
+    <dialog id="gameMenu" class="game-menu" aria-labelledby="gameMenuTitle">
+      <div class="game-menu-head">
+        <h2 id="gameMenuTitle">Menu</h2>
+        <button id="closeMenu" class="icon-button" type="button" aria-label="Menu sluiten">
+          <svg class="icon" aria-hidden="true"><use href="#i-x" /></svg>
+        </button>
+      </div>
+
+      <section>
+        <h3>Winnaars van deze vraag (<span id="winnerCount">0</span>)</h3>
+        <ol id="winners" class="winners"></ol>
+      </section>
+
+      <section id="displaySwitch" class="display-switch hidden">
+        <h3>Groot scherm</h3>
+        <p id="displaySwitchNote" class="muted"></p>
+        <div class="segmented" role="group" aria-label="Weergave op het grote scherm">
+          <button type="button" data-display-mode="question">Vraag</button>
+          <button type="button" data-display-mode="scores">Stand</button>
+        </div>
+        <div id="displayLanguageGroup" class="segmented hidden" role="group" aria-label="Taal op het grote scherm">
+          <button type="button" data-display-language="primary" id="displayLanguagePrimary">Nederlands</button>
+          <button type="button" data-display-language="secondary" id="displayLanguageSecondary">English</button>
+          <button type="button" data-display-language="both">Beide</button>
+        </div>
+        <button id="revealAnswer" class="ghost wide" type="button">Antwoord tonen</button>
+      </section>
+
+      <section>
+        <h3>Andere vraag</h3>
+        <label class="field"
+          ><span>Ga naar vraag</span
+          ><select id="questionSelect"></select
+        ></label>
+        <button id="previous" class="ghost wide" type="button">
+          <svg class="icon" aria-hidden="true"><use href="#i-arrow-left" /></svg>Vorige vraag
+        </button>
+      </section>
+
+      <section>
+        <h3>Andere pagina</h3>
+        <div class="game-menu-pages">
+          <button class="ghost" type="button" data-page="players">Deelnemers</button>
+          <button class="ghost" type="button" data-page="quizzes">Quizzen</button>
+          <button class="ghost" type="button" data-page="scores">Scores</button>
+          <button class="ghost" type="button" data-page="more">Meer</button>
+        </div>
+        <p class="muted">Het spel loopt door. Via Spelen kom je hier terug.</p>
+      </section>
+
+      <button id="stopGame" class="danger-ghost wide" type="button">Spel stoppen</button>
+    </dialog>
 
     <dialog id="confirmDialog" class="confirm" aria-labelledby="confirmTitle">
       <form method="dialog" class="confirm-card">

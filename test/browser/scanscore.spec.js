@@ -286,13 +286,47 @@ test('a multiple choice question fits the public screen and the editor preview',
   }
 
   const page = ctx.hostPage;
-  await page.click('button.nav[data-page="quizzes"]');
+  // The host page follows the game that the other host session started.
+  await page.click('#openMenu');
+  await page.click('#gameMenu [data-page="quizzes"]');
   await page.click(`[data-edit-quiz="${quizId}"]`);
   await page.click('[data-preview-question="0"]');
   await expect(page.locator('#previewStage')).toBeVisible();
   expect(await overflow(page, '#previewStage')).toEqual(inside);
   await page.click('#closeQuestionPreview');
   await page.click('#closeQuizEditor');
+});
+
+test('one button leads the round and the public screen follows', async () => {
+  const page = ctx.hostPage,
+    display = ctx.displayPage,
+    button = page.locator('#next');
+  await page.click('button.nav[data-page="play"]');
+  await expect(page.locator('.rail')).toBeHidden();
+  // Taps closer together than a person would make them are ignored.
+  const press = async (label, target = button) => {
+    await expect(target).toHaveText(label);
+    await page.waitForTimeout(450);
+    await target.click();
+  };
+  await press('Toon stand');
+  await expect(display.locator('#standings')).toBeVisible();
+  await expect(display.locator('#questionStage')).toBeHidden();
+  await press('Volgende vraag');
+  await expect(display.locator('#questionStage')).toBeVisible();
+  await expect(display.locator('#stageNumber')).toHaveText('2 van 71');
+  await expect(display.locator('#stageOptions .correct')).toHaveCount(0);
+  await press('Toon antwoord');
+  await expect(display.locator('#stageOptions .correct')).toHaveCount(1);
+  await press('Stand overslaan', page.locator('#skipStandings'));
+  await expect(display.locator('#stageNumber')).toHaveText('3 van 71');
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(page.locator('body > header')).toBeHidden();
+  const scroll = await page.evaluate(() => document.documentElement.scrollHeight - innerHeight);
+  expect(scroll, 'the console fits one phone screen').toBe(0);
+  expect(await page.locator('button:visible, select:visible').count()).toBeLessThanOrEqual(8);
+  await page.setViewportSize({ width: 1280, height: 800 });
 });
 
 test('the display cannot perform host actions', async () => {
@@ -319,7 +353,8 @@ test('the display cannot perform host actions', async () => {
 
 test('the host opens the big screen in the same browser and stays signed in', async () => {
   const page = ctx.hostPage;
-  await page.click('[data-page="more"]:visible');
+  await page.click('#openMenu');
+  await page.click('#gameMenu [data-page="more"]');
   const [screen] = await Promise.all([ctx.context.waitForEvent('page'), page.click('#displayMore')]);
   watchConsole(screen, 'own display');
   await expect(screen.locator('#board')).toBeVisible();

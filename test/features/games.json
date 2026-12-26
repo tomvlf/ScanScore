@@ -1,6 +1,7 @@
 [
   "explicit point pool",
   "one active game",
+  "a quiz starts with its first question on the public screen",
   "stop game",
   "new game resets scores",
   "persistent room roster",

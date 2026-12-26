@@ -84,7 +84,7 @@ async function stopCameras() {
   if (scanner) {
     await stopScanner(scanner);
     scanner = null;
-    $('#reader').classList.remove('live');
+    $('#camera').classList.remove('live');
     $('#stop').classList.add('hidden');
     $('#start').classList.remove('hidden');
     feedback('ready', 'Scanner gestopt', 'Start de camera wanneer de volgende winnaar klaarstaat.');
@@ -129,7 +129,7 @@ $('#start').onclick = async () => {
         () => {}
       );
       await cameraReady(scanner, 'reader');
-      $('#reader').classList.add('live');
+      $('#camera').classList.add('live');
       $('#start').classList.add('hidden');
       $('#stop').classList.remove('hidden');
       feedback('ready', 'Scanner actief', 'Scan een persoonlijke QR-code.');

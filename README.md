@@ -26,9 +26,9 @@ ScoreScan is een selfhosted webapp voor quizzen, spellen en activiteiten waarbij
 1. De spelmeester maakt een beveiligde ruimte, een quiz met vragen en afbeeldingen, en koppelt de deelnemers aan hun QR-kaarten.
 2. Bij de start kiest de spelmeester de quiz. De punten per vraag komen uit de quiz; bij een snel spel zonder quiz stelt hij één puntenpot in.
 3. Iedere vraag toont de tekst en afbeelding op het bedieningsscherm. De winnaars worden gescand en de pot wordt live gelijk onder hen verdeeld.
-4. De spelmeester kiest **Volgende vraag** zodra alle winnaars van die vraag gescand zijn. Na de laatste vraag rondt hij de quiz af.
+4. Eén rode knop leidt de ronde: **Toon antwoord**, **Toon stand**, **Volgende vraag**. Na de laatste vraag rondt de spelmeester de quiz af.
 5. Eerdere vragen zijn tijdens het spel opnieuw te openen om winnaars te corrigeren.
-6. De quizmaster kiest op het bedieningsscherm of het publieke scherm het klassement of de actieve vraag toont. De vraag volgt automatisch bij **Volgende vraag**, ook als het publieke scherm op een ander toestel draait.
+6. Het publieke scherm volgt de rode knop vanzelf, ook op een ander toestel. Het toont de vraag, het antwoord of de stand.
 
 ## Opbouw
 
@@ -216,7 +216,7 @@ Open je publieke ScoreScan-adres en doorloop deze controle:
 5. Scan twee winnaars en controleer dat zij elk 25 punten krijgen.
 6. Scan een derde winnaar en controleer dat de punten herverdelen naar circa 16,67 per speler.
 7. Open vraag 1 opnieuw, verwijder een winnaar en controleer de herverdeling.
-8. Koppel het publieke scorebord met **Scherm koppelen** en een eenmalige code, en wissel op **Spelen** tussen **Klassement** en **Vraag + beeld**.
+8. Koppel het publieke scorebord met **Scherm koppelen** en een eenmalige code, en ga met de rode knop van **Toon antwoord** naar **Toon stand** en **Volgende vraag**.
 9. Stop het spel en start een nieuw spel; de spelers blijven, de nieuwe scores beginnen op nul.
 
 ---
@@ -232,11 +232,11 @@ Open je publieke ScoreScan-adres en doorloop deze controle:
 5. Voeg vragen toe, verplaats ze met de pijlen of verwijder ze. Kies **Quiz opslaan**.
 6. Een quiz blijft bewerkbaar en is opnieuw te spelen. Een gestarte sessie houdt een snapshot van de vraagteksten, antwoorden, afbeelding en punten, zodat spelhistoriek nooit verandert.
 
-Het antwoord is alleen op het bedieningsscherm zichtbaar. Met **Toon op scoreboard** bij de actieve vraag toont de quizmaster het antwoord op het publieke scherm; **Verberg op scoreboard** haalt het weer weg. Bij een meerkeuzevraag licht de juiste keuze op. Zet de keuzes daarvoor onderaan de vraagtekst, elk op een eigen regel met `1.`, `2.`, … of `a)`, `b)`, …, en vul als antwoord de tekst van de juiste keuze in.
+Het antwoord is alleen op het bedieningsscherm zichtbaar. Met **Toon antwoord** toont de quizmaster het op het publieke scherm; **Menu > Antwoord verbergen** haalt het weer weg. Bij een meerkeuzevraag licht de juiste keuze op. Zet de keuzes daarvoor onderaan de vraagtekst, elk op een eigen regel met `1.`, `2.`, … of `a)`, `b)`, …, en vul als antwoord de tekst van de juiste keuze in.
 
 Start een sessie met **Start** op de quizkaart, of kies de quiz op **Spelen**. De spelers, QR-kaarten en het scoreverloop werken zoals bij een snel spel.
 
-Elke nieuwe ruimte start automatisch met de premade quiz **Trivia Time**: 71 meerkeuzevragen uit de thema's dieren, logo's, showbizz, sport, lichaam, kunst en afkortingen, elk met een afbeelding en 10 punten. De juiste antwoorden zijn alleen op het bedieningsscherm zichtbaar en kunnen met **Toon op scoreboard** op het publieke scherm worden onthuld. De quiz is net als elke andere quiz bewerkbaar, exporteerbaar en verwijderbaar. Bestaande ruimtes krijgen de quiz één keer, bij de eerstvolgende aanmelding van de quizmaster; verwijder je hem, dan komt hij niet terug. De meegeleverde afbeeldingen tellen niet mee voor de opslaglimiet.
+Elke nieuwe ruimte start automatisch met de premade quiz **Trivia Time**: 71 meerkeuzevragen uit de thema's dieren, logo's, showbizz, sport, lichaam, kunst en afkortingen, elk met een afbeelding en 10 punten. De juiste antwoorden zijn alleen op het bedieningsscherm zichtbaar en kunnen met **Toon antwoord** op het publieke scherm worden onthuld. De quiz is net als elke andere quiz bewerkbaar, exporteerbaar en verwijderbaar. Bestaande ruimtes krijgen de quiz één keer, bij de eerstvolgende aanmelding van de quizmaster; verwijder je hem, dan komt hij niet terug. De meegeleverde afbeeldingen tellen niet mee voor de opslaglimiet.
 
 ## Installeren als Android-app
 
@@ -310,10 +310,15 @@ spelhistoriek staan. Een vrijgekomen QR-code kan opnieuw worden gekoppeld.
 
 ## Spelen en punten verdelen
 
-Op een gsm staat de scanner direct onder een compacte vraag- en puntenbalk.
-**Volgende vraag** blijft onderaan binnen duimbereik, boven de navigatie.
-De camera blijft aan bij de volgende vraag. Open **Vraag corrigeren of spel
-stoppen** onder de winnaarslijst voor eerdere vragen en het beëindigen van het spel.
+Tijdens een spel staat alles op één scherm: de vraag met het juiste antwoord, de
+camera, de winnaars en één rode knop. Die knop leidt de ronde en het publieke scherm
+volgt: **Toon antwoord**, **Toon stand**, **Volgende vraag**. Met **Stand overslaan**
+ga je meteen verder. Op een laptop werkt ook de spatiebalk. Scannen kan in elke stap
+en de camera blijft aan bij de volgende vraag.
+
+Al het andere zit achter **Menu**: winnaars verwijderen, de taal van het publieke
+scherm, een andere vraag, de andere pagina's en het spel stoppen. Een snel spel zonder
+quiz toont altijd de stand en heeft alleen **Volgende vraag**.
 
 1. Open **Spelen** en kies een quiz, of laat de quiz leeg voor een snel spel met één puntenpot.
 2. De actieve vraag met afbeelding en tekst staat boven de scanner. Scan iedere
@@ -323,9 +328,9 @@ stoppen** onder de winnaarslijst voor eerdere vragen en het beëindigen van het 
 3. Voorbeeld: bij 50 punten krijgen twee winnaars 25 punten elk. Bij drie
    winnaars is dat 16,67 per winnaar. Breukdelen blijven intern behouden; de
    weergave rondt af op twee decimalen.
-4. Kies **Volgende vraag** wanneer alle winnaars gescand zijn. Bij de laatste
-   vraag wordt de knop **Quiz afronden**.
-5. Kies een eerdere vraag in de vraagkiezer om een winnaar te verwijderen of
+4. Volg de rode knop tot **Volgende vraag**. Bij de laatste vraag wordt dat
+   **Quiz afronden**.
+5. Kies een eerdere vraag onder **Menu > Ga naar vraag** om een winnaar te verwijderen of
    opnieuw te scannen. De verdeling en totaalscores worden direct bijgewerkt.
 6. Rond de quiz af wanneer het afgelopen is. Een nieuwe sessie begint met nul
    punten; spelers, QR-koppelingen en eerdere spelresultaten blijven bewaard.
@@ -352,8 +357,8 @@ vernieuwen of heropenen aangemeld. Het scorebord kan
 geen deelnemers of scores wijzigen.
 
 Het publieke scherm toont altijd één ding: de naam van de ruimte (vóór een
-spel), de vraag of de punten. De quizmaster kiest op **Spelen** tussen **Klassement** en
-**Vraag + beeld**. Daarnaast kiest de quizmaster welke taal het publieke scherm
+spel), de vraag of de punten. De rode knop op **Spelen** wisselt daartussen; zelf
+kiezen kan onder **Menu**. Daar kiest de quizmaster ook welke taal het publieke scherm
 toont: de eerste taal, de tweede taal of beide. Het publieke scherm volgt die
 keuzes direct, ook op een ander toestel. In de vraagweergave vullen de afbeelding,
 de vraag en de keuzes het volledige scherm; alleen het vraagnummer staat klein in
