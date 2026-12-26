@@ -131,5 +131,7 @@ const roomSession = {
 };
 document.querySelector('#logout').onclick = () =>
   roomSession.logout().catch(error => {
-    document.querySelector('#status').textContent = error.message;
+    const status = document.querySelector('#status');
+    status.textContent = error.message;
+    status.classList?.remove('hidden');
   });

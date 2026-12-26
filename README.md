@@ -216,7 +216,7 @@ Open je publieke ScoreScan-adres en doorloop deze controle:
 5. Scan twee winnaars en controleer dat zij elk 25 punten krijgen.
 6. Scan een derde winnaar en controleer dat de punten herverdelen naar circa 16,67 per speler.
 7. Open vraag 1 opnieuw, verwijder een winnaar en controleer de herverdeling.
-8. Koppel het publieke scorebord met **Scherm koppelen** en een eenmalige code, en wissel tussen totalen en punten per vraag.
+8. Koppel het publieke scorebord met **Scherm koppelen** en een eenmalige code, en wissel op **Spelen** tussen **Klassement** en **Vraag + beeld**.
 9. Stop het spel en start een nieuw spel; de spelers blijven, de nieuwe scores beginnen op nul.
 
 ---
@@ -232,7 +232,7 @@ Open je publieke ScoreScan-adres en doorloop deze controle:
 5. Voeg vragen toe, verplaats ze met de pijlen of verwijder ze. Kies **Quiz opslaan**.
 6. Een quiz blijft bewerkbaar en is opnieuw te spelen. Een gestarte sessie houdt een snapshot van de vraagteksten, antwoorden, afbeelding en punten, zodat spelhistoriek nooit verandert.
 
-Het antwoord is alleen op het bedieningsscherm zichtbaar. Met **Toon op scoreboard** bij de actieve vraag toont de quizmaster het antwoord op het publieke scherm (met animatie); **Verberg op scoreboard** haalt het weer weg.
+Het antwoord is alleen op het bedieningsscherm zichtbaar. Met **Toon op scoreboard** bij de actieve vraag toont de quizmaster het antwoord op het publieke scherm; **Verberg op scoreboard** haalt het weer weg. Bij een meerkeuzevraag licht de juiste keuze op. Zet de keuzes daarvoor onderaan de vraagtekst, elk op een eigen regel met `1.`, `2.`, … of `a)`, `b)`, …, en vul als antwoord de tekst van de juiste keuze in.
 
 Start een sessie met **Start** op de quizkaart, of kies de quiz op **Spelen**. De spelers, QR-kaarten en het scoreverloop werken zoals bij een snel spel.
 
@@ -343,14 +343,23 @@ is 10 minuten geldig en werkt één keer; vraag desgewenst een nieuwe code aan.
 De scoreboardsessie is aan de `display`-rol gebonden en kan niet zonder een
 nieuwe aanmelding naar een host-sessie worden omgezet. Ook dit scherm blijft na
 vernieuwen of heropenen aangemeld. Het scorebord kan
-geen deelnemers of scores wijzigen. Kies **Totaalpunten** of **Punten per vraag** en selecteer desgewenst een
-eerder spel. De quizmaster kiest op **Spelen** tussen **Klassement** en
+geen deelnemers of scores wijzigen.
+
+Het publieke scherm toont altijd één ding: de naam van de ruimte (vóór een
+spel), de vraag of de punten. De quizmaster kiest op **Spelen** tussen **Klassement** en
 **Vraag + beeld**. Daarnaast kiest de quizmaster welke taal het publieke scherm
 toont: de eerste taal, de tweede taal of beide. Het publieke scherm volgt die
-keuzes direct, ook op een ander toestel. In de vraagweergave vullen de afbeelding
-en vraag het volledige scherm; de ruimtenaam, het aantal deelnemers en het aantal
-vragen staan klein onderaan. De vraag wisselt automatisch mee met de volgende
-vraag. Ontbreekt een vertaling voor een vraag, dan valt het scherm terug op de
+keuzes direct, ook op een ander toestel. In de vraagweergave vullen de afbeelding,
+de vraag en de keuzes het volledige scherm; alleen het vraagnummer staat klein in
+de hoek. De puntenweergave toont plaats, naam en punten, en wat de huidige vraag
+opleverde. Vanaf 11 spelers staan er twee kolommen, vanaf 21 spelers wisselen
+pagina's elkaar elke 10 seconden af. Een snel spel zonder vragen en een afgerond
+spel tonen altijd de punten. De vraag wisselt automatisch mee met de volgende
+vraag.
+
+De knoppen **Volledig scherm** en **Ontkoppelen** verschijnen als je de muis
+beweegt, het scherm aanraakt of een toets indrukt. Eerdere spellen en punten per
+vraag bekijk je in de spelbediening onder **Scores**. Ontbreekt een vertaling voor een vraag, dan valt het scherm terug op de
 eerste taal.
 
 Het gedeelde wachtwoord geeft ook toegang tot de spelbediening: deel het alleen

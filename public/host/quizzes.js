@@ -54,7 +54,7 @@ function renderQuizList() {
 /* ---------- Quiz editor ---------- */
 
 const questionLayoutLabels = {
-  stacked: 'Gestapeld',
+  stacked: 'Standaard',
   split: 'Splitscreen',
   overlay: 'Tekst op beeld',
   text: 'Alleen tekst'
@@ -218,34 +218,18 @@ function renderQuestionPreview() {
   if (!question) return;
   const count = draftQuiz.questions.length;
   const ordinal = previewQuestionIndex + 1;
-  const layout = scoreLayout($('#questionPreviewLayout').value || question.layout);
-  const prompt = question.prompt.trim();
-  const promptAlt = (question.promptAlt || '').trim();
-  const imageSrc = question.imageUrl || (question.imageId ? `/api/images/${question.imageId}` : null);
-  const hasImage = !!imageSrc;
-  stage.setAttribute('data-layout', layout);
-  stage.classList.toggle('empty', !prompt && !hasImage);
-  stage.classList.toggle('no-media', !hasImage);
-  stage.classList.toggle('has-alt', !!promptAlt);
   $('#questionPreviewTitle').textContent = `Vraag ${ordinal}${count > 1 ? ` van ${count}` : ''}`;
-  $('#stageEyebrow').textContent =
-    `${draftQuiz.title.trim() ? `${draftQuiz.title.trim()} · ` : ''}Vraag ${ordinal}${count > 1 ? ` van ${count}` : ''}`;
-  $('#stageMeta').textContent =
-    Number.isInteger(question.points) && question.points > 0 ? `${formatPoints(question.points)} punten` : '';
-  $('#stageMedia').classList.toggle('hidden', !hasImage);
-  if (hasImage) {
-    const image = $('#stageImage');
-    if (image.getAttribute('src') !== imageSrc) {
-      image.src = imageSrc;
-      $('#stageBackdrop').src = imageSrc;
-    }
-    image.alt = prompt || 'Vraagafbeelding';
-  }
-  $('#stagePrompt').textContent = prompt || 'Deze vraag heeft nog geen tekst.';
-  $('#stagePromptAlt').textContent = promptAlt;
-  $('#stagePromptAlt').classList.toggle('hidden', !promptAlt);
-  $('#stageFooter').textContent = state?.title || '';
-  fitQuestionStage(stage);
+  renderStage(
+    stage,
+    {
+      prompt: question.prompt.trim() || 'Deze vraag heeft nog geen tekst.',
+      promptAlt: (question.promptAlt || '').trim(),
+      layout: $('#questionPreviewLayout').value || question.layout,
+      imageUrl: question.imageUrl || (question.imageId ? `/api/images/${question.imageId}` : null)
+    },
+    'both',
+    `${ordinal}${count > 1 ? ` van ${count}` : ''}`
+  );
 }
 
 $('#questionPreviewLayout').onchange = () => renderQuestionPreview();

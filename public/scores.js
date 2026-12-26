@@ -25,7 +25,7 @@ function scoreInitials(name) {
       .trim()
       .split(/\s+/)
       .slice(0, 2)
-      .map(part => part[0])
+      .map(part => (/^\d+$/.test(part) ? part.slice(0, 2) : part[0]))
       .join('')
       .toUpperCase() || '?'
   );
@@ -45,7 +45,9 @@ function scoreLayout(value) {
    fractional shares, so compare them rounded to absorb floating-point noise. */
 function standings(state) {
   const key = player => Math.round(player.score * 1e6);
-  const players = [...state.players].sort((a, b) => key(b) - key(a) || a.name.localeCompare(b.name, 'nl'));
+  const players = [...state.players].sort(
+    (a, b) => key(b) - key(a) || a.name.localeCompare(b.name, 'nl', { numeric: true })
+  );
   return players.map(player => {
     const same = players.filter(other => key(other) === key(player));
     return { player, rank: key(player) > 0 ? players.indexOf(same[0]) + 1 : null, tied: same.length > 1 };
@@ -132,18 +134,126 @@ function renderScores(state, view, list, table, from = 0) {
     : '<p class="muted">Er is nog geen spel gestart.</p>';
 }
 
-/* Shrink the text of a question stage until every part fits inside it. Long
-   prompts (multiple choice options) would otherwise push the options and the
-   answer off the screen. Offsets ignore the reveal animation's transform. */
+/* ---------- Question stage (public screen and quiz editor preview) ---------- */
+
+/* Splits a prompt into the question and its trailing numbered or lettered
+   choices ("1. …", "b) …"). Anything else stays one text without options. */
+function splitPrompt(text) {
+  const whole = String(text || '').trim();
+  const lines = whole.split('\n');
+  const options = [];
+  let start = lines.length;
+  while (start > 0) {
+    const line = lines[start - 1].trim();
+    const match = /^(\d{1,2}|[a-z])[.)]\s+(.+)$/i.exec(line);
+    if (match) options.unshift({ marker: match[1], text: match[2] });
+    else if (line) break;
+    start--;
+  }
+  const first = /^a$/i.test(options[0]?.marker) ? 'a' : '1';
+  const inOrder = options.every(
+    ({ marker }, i) => marker.toLowerCase() === (first === 'a' ? String.fromCharCode(97 + i) : String(i + 1))
+  );
+  const question = lines.slice(0, start).join('\n').trim();
+  return question && options.length > 1 && inOrder ? { question, options } : { question: whole, options: [] };
+}
+
+/* Index of the choice an answer points at: by its text ("20 jaar"), by its full
+   line ("3. 20 jaar") or by its marker ("3"). -1 when it is not exactly one. */
+function answerOption(options, answer) {
+  const plain = value => String(value).trim().toLowerCase().replace(/\s+/g, ' ');
+  const wanted = plain(answer || '');
+  if (!wanted) return -1;
+  for (const matches of [
+    option => plain(option.text) === wanted,
+    option => [`${option.marker}. ${option.text}`, `${option.marker}) ${option.text}`].map(plain).includes(wanted),
+    option => plain(option.marker) === wanted.replace(/[.)]$/, '')
+  ]) {
+    const found = options.filter(matches);
+    if (found.length) return found.length === 1 ? options.indexOf(found[0]) : -1;
+  }
+  return -1;
+}
+
+/* The main text and the smaller translation for a display language. */
+function stageLanguage(primary, alt, language) {
+  if (!alt) return { main: primary || '', sub: '' };
+  if (!primary || language === 'secondary') return { main: alt, sub: '' };
+  return { main: primary, sub: language === 'both' ? alt : '' };
+}
+
+/* Fills a .question-stage with one question: image, prompt, choices and the
+   answer once question.answerRevealed is set. The caller passes the answer only
+   when it may be shown; the server withholds it from displays until then. */
+function renderStage(stage, question, language, number) {
+  const find = id => document.querySelector(id);
+  const setText = (id, text) => {
+    find(id).textContent = text;
+    find(id).classList.toggle('hidden', !text);
+  };
+  const prompt = stageLanguage(question.prompt, question.promptAlt, language);
+  const main = splitPrompt(prompt.main);
+  const sub = splitPrompt(prompt.sub);
+  const paired = main.options.length > 0 && main.options.length === sub.options.length;
+
+  stage.setAttribute('data-layout', scoreLayout(question.layout));
+  stage.classList.toggle('no-media', !question.imageUrl);
+  stage.classList.toggle('has-options', main.options.length > 0);
+  setText('#stageNumber', number || '');
+
+  find('#stageMedia').classList.toggle('hidden', !question.imageUrl);
+  const image = find('#stageImage');
+  if (question.imageUrl && image.getAttribute('src') !== question.imageUrl) {
+    image.setAttribute('src', question.imageUrl);
+    find('#stageBackdrop').setAttribute('src', question.imageUrl);
+  }
+  image.alt = main.question || 'Vraagafbeelding';
+
+  setText('#stagePrompt', main.question);
+  setText('#stagePromptAlt', paired ? sub.question : prompt.sub);
+
+  const answer = stageLanguage(question.answer, question.answerAlt, language);
+  const revealed = !!(question.answerRevealed && answer.main);
+  const correct = revealed ? answerOption(main.options, answer.main) : -1;
+  stage.classList.toggle('answered', correct >= 0);
+  const list = find('#stageOptions');
+  list.classList.toggle('hidden', !main.options.length);
+  const html = main.options
+    .map((option, i) => {
+      const translation = paired && sub.options[i].text !== option.text ? sub.options[i].text : '';
+      return `<li${i === correct ? ' class="correct" aria-current="true"' : ''}><span class="stage-marker">${scoreEscape(option.marker)}</span><span>${scoreEscape(option.text)}${translation ? `<small>${scoreEscape(translation)}</small>` : ''}</span></li>`;
+    })
+    .join('');
+  // Unchanged choices stay in place, so a broadcast does not replay the reveal.
+  if (list.stageHtml !== html) list.innerHTML = list.stageHtml = html;
+
+  const box = find('#stageAnswer');
+  const showBox = revealed && correct < 0;
+  box.classList.toggle('hidden', !showBox);
+  box.classList.toggle('answer-in', showBox);
+  setText('#stageAnswerText', showBox ? answer.main : '');
+  setText('#stageAnswerAlt', showBox ? answer.sub : '');
+  fitQuestionStage(stage);
+}
+
+/* Sizes a question stage. --u is 1% of the width of the 16:9 frame that fits the
+   stage, so the editor preview is a true miniature of the public screen; older
+   TV browsers have no container units. --stage-fit then shrinks the text until
+   long prompts, choices and the answer all fit. */
 function fitQuestionStage(stage) {
   if (!stage?.style?.setProperty || !stage.clientHeight) return;
-  const margin = 12;
-  // The media part is skipped: it shrinks by itself or fills the background.
-  const parts = [...stage.children].filter(part => part.offsetHeight && !part.classList.contains('stage-media'));
-  const fits = () =>
-    parts.every(part => part.offsetTop >= margin && part.offsetTop + part.offsetHeight <= stage.clientHeight - margin);
+  const width = stage.clientWidth,
+    height = stage.clientHeight,
+    portrait = width < height;
+  stage.classList.toggle('portrait', portrait);
+  const unit = portrait ? Math.min(width / 56, height / 100) : Math.min(width / 100, height / 56);
+  stage.style.setProperty('--u', `${unit}px`);
+  const copy = stage.querySelector('.stage-copy');
   for (let fit = 100; fit >= 30; fit -= 5) {
     stage.style.setProperty('--stage-fit', String(fit / 100));
-    if (fits()) return;
+    // Stay clear of the question number at the top and of the screen edge.
+    const top = copy.offsetTop,
+      bottom = height - top - copy.offsetHeight;
+    if (Math.min(top, bottom) >= unit * 3.2 && copy.scrollWidth <= copy.clientWidth) return;
   }
 }

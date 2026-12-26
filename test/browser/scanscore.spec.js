@@ -217,8 +217,9 @@ test('players and a winner added over WebSocket update the scoreboard', async ()
   );
 
   const display = ctx.displayPage;
-  await expect(display.locator('#podium')).toContainText('Lena');
-  await expect(display.locator('#podium .place-1 .podium-points')).toHaveText('50');
+  await expect(display.locator('#scoreList .leader')).toContainText('Lena');
+  await expect(display.locator('#scoreList .leader .points')).toHaveText('50');
+  await expect(display.locator('#scoreList .leader .gained')).toHaveText('+50');
   await expect(ctx.hostPage.locator('#winnerCount')).toHaveText('1');
 });
 
@@ -233,11 +234,10 @@ test('a correction updates the scoreboard', async () => {
   );
 
   const display = ctx.displayPage;
-  await expect(display.locator('#podium')).toContainText('Lena');
-  const lena = display.locator('#podium .podium-card').filter({ hasText: 'Lena' });
-  await expect(lena.locator('.podium-points')).toHaveText('0');
-  await expect(lena.locator('.podium-sub')).toHaveText('Geen punten');
-  await expect(display.locator('#podium .place-1')).toHaveCount(0);
+  const lena = display.locator('#scoreList li').filter({ hasText: 'Lena' });
+  await expect(lena.locator('.points')).toHaveText('0');
+  await expect(lena.locator('.rank')).toHaveText('–');
+  await expect(display.locator('#scoreList .leader')).toHaveCount(0);
   await expect(ctx.hostPage.locator('#winnerCount')).toHaveText('0');
 });
 
@@ -251,19 +251,16 @@ test('a multiple choice question fits the public screen and the editor preview',
   state = (await host.action('game.start', { quizId }, next => next.game?.quizTitle === 'Trivia Time')).state;
   const question = currentQuestion(state);
   await host.action('answer.reveal', { gameId: state.game.id, questionId: question.id });
-  await expect(display.locator('#stageAnswerText')).toHaveText(question.answer);
+  await expect(display.locator('#stageOptions .correct')).toContainText(question.answer);
 
-  /* Offsets ignore the reveal animation; every text part must end inside the
-     stage, and the stage must end inside the window. */
+  /* Offsets ignore the reveal animation; the text must start and end inside the
+     stage, the stage must end inside the window and nothing may scroll. */
   const overflow = (page, stage) =>
     page.locator(stage).evaluate(element => {
-      const bottom = id => {
-        const part = element.querySelector(id);
-        return part ? part.offsetTop + part.offsetHeight : 0;
-      };
+      const copy = element.querySelector('.stage-copy');
       return {
-        text: Math.max(bottom('#stagePrompt'), bottom('#stageAnswer')) > element.clientHeight,
-        top: element.querySelector('.stage-top').offsetTop < 0,
+        text: copy.offsetTop + copy.offsetHeight > element.clientHeight,
+        top: copy.offsetTop < 0,
         stage: element.getBoundingClientRect().bottom > window.innerHeight
       };
     });
@@ -271,6 +268,7 @@ test('a multiple choice question fits the public screen and the editor preview',
   for (const viewport of [
     { width: 1920, height: 1080 },
     { width: 1366, height: 768 },
+    { width: 1280, height: 720 },
     { width: 1280, height: 800 }
   ]) {
     await display.setViewportSize(viewport);

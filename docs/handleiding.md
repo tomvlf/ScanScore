@@ -37,12 +37,16 @@ quizmaster kiest op het bedieningsscherm tussen **Klassement** en
 **Vraag + beeld**, en kiest daar ook de taal: eerste taal, tweede taal of beide.
 Het publieke scherm volgt die keuzes via de ruimte, ook op een ander toestel, en
 wisselt automatisch mee naar de volgende vraag. De vraagweergave vult het
-scherm; de ruimtenaam staat klein onder de vraag- en deelnemersinfo. Ontbreekt
+scherm; alleen het vraagnummer staat klein in de hoek. De puntenweergave toont
+enkel plaats, naam en punten. Eerdere spellen bekijk je onder **Scores**. Ontbreekt
 een tweede taal voor een vraag, dan wordt de eerste taal getoond.
 
 Het antwoord van een vraag is alleen op het bedieningsscherm zichtbaar, bij de
 actieve vraag. Met **Toon op scoreboard** toont de quizmaster het antwoord op het
-publieke scherm, met een animatie; **Verberg op scoreboard** haalt het weer weg.
+publieke scherm; **Verberg op scoreboard** haalt het weer weg. Toont het scherm
+op dat moment het klassement, dan schakelt het over naar de vraag. Staan de
+keuzes onderaan de vraagtekst op eigen regels (`1.`, `2.`, … of `a)`, `b)`, …) en
+is het antwoord gelijk aan één keuze, dan licht die keuze op.
 Het antwoord volgt de taalkeuze van het scherm, net als de vraag zelf.
 
 Elke nieuwe ruimte start automatisch met de premade quiz **Trivia Time**: 71

@@ -182,7 +182,11 @@ $('#undo').onclick = () => gameAction('award.undo');
 
 $('#revealAnswer').onclick = () => {
   const question = currentQuestion();
-  if (question && question.answer) gameAction('answer.reveal', { revealed: !question.answerRevealed });
+  if (!question || !question.answer) return;
+  const revealed = !question.answerRevealed;
+  // The answer belongs to the question view: show that instead of the scores.
+  if (gameAction('answer.reveal', { revealed }) && revealed && state.displayMode !== 'question')
+    send({ type: 'display.mode', mode: 'question' });
 };
 
 $('#winners').onclick = event => {

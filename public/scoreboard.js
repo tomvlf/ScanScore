@@ -1,17 +1,22 @@
 'use strict';
 
-/* Public scoreboard — read-only, big-screen presentation. */
+/* Public scoreboard — read-only, big-screen presentation. It shows one thing at
+   a time: the room name before a game, the question (with the answer once the
+   host reveals it) or the points. */
 
 const $ = s => document.querySelector(s);
 
-let ws, state;
+const STANDINGS_PER_PAGE = 20;
+const STANDINGS_PAGE_MS = 10000;
 
-function setStatus(text, online) {
-  const status = $('#status');
-  const label = status.querySelector?.('.status-label');
-  if (label) label.textContent = text;
-  else status.textContent = text;
-  status.classList.toggle('online', !!online);
+let ws, state;
+let standingsPage = 0,
+  standingsTimer = null;
+
+/* The status line only appears when something is wrong with the connection. */
+function setStatus(text, problem = false) {
+  $('#status').textContent = text;
+  $('#status').classList.toggle('hidden', !problem);
 }
 
 function render(next) {
@@ -23,147 +28,92 @@ function render(next) {
   $('#title').textContent = next.title;
 
   const game = next.game;
-  const players = next.players || [];
-  const scoreView = $('#scoreView').value || 'total';
-  const questionView = next.displayMode === 'question';
-  const view = questionView ? 'question' : scoreView;
-  if (!questionView && scoreView !== $('#scoreView').value) $('#scoreView').value = scoreView;
-  $('#board').classList.toggle('mode-question', questionView);
-  $('#board').classList.toggle('mode-scores', !questionView);
-  document.body?.classList.toggle('display-question', questionView);
-  $('.board-controls').classList.toggle('hidden', questionView);
-
-  const current = game?.questions?.find(question => question.ordinal === game.question);
-  const winners = current?.winners?.length || 0;
-  const questionCount = game?.questions?.length || 0;
-  const ofTotal = game?.questionCount ? ` van ${game.questionCount}` : '';
-  $('#boardHeadline').textContent = game?.quizTitle || 'Klassement';
-  $('#boardEyebrow').textContent = questionView ? 'Vraag' : 'Live klassement';
-  $('#gameInfo').textContent = game
-    ? `${game.endedAt ? 'Gestopt' : 'Actief'} · ${players.length} ${players.length === 1 ? 'deelnemer' : 'deelnemers'} · ${questionCount} ${questionCount === 1 ? 'vraag' : 'vragen'} · Vraag ${game.question}${ofTotal}${winners ? ` · ${winners} ${winners === 1 ? 'winnaar' : 'winnaars'}` : ''}`
-    : 'Nog geen spel gestart';
-  renderPodium(next, $('#podium'));
-  $('#podium').classList.toggle('hidden', questionView || view !== 'total' || !players.length);
-
-  renderScores(next, view, $('#scoreList'), $('#scoreTable'), 3);
-  const showList = view === 'total' && players.length > 3;
-  $('#scoreList').classList.toggle('hidden', questionView || !showList);
-  $('#boardEmpty').classList.toggle('hidden', questionView || players.length > 0);
+  const question = game?.questions?.find(entry => entry.ordinal === game.question);
+  // A game without prepared questions and a finished game show the points.
+  const questionView =
+    next.displayMode === 'question' && !game?.endedAt && !!(question && (question.prompt || question.imageId));
+  const standingsView = !questionView && !!game && next.players.length > 0;
   $('#questionStage').classList.toggle('hidden', !questionView);
-  if (questionView) renderQuestionStage(next, game, current);
-  if (!players.length) $('#podium').classList.add('hidden');
+  $('#standings').classList.toggle('hidden', !standingsView);
+  $('#title').classList.toggle('hidden', questionView || standingsView);
 
-  const selected = $('#gameHistory').value;
-  $('#gameHistory').innerHTML =
-    '<option value="">Actief / meest recente spel volgen</option>' +
-    next.games
-      .map((entry, index) => {
-        const number = next.games.length - index;
-        const name = entry.legacy ? 'Oude scores' : entry.quizTitle ? entry.quizTitle : `Spel ${number}`;
-        return `<option value="${entry.id}">${scoreEscape(name)}${entry.endedAt ? ' (gestopt)' : ' (actief)'}</option>`;
-      })
-      .join('');
-  $('#gameHistory').value = next.games.some(entry => entry.id === selected) ? selected : '';
-
-  $('#updated').textContent =
-    `Bijgewerkt om ${new Date().toLocaleTimeString('nl-BE', { hour: '2-digit', minute: '2-digit' })}`;
-  $('#footerInfo').textContent = game
-    ? `${players.length} ${players.length === 1 ? 'deelnemer' : 'deelnemers'} · ${game.questions?.length || 0} ${game.questions?.length === 1 ? 'vraag' : 'vragen'} · breukdelen worden pas voor weergave afgerond.`
-    : 'Breukdelen worden pas voor weergave afgerond op twee decimalen.';
-  setStatus('Live', true);
+  if (questionView) {
+    const imageUrl = question.imageUrl || (question.imageId ? `/api/images/${question.imageId}` : null);
+    renderStage(
+      $('#questionStage'),
+      { ...question, imageUrl },
+      next.displayLanguage || 'primary',
+      `${question.ordinal}${game.questionCount ? ` van ${game.questionCount}` : ''}`
+    );
+  }
+  if (standingsView) renderStandings(next, question);
+  else stopStandings();
+  setStatus('Live');
 }
 
-function renderQuestionStage(next, game, question) {
-  const stage = $('#questionStage');
-  const players = next.players || [];
-  const questionCount = game?.questions?.length || 0;
-  const hasQuestion = !!(game && question && (question.prompt || question.imageId));
-  const hasImage = !!(question && question.imageId);
-  stage.classList.toggle('empty', !hasQuestion);
-  stage.classList.toggle('no-media', !hasImage);
-  stage.setAttribute('data-layout', scoreLayout(question && question.layout));
-  const questionNumber = question?.ordinal || game?.question || 0;
-  $('#stageEyebrow').textContent = game
-    ? `${game.quizTitle ? `${game.quizTitle} · ` : ''}Vraag ${questionNumber}${game.questionCount ? ` van ${game.questionCount}` : ''}`
-    : 'Huidige vraag';
-  $('#stageMedia').classList.toggle('hidden', !hasImage);
-  if (hasImage) {
-    $('#stageMedia').classList.remove('hidden');
-    const image = $('#stageImage'),
-      backdrop = $('#stageBackdrop');
-    const src = question.imageUrl || `/api/images/${question.imageId}`;
-    if (!image.getAttribute || image.getAttribute('src') !== src) {
-      image.src = src;
-      image.alt = question.prompt || 'Vraagafbeelding';
-      if (backdrop) backdrop.src = src;
-    }
-  }
-  if (hasQuestion) {
-    const language = next.displayLanguage || 'primary';
-    const primary = question.prompt || '';
-    const alt = question.promptAlt || '';
-    let main = primary,
-      sub = '';
-    if (language === 'secondary' && alt) main = alt;
-    else if (language === 'both' && alt) sub = alt;
-    if (!main) main = alt;
-    $('#stagePrompt').textContent = main;
-    $('#stagePromptAlt').textContent = sub;
-    $('#stagePromptAlt').classList.toggle('hidden', !sub);
-    stage.classList.toggle('has-alt', !!sub);
-    $('#stageMeta').textContent = `${formatPoints(question.points)} punten`;
-  } else {
-    $('#stagePrompt').textContent = game
-      ? 'Deze sessie heeft nog geen vraag om te tonen.'
-      : 'Er is nog geen spel gestart.';
-    $('#stagePromptAlt').classList.add('hidden');
-    stage.classList.remove('has-alt');
-    $('#stageMeta').textContent = '';
-  }
-  // The answer reaches this page only after the host revealed it; the state
-  // snapshot withholds it otherwise. Re-trigger the reveal animation whenever
-  // the answer transitions from hidden to visible.
-  const answerBox = $('#stageAnswer');
-  const showAnswer = !!(question && question.answerRevealed && question.answer);
-  const wasHidden = answerBox.classList.contains('hidden');
-  answerBox.classList.toggle('hidden', !showAnswer);
-  if (showAnswer) {
-    const language = next.displayLanguage || 'primary';
-    const primary = question.answer || '';
-    const alt = question.answerAlt || '';
-    let main = primary,
-      sub = '';
-    if (language === 'secondary' && alt) main = alt;
-    else if (language === 'both' && alt) sub = alt;
-    if (!main) main = alt;
-    $('#stageAnswerText').textContent = main;
-    $('#stageAnswerAlt').textContent = sub;
-    $('#stageAnswerAlt').classList.toggle('hidden', !sub);
-    if (wasHidden) {
-      answerBox.classList.remove('answer-in');
-      void answerBox.offsetWidth;
-      answerBox.classList.add('answer-in');
-    }
-  } else {
-    answerBox.classList.remove('answer-in');
-  }
-  $('#stageFooter').textContent = game
-    ? `${next.title} · ${players.length} ${players.length === 1 ? 'deelnemer' : 'deelnemers'} · ${questionCount} ${questionCount === 1 ? 'vraag' : 'vragen'}`
-    : next.title;
-  fitQuestionStage(stage);
+/* ---------- Standings: rank, name and points ---------- */
+
+function stopStandings() {
+  clearTimeout(standingsTimer);
+  standingsTimer = null;
+  standingsPage = 0;
 }
 
-$('#stageImage').onerror = () => $('#stageMedia').classList.add('hidden');
-if (typeof window !== 'undefined') window.addEventListener?.('resize', () => fitQuestionStage($('#questionStage')));
+/* One column up to 10 players, two up to 20, then pages that take turns. */
+function renderStandings(next, question) {
+  const ranked = standings(next);
+  const pages = Math.ceil(ranked.length / STANDINGS_PER_PAGE);
+  if (standingsPage >= pages) standingsPage = 0;
+  const first = standingsPage * STANDINGS_PER_PAGE;
+  const visible = ranked.slice(first, first + STANDINGS_PER_PAGE);
+  const portrait = typeof innerWidth === 'number' && innerWidth < innerHeight;
+  const columns = ranked.length > 10 && !portrait ? 2 : 1;
+  const rows = pages > 1 ? STANDINGS_PER_PAGE / columns : Math.ceil(ranked.length / columns);
+  const gained = new Map((question?.winners || []).map(winner => [winner.playerId, winner.points]));
+
+  const list = $('#scoreList');
+  list.classList.toggle('two-columns', columns === 2);
+  list.style?.setProperty('--rows', String(rows));
+  list.innerHTML = visible
+    .map(
+      ({ player, rank }) => `<li${rank === 1 ? ' class="leader"' : ''}>
+      <span class="rank" aria-label="${rank ? `${rank}e plaats` : 'Geen punten'}">${rank || '–'}</span>
+      <span class="name">${scoreEscape(player.name)}</span>
+      <span class="gained">${gained.get(player.id) ? `+${formatPoints(gained.get(player.id))}` : ''}</span>
+      <b class="points">${formatPoints(player.score)}</b>
+    </li>`
+    )
+    .join('');
+  $('#standingsPage').textContent = pages > 1 ? `${first + 1}–${first + visible.length} van ${ranked.length}` : '';
+
+  if (pages < 2) stopStandings();
+  else if (!standingsTimer)
+    standingsTimer = setTimeout(() => {
+      standingsTimer = null;
+      standingsPage++;
+      if (state) render(state);
+    }, STANDINGS_PAGE_MS);
+}
+
+$('#stageImage').onerror = () => {
+  $('#stageMedia').classList.add('hidden');
+  $('#questionStage').classList.add('no-media');
+};
+if (typeof window !== 'undefined')
+  window.addEventListener?.('resize', () => {
+    if (state) render(state);
+  });
 document.fonts?.ready?.then(() => fitQuestionStage($('#questionStage')));
 
-$('#scoreView').onchange = () => {
-  if (state) render(state);
-};
+/* ---------- Screen tools: visible only while someone uses this device ---------- */
 
-$('#gameHistory').onchange = () => {
-  if (ws?.readyState === 1) ws.send(JSON.stringify({ type: 'game.select', gameId: $('#gameHistory').value || null }));
-};
+let toolsTimer;
+function wakeTools() {
+  document.body?.classList.remove('idle');
+  clearTimeout(toolsTimer);
+  toolsTimer = setTimeout(() => document.body?.classList.add('idle'), 3000);
+}
+for (const type of ['pointermove', 'pointerdown', 'keydown']) document.addEventListener?.(type, wakeTools);
 
 $('#fullscreen').onclick = () => {
   const root = document.documentElement;
@@ -178,11 +128,11 @@ const displayReconnect = roomSession.reconnector('display', {
 
 function showPairing(message) {
   state = null;
-  setStatus('Offline', false);
+  stopStandings();
+  setStatus('Offline');
   $('#auth').classList.remove('hidden');
   $('#board').classList.add('hidden');
   $('#logout').classList.add('hidden');
-  document.body?.classList.remove('display-question');
   $('#authMessage').classList.remove('hidden');
   $('#authMessage').textContent = message;
 }
@@ -212,9 +162,7 @@ async function connect(resume = false) {
         render(message.state);
       if (message.type === 'auth.ok') {
         displayReconnect.live();
-        // The new socket follows the active game; ask again for a chosen one.
-        const gameId = $('#gameHistory').value;
-        if (gameId) socket.send(JSON.stringify({ type: 'game.select', gameId }));
+        document.body?.classList.add('idle');
       }
     };
     socket.onclose = event => {
@@ -224,10 +172,8 @@ async function connect(resume = false) {
       if (event.code === 4403) return showPairing('De koppeling kon niet worden bevestigd. Probeer opnieuw.');
       // Any other close is a dropped connection: keep the last scores on the big
       // screen and reconnect.
-      if (state) {
-        setStatus('Opnieuw verbinden…', false);
-        $('#updated').textContent = 'Verbinding verbroken. Er wordt automatisch opnieuw verbonden.';
-      } else showPairing('Geen verbinding met de server. Er wordt automatisch opnieuw geprobeerd.');
+      if (state) setStatus('Verbinding verbroken. Er wordt automatisch opnieuw verbonden.', true);
+      else showPairing('Geen verbinding met de server. Er wordt automatisch opnieuw geprobeerd.');
       displayReconnect.lost();
     };
   } catch (error) {

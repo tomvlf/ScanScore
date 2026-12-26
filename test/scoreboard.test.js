@@ -355,6 +355,130 @@ test('the public stage reveals the answer only when the host revealed it', async
   assert.equal(app.$('#stageAnswer').classList.contains('answer-in'), false);
 });
 
+async function pairedBoard() {
+  const app = await scoreboard();
+  app.$('#pairCode').value = 'ABCDEFGH';
+  await app.$('#auth').onsubmit({ preventDefault() {} });
+  app.sockets[0].onopen();
+  let revision = 0;
+  app.show = state =>
+    app.sockets[0].onmessage({
+      data: JSON.stringify({
+        type: revision++ ? 'state' : 'auth.ok',
+        state: { title: 'Family Quiz', displayMode: 'scores', games: [], players: [], game: null, ...state, revision }
+      })
+    });
+  app.view = () =>
+    ['#title', '#questionStage', '#standings'].filter(id => !app.$(id).classList.contains('hidden')).join(' ');
+  return app;
+}
+const choice = {
+  id: 'q1',
+  ordinal: 1,
+  points: 10,
+  prompt: 'Hoe oud?\n\n1. 120 dagen\n2. 2 jaar\n3. 20 jaar',
+  promptAlt: 'Quel âge ?\n\n1. 120 jours\n2. 2 ans\n3. 20 ans',
+  winners: []
+};
+const lena = { id: 'p1', name: 'Lena', score: 15 };
+
+test('the public screen shows one thing: the room name, the question or the points', async () => {
+  const app = await pairedBoard();
+  app.show({});
+  assert.equal(app.view(), '#title');
+  const game = { id: 'g1', question: 1, questionCount: 71, questions: [choice] };
+  app.show({ game, players: [lena] });
+  assert.equal(app.view(), '#standings');
+  app.show({ game, players: [lena], displayMode: 'question' });
+  assert.equal(app.view(), '#questionStage');
+  assert.equal(app.$('#stageNumber').textContent, '1 van 71');
+  app.show({ game: { ...game, endedAt: '2026-01-01' }, players: [lena], displayMode: 'question' });
+  assert.equal(app.view(), '#standings', 'a finished game shows the final points');
+  app.show({ game: { ...game, questions: [{ id: 'q', ordinal: 1 }] }, players: [lena], displayMode: 'question' });
+  assert.equal(app.view(), '#standings', 'a quick game has no question to show');
+});
+
+test('the standings show what the current question added and escape names', async () => {
+  const app = await pairedBoard();
+  app.show({
+    game: {
+      id: 'g1',
+      question: 1,
+      questions: [{ ...choice, winners: [{ playerId: 'p1', points: 5 }] }]
+    },
+    players: [lena, { id: 'p2', name: '<b>Bram</b>', score: 0 }]
+  });
+  const html = app.$('#scoreList').innerHTML;
+  assert.match(html, /leader[\s\S]*Lena[\s\S]*\+5[\s\S]*>15</);
+  assert.equal((html.match(/\+/g) || []).length, 1);
+  assert.match(html, /&lt;b&gt;Bram/);
+});
+
+test('more than 20 players are shown in pages', async () => {
+  const app = await pairedBoard();
+  const players = Array.from({ length: 45 }, (_, i) => ({ id: `p${i}`, name: `Tafel ${i + 1}`, score: 0 }));
+  app.show({ game: { id: 'g1', question: 1, questions: [choice] }, players });
+  assert.equal((app.$('#scoreList').innerHTML.match(/<li/g) || []).length, 20);
+  assert.equal(app.$('#standingsPage').textContent, '1–20 van 45');
+});
+
+test('revealing lights up the right choice instead of repeating the answer', async () => {
+  const app = await pairedBoard();
+  const show = (question, displayLanguage) =>
+    app.show({
+      displayMode: 'question',
+      displayLanguage,
+      game: { id: 'g1', question: 1, questions: [{ ...choice, ...question }] }
+    });
+  show({}, 'primary');
+  assert.equal(app.$('#stagePrompt').textContent, 'Hoe oud?');
+  assert.equal((app.$('#stageOptions').innerHTML.match(/<li/g) || []).length, 3);
+  assert.doesNotMatch(app.$('#stageOptions').innerHTML, /correct/);
+  show({ answerRevealed: true, answer: '20 jaar', answerAlt: '20 ans' }, 'both');
+  assert.match(app.$('#stageOptions').innerHTML, /class="correct"[^>]*>[\s\S]*20 jaar<small>20 ans<\/small>/);
+  assert.equal((app.$('#stageOptions').innerHTML.match(/correct/g) || []).length, 1);
+  assert.equal(app.$('#stageAnswer').classList.contains('hidden'), true);
+  show({ answerRevealed: true, answer: '20 jaar', answerAlt: '20 ans' }, 'secondary');
+  assert.match(app.$('#stageOptions').innerHTML, /class="correct"[^>]*>[\s\S]*20 ans/);
+  show({ answerRevealed: true, answer: 'Ongeveer 25 jaar' }, 'primary');
+  assert.equal(app.$('#stageAnswer').classList.contains('hidden'), false, 'another answer gets its own box');
+  assert.doesNotMatch(app.$('#stageOptions').innerHTML, /correct/);
+});
+
+test('splitPrompt only recognises choices that count up at the end', () => {
+  const split = text => JSON.parse(JSON.stringify(context.splitPrompt(text)));
+  assert.deepEqual(split('Kies\na) Ja\nb) Nee').options, [
+    { marker: 'a', text: 'Ja' },
+    { marker: 'b', text: 'Nee' }
+  ]);
+  for (const text of [
+    'Wat gebeurde er in\n1. 1830',
+    'Kies\n2. Ja\n3. Nee',
+    '1. Ja\n2. Nee',
+    'Kies\n1. Ja\n2. Nee\nof niets',
+    ''
+  ])
+    assert.deepEqual(split(text), { question: text, options: [] }, text);
+});
+
+test('answerOption matches text, line or marker and refuses a guess', () => {
+  const options = context.splitPrompt('Hoeveel?\n1. 10\n2. 2\n3. 20').options;
+  assert.equal(context.answerOption(options, '20'), 2);
+  assert.equal(context.answerOption(options, '2'), 1, 'the text wins over the marker');
+  assert.equal(context.answerOption(options, '3'), 2);
+  assert.equal(context.answerOption(options, '3. 20'), 2);
+  assert.equal(context.answerOption(options, '200'), -1);
+  assert.equal(context.answerOption(options, ''), -1);
+  assert.equal(context.answerOption(context.splitPrompt('Welk?\n1. Ja\n2. ja').options, 'ja'), -1);
+});
+
+test('numbered teams sort by number and keep it in their initials', () => {
+  const ranked = context.standings({ players: ['Tafel 10', 'Tafel 2'].map(name => ({ name, score: 0 })) });
+  assert.equal(Array.from(ranked, entry => entry.player.name).join(), 'Tafel 2,Tafel 10');
+  assert.equal(context.scoreInitials('Tafel 10'), 'T10');
+  assert.equal(context.scoreInitials('Lena De Vos'), 'LD');
+});
+
 test('scoreboard shows an invalid pairing code and returns to the form when a session expires', async () => {
   const invalid = await scoreboard({ pairStatus: 403 });
   invalid.$('#pairCode').value = 'WRONGCODE';
