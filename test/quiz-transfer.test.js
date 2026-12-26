@@ -1,7 +1,12 @@
 'use strict';
 const test = require('node:test'),
   assert = require('node:assert/strict');
-const { buildQuizExport, parseQuizExport, EXPORT_FORMAT, EXPORT_VERSION } = require('../lib/quizTransfer.js');
+const {
+  buildQuizExport,
+  parseQuizExport,
+  EXPORT_FORMAT,
+  EXPORT_VERSION
+} = require('../lib/features/quizzes/quizTransfer.js');
 
 const PNG = Buffer.concat([Buffer.from('89504e470d0a1a0a0000000d', 'hex'), Buffer.alloc(64, 7)]);
 const JPEG = Buffer.concat([Buffer.from('ffd8ffe000104a46494600010100', 'hex'), Buffer.alloc(64, 3)]);

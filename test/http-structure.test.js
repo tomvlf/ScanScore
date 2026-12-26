@@ -7,7 +7,7 @@ const test = require('node:test'),
   { EventEmitter } = require('node:events');
 const { serverSource } = require('./helper-source.js');
 const { application } = require('./helper-app.js');
-const { loadConfig } = require('../lib/config.js');
+const { loadConfig } = require('../lib/core/config.js');
 
 /* Lint-style source test, kept on purpose (P2-1 plan): SQL must be built from
    static statements with value arrays, never from interpolated or

@@ -12,7 +12,7 @@ const test = require('node:test'),
   path = require('node:path'),
   { EventEmitter } = require('node:events');
 const { application: buildApp, baseEnv } = require('./helper-app.js');
-const { loadConfig } = require('../lib/config.js');
+const { loadConfig } = require('../lib/core/config.js');
 
 const CODE = 'geheim-uitnodigingswoord-42';
 

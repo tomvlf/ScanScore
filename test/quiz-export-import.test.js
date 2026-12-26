@@ -3,8 +3,8 @@ const test = require('node:test'),
   assert = require('node:assert/strict'),
   { EventEmitter } = require('node:events');
 const { application: buildApp } = require('./helper-app.js');
-const { buildQuizExport } = require('../lib/quizTransfer.js');
-const { MAX_IMPORT_BYTES } = require('../lib/constants.js');
+const { buildQuizExport } = require('../lib/features/quizzes/quizTransfer.js');
+const { MAX_IMPORT_BYTES } = require('../lib/core/constants.js');
 
 const PNG = Buffer.concat([Buffer.from('89504e470d0a1a0a0000000d', 'hex'), Buffer.alloc(64, 7)]);
 

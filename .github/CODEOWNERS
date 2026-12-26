@@ -4,7 +4,7 @@ Dockerfile @tomvlf
 compose*.yml @tomvlf
 scripts/ @tomvlf
 postgres-init/ @tomvlf
-lib/security.js @tomvlf
+lib/core/security.js @tomvlf
 package*.json @tomvlf
 AGENTS.md @tomvlf
 # Tests that enforce the security invariants (see AGENTS.md).

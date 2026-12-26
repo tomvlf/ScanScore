@@ -10,7 +10,7 @@ const test = require('node:test'),
   assert = require('node:assert/strict'),
   { EventEmitter } = require('node:events');
 const { application: buildApp } = require('./helper-app.js');
-const { buildQuizExport } = require('../lib/quizTransfer.js');
+const { buildQuizExport } = require('../lib/features/quizzes/quizTransfer.js');
 
 const MB = 1024 * 1024,
   ROOM = { id: 'room-id', slug: 'room-slug', title: 'Testruimte', session_id: 'session-id' },
