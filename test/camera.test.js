@@ -1,9 +1,8 @@
 'use strict';
 const test = require('node:test'),
   assert = require('node:assert/strict'),
-  fs = require('node:fs'),
   vm = require('node:vm');
-const source = fs.readFileSync('public/app.js', 'utf8');
+const { loadPageScripts } = require('./helper-scripts.js');
 
 function browser({ startGate, failOnce, secure = true, lateScanningFlag = false } = {}) {
   const elements = new Map(),
@@ -91,7 +90,9 @@ function browser({ startGate, failOnce, secure = true, lateScanningFlag = false 
     Html5QrcodeScannerState: { NOT_STARTED: 1, SCANNING: 2, PAUSED: 3 },
     navigator: { mediaDevices: { getUserMedia() {} } },
     isSecureContext: secure,
-    roomSession: { restore: async () => null },
+    // No saved session: the real public/session.js (loaded from index.html
+    // order) gets a 401 on restore, like a first visit.
+    fetch: async () => ({ status: 401, ok: false, json: async () => ({ error: 'session_expired' }) }),
     console: { warn() {} },
     scrollTo() {},
     setTimeout() {},
@@ -103,8 +104,7 @@ function browser({ startGate, failOnce, secure = true, lateScanningFlag = false 
       }
     }
   });
-  vm.runInContext(fs.readFileSync('public/scores.js', 'utf8'), context);
-  vm.runInContext(source, context);
+  loadPageScripts(context, 'index.html');
   vm.runInContext(
     'ws=socket;state={activeGameId:"game",game:{id:"game",question:1,questions:[{id:"q1",ordinal:1}]}}',
     context

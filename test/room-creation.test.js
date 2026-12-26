@@ -1,9 +1,8 @@
 'use strict';
 const test = require('node:test'),
   assert = require('node:assert/strict'),
-  fs = require('node:fs'),
   vm = require('node:vm');
-const app = fs.readFileSync('public/app.js', 'utf8');
+const { loadPageScripts } = require('./helper-scripts.js');
 
 function browser(fetch, { savedSession = null, loginStatus = 200, sessionResponse = null, sessionFetch = null } = {}) {
   const elements = new Map(),
@@ -79,9 +78,7 @@ function browser(fetch, { savedSession = null, loginStatus = 200, sessionRespons
     setTimeout() {},
     clearTimeout() {}
   });
-  vm.runInContext(fs.readFileSync('public/session.js', 'utf8'), context);
-  vm.runInContext(fs.readFileSync('public/scores.js', 'utf8'), context);
-  vm.runInContext(app, context);
+  loadPageScripts(context, 'index.html');
   const $ = selector => document.querySelector(selector);
   $('#roomName').value = 'Family Quiz';
   $('#secret').value = 'a long host password';

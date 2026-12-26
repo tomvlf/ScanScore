@@ -3,6 +3,7 @@ const test = require('node:test'),
   assert = require('node:assert/strict'),
   fs = require('node:fs'),
   vm = require('node:vm');
+const { loadPageScripts } = require('./helper-scripts.js');
 const context = vm.createContext({});
 vm.runInContext(fs.readFileSync('public/scores.js', 'utf8'), context);
 function element() {
@@ -164,8 +165,7 @@ async function scoreboard({ savedSession = null, loginStatus = 200, sessionRespo
       return { status, ok: status === 200, json: async () => response };
     }
   });
-  for (const file of ['scores.js', 'session.js', 'scoreboard.js'])
-    vm.runInContext(fs.readFileSync('public/' + file, 'utf8'), browser);
+  loadPageScripts(browser, 'scoreboard.html');
   await new Promise(setImmediate);
   return { $: selector => document.querySelector(selector), sockets, requests, location };
 }
