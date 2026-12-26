@@ -524,7 +524,7 @@ Belangrijke mappen (AI-agents: zie eerst [AGENTS.md](AGENTS.md)):
 
 ```text
 server.js        startpunt: bouwt de app via lib/ en listent
-lib/             serverlogica (config, security, store, httpApi, ws, app)
+lib/             serverlogica (core, http, ws, features, app)
 public/          browserinterface en quizbouwer
 postgres-init/   volledig schema voor een nieuwe release-database
 scripts/         installatie-, test- en beheerhulpmiddelen (incl. schema-upgrades/)
