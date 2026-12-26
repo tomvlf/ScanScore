@@ -22,7 +22,7 @@ function browser({ startGate, failOnce, secure = true, lateScanningFlag = false 
       elements.set(selector, {
         value: '',
         textContent: '',
-        classList: { add() {}, remove() {}, toggle() {} },
+        classList: { add() {}, remove() {}, toggle() {}, contains: () => false },
         focus() {
           this.focused = true;
         },

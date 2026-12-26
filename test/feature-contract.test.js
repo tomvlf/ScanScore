@@ -337,7 +337,11 @@ test('the quiz editor, question stage and display controls are wired in the UI',
     'questionAnswer',
     'answerText',
     'answerAlt',
-    'revealAnswer'
+    'revealAnswer',
+    'console',
+    'gameMenu',
+    'openMenu',
+    'skipStandings'
   ])
     has(html, `id="${id}"`);
   for (const x of [
@@ -354,7 +358,8 @@ test('the quiz editor, question stage and display controls are wired in the UI',
     'quiz-card',
     'question-stage',
     'image-drop',
-    'display-switch',
+    'console',
+    'game-menu',
     'stage-prompt-alt',
     'question-preview',
     'preview-stage',

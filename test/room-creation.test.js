@@ -363,10 +363,10 @@ test('question navigation and winner corrections carry the displayed game and qu
     { type: 'question.select', gameId: 'game', questionId: 'q2', targetQuestionId: 'q1' },
     { type: 'winner.remove', gameId: 'game', questionId: 'q2', playerId: 'alice' }
   ]);
-  assert.match($('#poolInfo').textContent, /50.*1 winnaar.*50/);
+  assert.equal($('#poolInfo').textContent, '1 winnaar · 50 punten');
+  assert.equal($('#winnerNames').textContent, 'Alice');
   assert.equal($('#play').classList.contains('is-playing'), true);
-  assert.equal($('#playActions').classList.contains('hidden'), false);
-  assert.equal($('#nextHint').textContent, '1 winnaar gescand');
+  assert.equal($('#console').classList.contains('hidden'), false);
   $('#next').onclick();
   assert.deepEqual(socket.messages[2], { type: 'question.next', gameId: 'game', questionId: 'q2' });
   socket.onmessage({
@@ -382,7 +382,8 @@ test('question navigation and winner corrections carry the displayed game and qu
     })
   });
   assert.equal($('#playTitle').textContent, 'Vraag 3');
-  assert.equal($('#nextHint').textContent, 'Klaar met scannen?');
+  assert.equal($('#poolInfo').textContent, 'Nog geen winnaars');
+  assert.equal($('#winnerNames').textContent, '50 punten te verdelen');
   assert.match($('#feedback').innerHTML, /Vraag 3/);
 });
 
@@ -406,7 +407,7 @@ test('stopped games are read-only while player registration remains available', 
   assert.equal($('#start').disabled, true);
   assert.equal($('#gameForm').classList.contains('hidden'), false);
   assert.equal($('#play').classList.contains('is-playing'), false);
-  assert.equal($('#playActions').classList.contains('hidden'), true);
+  assert.equal($('#console').classList.contains('hidden'), true);
   await $('#start').onclick();
   assert.match($('#toast').textContent, /Start eerst een spel/);
   assert.equal(sockets[0].messages.length, 0);
