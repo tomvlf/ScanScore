@@ -140,6 +140,28 @@
   background: var(--card);
   position: relative;
 }
+.editor-round {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px 14px;
+  align-items: end;
+  padding-bottom: 14px;
+  border-bottom: 2px solid var(--border-soft);
+}
+.editor-round .ghost {
+  grid-area: 1 / 2;
+  justify-self: end;
+}
+.editor-round strong {
+  align-self: center;
+  font-family: var(--font-display);
+  font-size: 19px;
+  white-space: nowrap;
+}
+.starts-round:not(:first-child) {
+  margin-top: 22px;
+}
 .editor-number {
   position: absolute;
   top: -11px;
@@ -250,6 +272,11 @@
 }
 .editor-question-actions button:disabled {
   opacity: 0.4;
+}
+.quiz-editor-foot > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
 }
 .quiz-editor-foot {
   display: flex;

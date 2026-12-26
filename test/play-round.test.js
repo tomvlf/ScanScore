@@ -126,3 +126,45 @@ test('the console only takes over the screen while a game runs on the play page'
   assert.equal(playing(), false);
   assert.equal(app.$('#gameForm').classList.contains('hidden'), false);
 });
+
+/* Two rounds of two questions. */
+const rounds = (current, extra = {}) => ({
+  id: 'g',
+  question: current,
+  questionCount: 4,
+  questions: [1, 2, 3, 4].map(n =>
+    question(n, { answerRevealed: true, roundTitle: { 1: 'Film', 3: 'Muziek' }[n] || null, ...extra })
+  )
+});
+
+test('a round opens with its theme, then the question', async () => {
+  const app = host({ displayMode: 'round', game: rounds(1, { answerRevealed: false }) });
+  assert.equal(app.button(), 'Toon vraag');
+  assert.equal(app.$('#tvState').textContent, 'Groot scherm: rondethema');
+  assert.equal(app.$('#playTitle').textContent, 'Ronde 1 · Vraag 1 van 4');
+  assert.deepEqual(await app.press(), ['display.mode question']);
+});
+
+test('the last question of a round leads to the podium and the next round', async () => {
+  const app = host({ game: rounds(1) });
+  assert.equal(app.button(), 'Toon stand', 'not yet the last question of the round');
+  app.show({ game: rounds(2) });
+  assert.equal(app.button(), 'Toon podium');
+  assert.equal(app.$('#skipStandings').textContent, 'Podium overslaan');
+  assert.deepEqual(await app.press(), ['display.mode podium']);
+
+  app.show({ displayMode: 'podium' });
+  assert.equal(app.button(), 'Volgende ronde');
+  assert.equal(app.$('#skipStandings').textContent, 'Toon volledige stand');
+  assert.deepEqual(await app.press(), ['question.next'], 'the server shows the theme of the next round itself');
+  app.show({ displayMode: 'scores' });
+  assert.equal(app.button(), 'Volgende ronde');
+});
+
+test('a quiz with rounds ends on the podium', async () => {
+  const app = host({ game: rounds(4) });
+  assert.equal(app.button(), 'Toon podium');
+  assert.equal(app.$('#skipStandings').classList.contains('hidden'), true);
+  app.show({ displayMode: 'podium' });
+  assert.equal(app.button(), 'Quiz afronden');
+});

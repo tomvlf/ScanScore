@@ -8,6 +8,7 @@ const IMAGE = '11111111-1111-4111-8111-111111111111',
   QUIZ = '33333333-3333-4333-8333-333333333333';
 
 function application(missingDisplayMode = false) {
+  const opensRound = new Set();
   const stored = [],
     quizzes = [],
     games = [],
@@ -33,7 +34,11 @@ function application(missingDisplayMode = false) {
           rows: [{ id: QUIZ, title: 'Filmavond', language_primary: 'Nederlands', language_secondary: 'English' }],
           rowCount: 1
         };
-      if (sql.startsWith('SELECT prompt,prompt_alt,answer,answer_alt,points,layout,image_id FROM quiz_questions'))
+      if (
+        sql.startsWith(
+          'SELECT prompt,prompt_alt,answer,answer_alt,points,layout,image_id,round_title,round_title_alt FROM quiz_questions'
+        )
+      )
         return {
           rows: stored.map(row => ({
             prompt: row[2],
@@ -42,7 +47,9 @@ function application(missingDisplayMode = false) {
             answer_alt: row[5],
             points: row[6],
             layout: row[7],
-            image_id: row[8]
+            image_id: row[8],
+            round_title: row[9],
+            round_title_alt: row[10]
           })),
           rowCount: stored.length
         };
@@ -81,6 +88,8 @@ function application(missingDisplayMode = false) {
         return { rows: [{ id: 'game-id', room_id: 'room-id', current_question: 1 }], rowCount: 1 };
       if (sql.startsWith('SELECT * FROM game_questions WHERE game_id=$1 AND ordinal=$2'))
         return { rows: [{ id: 'q1', game_id: 'game-id', ordinal: 1, answer: 'Oppenheimer' }], rowCount: 1 };
+      if (sql.startsWith('SELECT 1 FROM game_questions WHERE game_id=$1 AND ordinal=$2 AND round_title'))
+        return { rows: [], rowCount: opensRound.has(values[1]) ? 1 : 0 };
       if (sql.startsWith('INSERT INTO answer_reveals')) {
         revealUpdates.push(['reveal', values[0]]);
         return { rows: [], rowCount: 1 };
@@ -108,7 +117,17 @@ function application(missingDisplayMode = false) {
     }
   }
   const built = buildApp({ env: { ALLOWED_ORIGINS: 'https://quiz.example.test' }, Pool, WebSocketServer });
-  return { context: built.context, stored, quizzes, games, gameQuestions, roomUpdates, languageUpdates, revealUpdates };
+  return {
+    context: built.context,
+    opensRound,
+    stored,
+    quizzes,
+    games,
+    gameQuestions,
+    roomUpdates,
+    languageUpdates,
+    revealUpdates
+  };
 }
 
 function request(body) {
@@ -174,8 +193,8 @@ test('quiz save stores ordered questions and validates image ownership', async (
   assert.equal(
     JSON.stringify(app.stored.map(row => row.slice(1))),
     JSON.stringify([
-      [1, 'Eerste vraag?', 'First question?', 'Oppenheimer', 'Oppenheimer', 25, 'stacked', IMAGE],
-      [2, 'Tweede vraag?', null, null, null, 75, 'split', IMAGE]
+      [1, 'Eerste vraag?', 'First question?', 'Oppenheimer', 'Oppenheimer', 25, 'stacked', IMAGE, null, null],
+      [2, 'Tweede vraag?', null, null, null, 75, 'split', IMAGE, null, null]
     ])
   );
   const duplicate = await save(app, {
@@ -204,10 +223,86 @@ test('quiz save stores ordered questions and validates image ownership', async (
   assert.equal(
     JSON.stringify(app.gameQuestions),
     JSON.stringify([
-      ['game-id', 1, 25, 'Vraag 1', 'Eerste vraag?', 'First question?', 'Oppenheimer', 'Oppenheimer', 'stacked', IMAGE],
-      ['game-id', 2, 75, 'Vraag 2', 'Tweede vraag?', null, null, null, 'split', IMAGE]
+      [
+        'game-id',
+        1,
+        25,
+        'Vraag 1',
+        'Eerste vraag?',
+        'First question?',
+        'Oppenheimer',
+        'Oppenheimer',
+        'stacked',
+        IMAGE,
+        null,
+        null
+      ],
+      ['game-id', 2, 75, 'Vraag 2', 'Tweede vraag?', null, null, null, 'split', IMAGE, null, null]
     ])
   );
+});
+
+function hostSocket(messages = []) {
+  return {
+    room: { id: 'room-id', slug: 'room-slug' },
+    role: 'host',
+    session: 'session-id',
+    req: { headers: {}, socket: { remoteAddress: 'test-client' } },
+    readyState: 1,
+    send: message => messages.push(JSON.parse(message))
+  };
+}
+
+test('a round title is stored with its first question and copied into the game', async () => {
+  const app = application();
+  const question = { prompt: 'Vraag?', points: 10 };
+  const saved = await save(app, {
+    title: 'Met rondes',
+    questions: [
+      { ...question, roundTitle: ' Film ', roundTitleAlt: 'Movies' },
+      { ...question, roundTitleAlt: 'A translation without a title' },
+      { ...question, roundTitle: 'Muziek' }
+    ]
+  });
+  assert.equal(saved.status, 201);
+  const rounds = [
+    ['Film', 'Movies'],
+    [null, null],
+    ['Muziek', null]
+  ];
+  assert.deepEqual(
+    app.stored.map(row => [...row.slice(9)]),
+    rounds
+  );
+  await app.context.act(hostSocket(), { type: 'game.start', quizId: QUIZ });
+  assert.deepEqual(
+    app.gameQuestions.map(row => [...row.slice(10)]),
+    rounds
+  );
+  assert.deepEqual(app.roomUpdates, ['round'], 'the game opens with the theme of the first round');
+
+  for (const roundTitle of ['x'.repeat(81), 5, '   ', {}])
+    assert.equal((await save(app, { title: 'Fout', questions: [{ ...question, roundTitle }] })).status, 400);
+});
+
+test('the first question of a round puts its theme on the big screen', async () => {
+  const app = application();
+  const next = { type: 'question.next', gameId: 'game-id', questionId: 'q1' };
+  const socket = hostSocket();
+  await app.context.act(socket, next);
+  assert.deepEqual(app.roomUpdates, [], 'an ordinary question leaves the big screen alone');
+  app.opensRound.add(2);
+  await app.context.act(socket, next);
+  assert.deepEqual(app.roomUpdates, ['round']);
+});
+
+test('the host can show the podium and the round theme, and nothing unknown', async () => {
+  const app = application(),
+    messages = [];
+  for (const mode of ['podium', 'round', 'banner'])
+    await app.context.act(hostSocket(messages), { type: 'display.mode', mode });
+  assert.deepEqual(app.roomUpdates, ['podium', 'round']);
+  assert.equal(messages.at(-1).reason, 'mode');
 });
 
 test('the host reveals and hides the answer on the public scoreboard', async () => {

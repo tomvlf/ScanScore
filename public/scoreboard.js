@@ -1,8 +1,8 @@
 'use strict';
 
 /* Public scoreboard — read-only, big-screen presentation. It shows one thing at
-   a time: the room name before a game, the question (with the answer once the
-   host reveals it) or the points. */
+   a time: the room name before a game, the theme of a round, the question (with
+   the answer once the host reveals it), the podium or the points. */
 
 const $ = s => document.querySelector(s);
 
@@ -32,10 +32,16 @@ function render(next) {
   // A game without prepared questions and a finished game show the points.
   const questionView =
     next.displayMode === 'question' && !game?.endedAt && !!(question && (question.prompt || question.imageId));
-  const standingsView = !questionView && !!game && next.players.length > 0;
+  const round = roundInfo(game);
+  const roundView = next.displayMode === 'round' && !game?.endedAt && !!round?.number;
+  // Without any points there is no podium yet.
+  const podiumView = next.displayMode === 'podium' && !!game && next.players.some(player => player.score > 0);
+  const standingsView = !questionView && !roundView && !podiumView && !!game && next.players.length > 0;
   $('#questionStage').classList.toggle('hidden', !questionView);
   $('#standings').classList.toggle('hidden', !standingsView);
-  $('#title').classList.toggle('hidden', questionView || standingsView);
+  $('#roundStage').classList.toggle('hidden', !roundView);
+  $('#podiumStage').classList.toggle('hidden', !podiumView);
+  $('#title').classList.toggle('hidden', questionView || standingsView || roundView || podiumView);
 
   if (questionView) {
     const image = question.imageUrl || (question.imageId ? `/api/images/${question.imageId}` : null);
@@ -49,9 +55,57 @@ function render(next) {
       `${question.ordinal}${game.questionCount ? ` van ${game.questionCount}` : ''}`
     );
   }
+  if (roundView) renderRound(round, next.displayLanguage || 'primary');
+  if (podiumView) renderPodiumStage(next, round);
+  else $('#podiumSteps').podiumHtml = null;
   if (standingsView) renderStandings(next, question);
   else stopStandings();
   setStatus('Live');
+}
+
+/* ---------- Round theme: shown before the first question of a round ---------- */
+
+function renderRound(round, language) {
+  const theme = stageLanguage(round.title, round.titleAlt, language);
+  $('#roundNumber').textContent = `Ronde ${round.number}${round.count > 1 ? ` van ${round.count}` : ''}`;
+  $('#roundTitle').textContent = theme.main;
+  $('#roundTitle').classList.toggle('long', theme.main.length > 36);
+  $('#roundTitleAlt').textContent = theme.sub;
+  $('#roundTitleAlt').classList.toggle('hidden', !theme.sub);
+}
+
+/* ---------- Podium: the first three places ---------- */
+
+const PODIUM_NAMES = 3;
+
+/* Tied players share a step, and the place after them stays empty, as in the
+   standings (1, 1, 3). */
+function renderPodiumStage(next, round) {
+  $('#podiumTitle').textContent = next.game.endedAt
+    ? 'Eindstand'
+    : round?.number && round.isLastQuestion
+      ? `Top 3 na ronde ${round.number}`
+      : 'Top 3';
+  const ranked = standings(next);
+  const html = [2, 1, 3]
+    .map(place => {
+      const here = ranked.filter(entry => entry.rank === place);
+      if (!here.length) return '';
+      const names = here
+        .slice(0, here.length > PODIUM_NAMES ? PODIUM_NAMES - 1 : PODIUM_NAMES)
+        .map(({ player }) => `<span class="podium-player">${scoreEscape(player.name)}</span>`);
+      if (here.length > PODIUM_NAMES)
+        names.push(`<span class="podium-more">en ${here.length - names.length} anderen</span>`);
+      return `<li class="step-${place}${here.length > 1 ? ' shared' : ''}">
+      <div class="podium-names">${names.join('')}</div>
+      <b class="podium-score">${formatPoints(here[0].player.score)}</b>
+      <span class="podium-step" aria-label="${place}e plaats">${place}</span>
+    </li>`;
+    })
+    .join('');
+  // Unchanged steps stay in place, so a broadcast does not replay the reveal.
+  const list = $('#podiumSteps');
+  if (list.podiumHtml !== html) list.innerHTML = list.podiumHtml = html;
 }
 
 /* ---------- Standings: rank, name and points ---------- */

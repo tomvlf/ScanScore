@@ -315,6 +315,8 @@ function close(...clients) {
           imageId: image.id
         },
         {
+          roundTitle: 'Steden',
+          roundTitleAlt: 'Cities',
           prompt: 'Tweede vraag?',
           promptAlt: 'Second question?',
           answer: 'Parijs',
@@ -383,6 +385,10 @@ function close(...clients) {
   assert.equal(score(st.state, 'Alice'), 25);
   const quizNext = await stateAfter(host, 'question.next', { gameId: quizGameId, questionId: quizQ1.id });
   assert.equal(quizNext.state.game.question, 2);
+  assert.equal(quizNext.state.displayMode, 'round', 'a new round opens with its theme');
+  assert.equal(quizNext.state.game.questions[1].roundTitle, 'Steden');
+  assert.equal(quizNext.state.game.questions[1].roundTitleAlt, 'Cities');
+  assert.equal((await stateAfter(host, 'display.mode', { mode: 'podium' })).state.displayMode, 'podium');
   result = await scan(host, 'qr-bravo', crypto.randomUUID(), quizGameId, quizQ2.id);
   assert.equal(result.ok, true);
   assert.equal(result.points, 75);

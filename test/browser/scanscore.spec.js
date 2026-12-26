@@ -341,6 +341,75 @@ test('one button leads the round and the public screen follows', async () => {
   await page.setViewportSize({ width: 1280, height: 800 });
 });
 
+test('rounds: a theme before the first question and a podium after the last one', async () => {
+  const page = ctx.hostPage,
+    display = ctx.displayPage,
+    host = ctx.hostClient;
+  let state = await host.state();
+  await host.action(
+    'game.stop',
+    { gameId: state.game.id, questionId: currentQuestion(state).id },
+    next => !next.activeGameId
+  );
+
+  await page.click('button.nav[data-page="quizzes"]');
+  await page.click('#newQuiz');
+  await page.fill('#quizTitleInput', 'Quiz met rondes');
+  await page.fill('[data-prompt="0"]', 'Wie regisseerde Jaws?');
+  await page.click('[data-start-round="0"]');
+  await page.fill('[data-round-title="0"]', 'Film');
+  await page.click('#addRound');
+  await expect(page.locator('[data-round-title="1"]')).toBeFocused();
+  await page.fill('[data-round-title="1"]', 'Muziek');
+  await page.fill('[data-prompt="1"]', 'Wie zong Imagine?');
+  // The rounds stay where they are when their questions trade places.
+  await page.click('[data-move-down="0"]');
+  await expect(page.locator('[data-round-title="0"]')).toHaveValue('Film');
+  await expect(page.locator('[data-prompt="0"]')).toHaveValue('Wie zong Imagine?');
+  await page.click('[data-move-down="0"]');
+  await page.click('#saveQuiz');
+  await expect(page.locator('#quizEditor')).toBeHidden();
+
+  await page.click('button.nav[data-page="play"]');
+  await page.locator('#quizSelect').selectOption({ label: 'Quiz met rondes · 2 vragen' });
+  await page.click('#startGame');
+  await expect(display.locator('#roundNumber')).toHaveText('Ronde 1 van 2');
+  await expect(display.locator('#roundTitle')).toHaveText('Film');
+  await expect(display.locator('#questionStage')).toBeHidden();
+  const press = async (label, target = page.locator('#next')) => {
+    await expect(target).toHaveText(label);
+    await page.waitForTimeout(450);
+    await target.click();
+  };
+  await press('Toon vraag');
+  await expect(display.locator('#stagePrompt')).toHaveText('Wie regisseerde Jaws?');
+
+  state = await host.state();
+  host.send({
+    type: 'scan.award',
+    code: 'qr-lena-0001',
+    idempotencyKey: crypto.randomUUID(),
+    gameId: state.activeGameId,
+    questionId: currentQuestion(state).id
+  });
+  await expect(page.locator('#winnerCount')).toHaveText('1');
+  await press('Toon podium');
+  await expect(display.locator('#podiumTitle')).toHaveText('Top 3 na ronde 1');
+  await expect(display.locator('#podiumSteps .step-1')).toContainText('Lena');
+  await expect(display.locator('#podiumSteps li')).toHaveCount(1);
+  await press('Volgende ronde');
+  await expect(display.locator('#roundTitle')).toHaveText('Muziek');
+  await expect(display.locator('#podiumStage')).toBeHidden();
+  await press('Toon vraag');
+  await press('Toon podium');
+  await press('Quiz afronden');
+  await page.click('#confirmOk');
+  await expect(display.locator('#podiumTitle')).toHaveText('Eindstand');
+  // The next tests use a running game.
+  await page.click('#startGame');
+  await expect(page.locator('#console')).toBeVisible();
+});
+
 test('the display cannot perform host actions', async () => {
   // HTTP: the display session is refused on a host route.
   const status = await ctx.displayPage.evaluate(() =>
