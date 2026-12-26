@@ -68,9 +68,10 @@ function updateGameFormMode() {
 /* ---------- The round ---------- */
 
 /* The red button leads the round and the big screen follows:
-   'answer' (reveal it) -> 'standings' -> 'next' (question). The last question
-   of a round has 'podium' instead of 'standings', and a round opens with its
-   theme on the big screen, followed by 'question'. Everything follows
+   'answer' (reveal it) -> 'standings' -> 'next' (question). After the last
+   question of a round 'podium' comes between the standings and the next round,
+   and a round opens with its theme on the big screen, followed by 'question'.
+   Without any points there is no podium to show. Everything follows
    from the server state, so a reload or a second host device continues at the
    same step. 'question' only appears when the big screen shows the points while
    this question is still open, for example after a restart. A quick game has no
@@ -79,9 +80,14 @@ function roundStep(question = currentQuestion()) {
   if (!question || !(question.prompt || question.imageId)) return 'next';
   const open = !!question.answer && !question.answerRevealed;
   if (state.displayMode === 'round') return 'question';
-  if (state.displayMode === 'question')
-    return open ? 'answer' : roundInfo(state.game)?.isLastQuestion ? 'podium' : 'standings';
-  return open ? 'question' : 'next';
+  if (state.displayMode === 'question') return open ? 'answer' : 'standings';
+  if (open) return 'question';
+  return state.displayMode !== 'podium' && endsRound() ? 'podium' : 'next';
+}
+
+/* Whether the podium follows the standings of the current question. */
+function endsRound() {
+  return !!roundInfo(state.game)?.isLastQuestion && state.players.some(player => player.score > 0);
 }
 
 function isLastQuestion(game = state?.game) {
@@ -186,12 +192,11 @@ function renderPlay(game, question) {
   $('#start').disabled = !editable;
 }
 
-/* The link above the red button: skip a step, or after the podium also show
-   everyone else. */
-function secondStep(step, last) {
-  if (step === 'standings' && !last) return 'Stand overslaan';
-  if (step === 'podium' && !last) return 'Podium overslaan';
-  return step === 'next' && state.displayMode === 'podium' ? 'Toon volledige stand' : '';
+/* The link above the red button: skip the standings or the podium. The end of a
+   quiz always shows one of them. */
+function skipLabel(step, last) {
+  if (step === 'standings' && (!last || endsRound())) return 'Stand overslaan';
+  return step === 'podium' && !last ? 'Podium overslaan' : '';
 }
 
 function renderRoundButton(game, question) {
@@ -205,7 +210,7 @@ function renderRoundButton(game, question) {
     next: last ? 'Quiz afronden' : opensRound(game) ? 'Volgende ronde' : 'Volgende vraag'
   }[step];
   $('#next').disabled = !canScore();
-  const link = secondStep(step, last);
+  const link = skipLabel(step, last);
   $('#skipStandings').classList.toggle('hidden', !link);
   $('#skipStandings').textContent = link;
   const shown =
@@ -367,7 +372,7 @@ $('#next').onclick = () => {
 };
 
 $('#skipStandings').onclick = () =>
-  state.displayMode === 'podium' ? send({ type: 'display.mode', mode: 'scores' }) : goToNextQuestion();
+  roundStep() === 'standings' && endsRound() ? send({ type: 'display.mode', mode: 'podium' }) : goToNextQuestion();
 
 /* The space bar presses the red button, unless something else has the focus. */
 document.addEventListener?.('keydown', event => {
