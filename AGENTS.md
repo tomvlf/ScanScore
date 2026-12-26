@@ -1,10 +1,15 @@
-# AGENTS.md — ScanScore
+# AGENTS.md — ScoreScan
 
-ScanScore is a self-hosted, server-authoritative QR scoreboard for physical quiz
+ScoreScan is a self-hosted, server-authoritative QR scoreboard for physical quiz
 games: a host scans winners' QR cards, the server splits the question's point pool
 evenly, and a public scoreboard updates live over WebSocket. One Node.js process,
 PostgreSQL, Docker Compose, no build step. Read `README.md` for the product and
 `docs/` for the detailed guides.
+
+The product is called **ScoreScan** in the UI and in every document. `scanscore` stays
+only in technical names that existing installs depend on: the GitHub repository, the
+container image, `SCANSCORE_IMAGE_TAG`, the database and its roles, and the quiz export
+format. Do not rename those.
 
 This file is the contract for AI coding agents working in this repository. Code,
 comments, commit messages and this file are in English. Product UI copy and user

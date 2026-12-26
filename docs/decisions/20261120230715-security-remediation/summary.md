@@ -1,7 +1,7 @@
-# Vulnerable Baseline to Hardened ScanScore Security Result
+# Vulnerable Baseline to Hardened ScoreScan Security Result
 
 > **Executive Summary**\
-> The ScanScore Node.js application now uses a patched `ws` release and enforces trustworthy client identification plus bounded room-creation and password-hashing work. All 46 tests pass, runtime comparison found no regressions, and the production dependency audit reports zero vulnerabilities.
+> The ScoreScan Node.js application now uses a patched `ws` release and enforces trustworthy client identification plus bounded room-creation and password-hashing work. All 46 tests pass, runtime comparison found no regressions, and the production dependency audit reports zero vulnerabilities.
 
 ## 1. Migration Improvements
 
