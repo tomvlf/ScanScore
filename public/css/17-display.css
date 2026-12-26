@@ -372,12 +372,14 @@
   max-width: 24ch;
   text-transform: none;
   line-height: 1.05;
+  white-space: pre-line;
 }
 .stage-prompt-alt {
   z-index: 2;
   color: var(--stage-muted);
   font-size: clamp(16px, 2.2vw, 26px);
   max-width: 34ch;
+  white-space: pre-line;
 }
 /* Answer reveal — the host reveals the answer with the answer.reveal action;
    the stage animates it in. Reduced motion is handled globally (03-motion.css). */

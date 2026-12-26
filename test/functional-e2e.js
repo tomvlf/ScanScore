@@ -331,6 +331,13 @@ function close(...clients) {
   const quizList = await host.next(x => x.type === 'state' && x.state.quizzes?.some(q => q.id === quiz.quizId));
   assert.equal(quizList.state.quizzes[0].questions.length, 2);
   assert.equal(quizList.state.quizzes[0].questions[0].answer, 'Oppenheimer');
+  const premade = quizList.state.quizzes.find(q => q.title === 'Trivia Time');
+  assert.ok(premade, 'every new room starts with the premade quiz');
+  assert.ok(premade.questions.length >= 60);
+  assert.ok(
+    premade.questions.every(q => q.imageId),
+    'the premade questions carry their pictures'
+  );
   const quizGame = await stateAfter(host, 'game.start', { quizId: quiz.quizId });
   const quizGameId = quizGame.state.activeGameId,
     quizQ1 = quizGame.state.game.questions[0],
@@ -402,7 +409,8 @@ function close(...clients) {
   r = await fetch(APP + '/api/quizzes/' + quiz.quizId, { method: 'DELETE', headers: { origin: ORIGIN, cookie } });
   assert.equal(r.status, 200);
   const quizGone = await host.next(x => x.type === 'state' && !(x.state.quizzes || []).some(q => q.id === quiz.quizId));
-  assert.equal(quizGone.state.quizzes.length, 0);
+  assert.equal(quizGone.state.quizzes.length, 1, 'only the premade quiz remains');
+  assert.equal(quizGone.state.quizzes[0].title, 'Trivia Time');
   const display = new Client('display', hostSecret),
     displayAuth = await display.open();
   assert.equal(displayAuth.state.players.length, 4);

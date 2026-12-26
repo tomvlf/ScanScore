@@ -45,6 +45,13 @@ actieve vraag. Met **Toon op scoreboard** toont de quizmaster het antwoord op he
 publieke scherm, met een animatie; **Verberg op scoreboard** haal het weer weg.
 Het antwoord volgt de taalkeuze van het scherm, net als de vraag zelf.
 
+Elke nieuwe ruimte start automatisch met de premade quiz **Trivia Time**: 71
+meerkeuzevragen met afbeeldingen (dieren, logo's, showbizz, algemene kennis,
+sport, lichaam en gezondheid, kunst, afkortingen), elk 10 punten. De antwoorden
+zijn net als bij zelf gemaakte quizzen alleen op het bedieningsscherm zichtbaar
+tot je ze onthult. De quiz is bewerkbaar, exporteerbaar en verwijderbaar zoals
+elke andere quiz.
+
 ## Spellen en punten
 Per ruimte kan één spel tegelijk actief zijn. Bij een quizsessie komen de punten
 per vraag uit de quiz; bij een snel spel stelt de spelmeester één puntenpot in.

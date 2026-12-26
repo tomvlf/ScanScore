@@ -1,0 +1,504 @@
+{
+  "title": "Trivia Time",
+  "languagePrimary": "Nederlands",
+  "languageSecondary": "English",
+  "questions": [
+    {
+      "prompt": "Koala’s slapen heel graag. Hoe lang slapen ze gemiddeld per dag?\n\n1. 10\n2. 15\n3. 20",
+      "answer": "20",
+      "points": 10,
+      "layout": "stacked",
+      "image": "images/q02.jpg"
+    },
+    {
+      "prompt": "Hoeveel botten telt een kattenskelet\n\n1. 1250\n2. 93\n3. 250",
+      "answer": "250",
+      "points": 10,
+      "layout": "stacked",
+      "image": "images/q03.jpg"
+    },
+    {
+      "prompt": "Hoeveel liter melk geeft een koe gemiddeld per dag\n\n1. 20\n2. 15\n3. 40",
+      "answer": "40",
+      "points": 10,
+      "layout": "stacked",
+      "image": "images/q04.jpg"
+    },
+    {
+      "prompt": "Wat is de naam voor een mannetjesvarken\n\n1. Hengst\n2. Ram\n3. Beer",
+      "answer": "Beer",
+      "points": 10,
+      "layout": "stacked",
+      "image": "images/q05.jpg"
+    },
+    {
+      "prompt": "Welk dier is een Barzoi\n\n1. Kat\n2. Hond\n3. Bestaat niet",
+      "answer": "Hond",
+      "points": 10,
+      "layout": "stacked",
+      "image": "images/q06.jpg"
+    },
+    {
+      "prompt": "Een mier leeft 40 tot 60 dagen, maar hoe oud kan een mierenkoningin worden?\n\n1. 120 dagen\n2. 2 jaar\n3. 20 jaar",
+      "answer": "20 jaar",
+      "points": 10,
+      "layout": "stacked",
+      "image": "images/q07.jpg"
+    },
+    {
+      "prompt": "Met wat proeven vlinders\n\n1. Hun poten\n2. Ze kunnen niet proeven\n3. Hun tong",
+      "answer": "Hun poten",
+      "points": 10,
+      "layout": "stacked",
+      "image": "images/q08.jpg"
+    },
+    {
+      "prompt": "Welk is het grootste soort hert?\n\n1. Wapiti\n2. Amerikaanse eland\n3. Europese Elk",
+      "answer": "Europese Elk",
+      "points": 10,
+      "layout": "stacked",
+      "image": "images/q09.jpg"
+    },
+    {
+      "prompt": "Hoeveel gram weegt de kleinste kolibriesoort?\n\n1. 1,8 gram\n2. 25 gram\n3. Ze vliegen steeds weg als we ze willen wegen",
+      "answer": "1,8 gram",
+      "points": 10,
+      "layout": "stacked",
+      "image": "images/q10.jpg"
+    },
+    {
+      "prompt": "Welk buideldier in Australië drinkt niet!\n\n1. Wombat\n2. Kangeroe\n3. Koala",
+      "answer": "Koala",
+      "points": 10,
+      "layout": "stacked",
+      "image": "images/q11.jpg"
+    },
+    {
+      "prompt": "Stel dat hij echt bestaat … waar kunnen we de Yeti dan terugvinden\n\n1. Himalaya\n2. Noord Amerika\n3. Schotland",
+      "answer": "Himalaya",
+      "points": 10,
+      "layout": "stacked",
+      "image": "images/q12.jpg"
+    },
+    {
+      "prompt": "Wat is het juiste logo\n\n1. Bovenste logo\n2. Onderste logo",
+      "answer": "Bovenste logo",
+      "points": 10,
+      "layout": "stacked",
+      "image": "images/q14.jpg"
+    },
+    {
+      "prompt": "Wat is het juiste logo\n\n1. Links\n2. Rechts",
+      "answer": "Rechts",
+      "points": 10,
+      "layout": "stacked",
+      "image": "images/q15.jpg"
+    },
+    {
+      "prompt": "Wat is het juiste logo\n\n1. Links\n2. Rechts",
+      "answer": "Links",
+      "points": 10,
+      "layout": "stacked",
+      "image": "images/q16.jpg"
+    },
+    {
+      "prompt": "Wat is het juiste logo\n\n1. Links\n2. Rechts",
+      "answer": "Links",
+      "points": 10,
+      "layout": "stacked",
+      "image": "images/q17.jpg"
+    },
+    {
+      "prompt": "Wat is het juiste logo\n\n1. Links\n2. Rechts",
+      "answer": "Rechts",
+      "points": 10,
+      "layout": "stacked",
+      "image": "images/q18.jpg"
+    },
+    {
+      "prompt": "Wat is het juiste logo\n\n1. Bovenste logo\n2. Onderste logo",
+      "answer": "Bovenste logo",
+      "points": 10,
+      "layout": "stacked",
+      "image": "images/q19.jpg"
+    },
+    {
+      "prompt": "Wat is de echte voornaam van Stromae\n\n1. Peter\n2. Paul\n3. Pablo",
+      "answer": "Paul",
+      "points": 10,
+      "layout": "stacked",
+      "image": "images/q21.jpg"
+    },
+    {
+      "prompt": "Wat is het huisnummer van Samson & Gert\n\n1. 99\n2. 100\n3. 101",
+      "answer": "101",
+      "points": 10,
+      "layout": "stacked",
+      "image": "images/q22.jpg"
+    },
+    {
+      "prompt": "Hoe heette de eerste musical die Ketnet maakte\n\n1. Kadonza\n2. Kadenza\n3. Kadanza",
+      "answer": "Kadanza",
+      "points": 10,
+      "layout": "stacked",
+      "image": "images/q23.jpg"
+    },
+    {
+      "prompt": "De opa en oma van Mega Mindy heten\n\n1. Sprankel\n2. Fonkel\n3. Broebel",
+      "answer": "Fonkel",
+      "points": 10,
+      "layout": "stacked",
+      "image": "images/q24.jpg"
+    },
+    {
+      "prompt": "Waar worden jaarlijks de meeste films gemaakt\n\n1. Hollywood (USA)\n2. Bollywood (India)\n3. Nollywood (Nigeria)",
+      "answer": "Nollywood (Nigeria)",
+      "points": 10,
+      "layout": "stacked",
+      "image": "images/q25.jpg"
+    },
+    {
+      "prompt": "Welke is een hit van Katy Perry\n\n1. Roar\n2. Poker Face\n3. Hello",
+      "answer": "Roar",
+      "points": 10,
+      "layout": "stacked",
+      "image": "images/q26.jpg"
+    },
+    {
+      "prompt": "Van welk fictief personage zijn er de meeste films gemaakt\n\n1. Batman\n2. Superman\n3. Sherlock Holmes",
+      "answer": "Sherlock Holmes",
+      "points": 10,
+      "layout": "stacked",
+      "image": "images/q27.jpg"
+    },
+    {
+      "prompt": "Wat heeft Tom Waes nog niet gedaan\n\n1. Nuchter gereden\n2. Loopwedstrijd van 250 km\n3. Kanaal overgezwommen",
+      "answer": "Kanaal overgezwommen",
+      "points": 10,
+      "layout": "stacked",
+      "image": "images/q28.jpg"
+    },
+    {
+      "prompt": "Waarmee schreven kinderen 100 jaar geleden\n\n1. Lei en griffel\n2. Pen en Papier\n3. Veer en perkament",
+      "answer": "Lei en griffel",
+      "points": 10,
+      "layout": "stacked",
+      "image": "images/q30.jpg"
+    },
+    {
+      "prompt": "Onder welke hoek moet je een fles champagne openmaken zonder dat het er uit spuit?\n\n1. 90 graden\n2. 45 graden\n3. Maakt niks uit, want het spuit er altijd uit door de koolzuur",
+      "answer": "45 graden",
+      "points": 10,
+      "layout": "stacked",
+      "image": "images/q31.jpg"
+    },
+    {
+      "prompt": "Van welk land is Sofia de hoofdstad\n\n1. Slowakije\n2. Bulgarije\n3. Macedonië",
+      "answer": "Bulgarije",
+      "points": 10,
+      "layout": "stacked",
+      "image": "images/q32.jpg"
+    },
+    {
+      "prompt": "Slongs is Antwerps voor\n\n1. Stoere vrouw\n2. Slordige vrouw\n3. Jetons",
+      "answer": "Slordige vrouw",
+      "points": 10,
+      "layout": "stacked",
+      "image": "images/q33.jpg"
+    },
+    {
+      "prompt": "Het oudste belgische pretpark is\n\n1. Walibi\n2. Bobbejaanland\n3. Bellewaerde",
+      "answer": "Bellewaerde",
+      "points": 10,
+      "layout": "stacked",
+      "image": "images/q34.jpg"
+    },
+    {
+      "prompt": "Ijsblokjes met kokend water maken gaat …\n\n1. Sneller\n2. Trager\n3. Even snel/traag",
+      "answer": "Sneller",
+      "points": 10,
+      "layout": "stacked",
+      "image": "images/q35.jpg"
+    },
+    {
+      "prompt": "Als er in een millium duizend jaar gaan, hoeveel jaar gaan er dan in een quadrennium?\n\n1. 4\n2. 400\n3. 4000",
+      "answer": "4",
+      "points": 10,
+      "layout": "stacked",
+      "image": "images/q36.jpg"
+    },
+    {
+      "prompt": "In welk Scandinavisch land is de huidige lucifer uitgevonden?\n\n1. Denemarken\n2. Noorwegen\n3. Zweden",
+      "answer": "Zweden",
+      "points": 10,
+      "layout": "stacked",
+      "image": "images/q37.jpg"
+    },
+    {
+      "prompt": "Welke internationale kunsttaal werd speciaal ontworpen om mensen uit verschillende culturen met elkaar te laten communiceren?\n\n1. Esperanto\n2. Interlingua\n3. Occidental",
+      "answer": "Esperanto",
+      "points": 10,
+      "layout": "stacked",
+      "image": "images/q38.jpg"
+    },
+    {
+      "prompt": "Welke rang komt in het leger direct boven kapitein?\n\n1. Majoor\n2. Kolonel\n3. Maarschalk",
+      "answer": "Majoor",
+      "points": 10,
+      "layout": "stacked",
+      "image": "images/q39.jpg"
+    },
+    {
+      "prompt": "Zuiver goud … hoeveel karaat is dat eigenlijk?\n\n1. 24\n2. 32\n3. 100",
+      "answer": "24",
+      "points": 10,
+      "layout": "stacked",
+      "image": "images/q40.jpg"
+    },
+    {
+      "prompt": "Welke kleur zie je aan de buitenkant van de boog bij een primaire regenboog\n\n1. Rood\n2. Geel\n3. Blauw",
+      "answer": "Rood",
+      "points": 10,
+      "layout": "stacked",
+      "image": "images/q41.jpg"
+    },
+    {
+      "prompt": "Welke drank, behalve water, wordt beschouwd als het meest gedronken ter wereld?\n\n1. Koffie\n2. Thee\n3. Cola",
+      "answer": "Thee",
+      "points": 10,
+      "layout": "stacked",
+      "image": "images/q42.jpg"
+    },
+    {
+      "prompt": "Welke drank vormt de basis van de cocktail Daiquiri\n\n1. Rum\n2. Gin\n3. Vodka",
+      "answer": "Rum",
+      "points": 10,
+      "layout": "stacked",
+      "image": "images/q43.jpg"
+    },
+    {
+      "prompt": "Wat is een octogenarius\n\n1. Een expert in octopussen\n2. Een 80-jarige\n3. Een voormalig lid van een antieke Romeinse elite",
+      "answer": "Een 80-jarige",
+      "points": 10,
+      "layout": "stacked",
+      "image": "images/q44.jpg"
+    },
+    {
+      "prompt": "Een voetbalgoal is …\n\n1. 7,32 meter breed\n2. 8,32 meter breed\n3. 7,50 meter breed",
+      "answer": "7,32 meter breed",
+      "points": 10,
+      "layout": "stacked",
+      "image": "images/q46.jpg"
+    },
+    {
+      "prompt": "Wat is geen olympische sport\n\n1. Kajakken\n2. Trampolinespringen\n3. Petanque",
+      "answer": "Petanque",
+      "points": 10,
+      "layout": "stacked",
+      "image": "images/q47.jpg"
+    },
+    {
+      "prompt": "Met hoeveel ballen speel je poolbiljart\n\n1. Viertien\n2. Vijftien\n3. Zestien",
+      "answer": "Zestien",
+      "points": 10,
+      "layout": "stacked",
+      "image": "images/q48.jpg"
+    },
+    {
+      "prompt": "Iedereen kent de 11stedentocht, maar hoe dik moet dat ijs nu minimaal zijn?\n\n1. 12\n2. 15\n3. 17",
+      "answer": "15",
+      "points": 10,
+      "layout": "stacked",
+      "image": "images/q49.jpg"
+    },
+    {
+      "prompt": "Wat is de som van alle getallen op een dartbord\n\n1. 212\n2. 210\n3. 200",
+      "answer": "210",
+      "points": 10,
+      "layout": "stacked",
+      "image": "images/q50.jpg"
+    },
+    {
+      "prompt": "Welke grand slam is nooit door Pete Sampras gewonnen\n\n1. Australian Open\n2. Roland Garros\n3. Wimbledon",
+      "answer": "Roland Garros",
+      "points": 10,
+      "layout": "stacked",
+      "image": "images/q51.jpg"
+    },
+    {
+      "prompt": "Uit hoeveel spelers bestaat een polo-team\n\n1. Vier\n2. Vijf\n3. Acht",
+      "answer": "Vier",
+      "points": 10,
+      "layout": "stacked",
+      "image": "images/q52.jpg"
+    },
+    {
+      "prompt": "Welke sport spelen de Red Panthers\n\n1. Hockey\n2. Basket\n3. Voetbal",
+      "answer": "Hockey",
+      "points": 10,
+      "layout": "stacked",
+      "image": "images/q53.jpg"
+    },
+    {
+      "prompt": "Wat groeit het traagst\n\n1. Haar\n2. Vingernagels\n3. Teennagels",
+      "answer": "Teennagels",
+      "points": 10,
+      "layout": "stacked",
+      "image": "images/q55.jpg"
+    },
+    {
+      "prompt": "Wat is de grootste menselijke orgaan?\n\n1. Lange darm\n2. Huid\n3. Longen",
+      "answer": "Huid",
+      "points": 10,
+      "layout": "stacked",
+      "image": "images/q56.jpg"
+    },
+    {
+      "prompt": "U verbrand uzelf aan heet water. Er ontstaan blaren. Welke brandwonden heeft u?\n\n1. Eerstegraads brandwonden\n2. Tweedegraads brandwonden\n3. Derdegraads brandwonden",
+      "answer": "Tweedegraads brandwonden",
+      "points": 10,
+      "layout": "stacked",
+      "image": "images/q57.jpg"
+    },
+    {
+      "prompt": "Hoe noemen we de cellen die verantwoordelijk zijn voor de productie van insuline?\n\n1. Beta-cellen\n2. Gamma-cellen\n3. Delta-cellen",
+      "answer": "Beta-cellen",
+      "points": 10,
+      "layout": "stacked",
+      "image": "images/q58.jpg"
+    },
+    {
+      "prompt": "Hoeveel scheten laat een mens gemiddeld per jaar?\n\n1. 600\n2. 7000\n3. 25000",
+      "answer": "7000",
+      "points": 10,
+      "layout": "stacked",
+      "image": "images/q59.jpg"
+    },
+    {
+      "prompt": "In welk lichaamsdeel vindt je het aambeeld?\n\n1. Arm\n2. Oor\n3. Luchtwegen",
+      "answer": "Oor",
+      "points": 10,
+      "layout": "stacked",
+      "image": "images/q60.jpg"
+    },
+    {
+      "prompt": "Hoeveel spieren heeft het menselijk lichaam?\n\n1. 597 spieren\n2. 640 spieren\n3. 920 spieren",
+      "answer": "640 spieren",
+      "points": 10,
+      "layout": "stacked",
+      "image": "images/q61.jpg"
+    },
+    {
+      "prompt": "Wat is de sterkste spier bij een mens\n\n1. Bovenbeenspier\n2. Kaakspier\n3. Armspier",
+      "answer": "Kaakspier",
+      "points": 10,
+      "layout": "stacked",
+      "image": "images/q62.jpg"
+    },
+    {
+      "prompt": "Wie schilderde de Mona Lisa\n\n1. Leonardo da Vinci\n2. Pablo Picasso\n3. Michelangelo",
+      "answer": "Leonardo da Vinci",
+      "points": 10,
+      "layout": "stacked",
+      "image": "images/q64.jpg"
+    },
+    {
+      "prompt": "Van wie zien we hier een zelfportret\n\n1. Jan Rombouts\n2. Jan Van Eyck\n3. Rogier Van der Weyden",
+      "answer": "Jan Van Eyck",
+      "points": 10,
+      "layout": "stacked",
+      "image": "images/q65.jpg"
+    },
+    {
+      "prompt": "Wie is de maker van De Schreeuw\n\n1. Vincent van Gogh\n2. Claude Monet\n3. Edvard Munch",
+      "answer": "Edvard Munch",
+      "points": 10,
+      "layout": "stacked",
+      "image": "images/q66.jpg"
+    },
+    {
+      "prompt": "De anatomische les van Dr. Nicolaes Tulp is gemaakt door\n\n1. Johannes Vermeer\n2. Rembrandt van Rijn\n3. Albert Cuyp",
+      "answer": "Rembrandt van Rijn",
+      "points": 10,
+      "layout": "stacked",
+      "image": "images/q67.jpg"
+    },
+    {
+      "prompt": "Het meisje met de parel is natuurlijk geschilderd door\n\n1. Johannes Vermeer\n2. Rembrandt van Rijn\n3. Vincent van Gogh",
+      "answer": "Johannes Vermeer",
+      "points": 10,
+      "layout": "stacked",
+      "image": "images/q68.jpg"
+    },
+    {
+      "prompt": "Wie is de schilder van De Schepping van Adam?\n\n1. Michelangelo\n2. Leonardo da Vinci\n3. Picasso",
+      "answer": "Michelangelo",
+      "points": 10,
+      "layout": "stacked",
+      "image": "images/q69.jpg"
+    },
+    {
+      "prompt": "Welke ninja turtle zien we hier afgebeeld\n\n1. Michelangelo\n2. Leonardo\n3. Donatello",
+      "answer": "Donatello",
+      "points": 10,
+      "layout": "stacked",
+      "image": "images/q70.jpg"
+    },
+    {
+      "prompt": "Dat de knipperlichten van een BMW nooit werken is algemeen geweten, maar wie weet waar BMW voor staat?\n\n1. Berlin Motoren Werke\n2. Bayerische Motoren Werke\n3. Bak Met Wielen",
+      "answer": "Bayerische Motoren Werke",
+      "points": 10,
+      "layout": "stacked",
+      "image": "images/q72.jpg"
+    },
+    {
+      "prompt": "Waarschijnlijk maak je er nu gebruik van, maar waar staat WIFI voor?\n\n1. Wideband Frequency Interface\n2. Wireless Fidelity\n3. Wireless Internet Frequency",
+      "answer": "Wireless Fidelity",
+      "points": 10,
+      "layout": "stacked",
+      "image": "images/q73.jpg"
+    },
+    {
+      "prompt": "Zonder waren we waarschijnlijk nog de terugweg van onze laatste reis aan het zoeken, waar staat GPS eigenlijk voor?\n\n1. Global Positioning Satellite\n2. Global Positioning System\n3. Geographical Positioning System",
+      "answer": "Global Positioning System",
+      "points": 10,
+      "layout": "stacked",
+      "image": "images/q74.jpg"
+    },
+    {
+      "prompt": "Ooit stil gestaan bij het feit dat scuba diving een afkorting is voor:\n\n1. Self-Contained Underwater Breathing Apparatus\n2. Submersible Conservation and Underwater Breathing Apparatus\n3. Submersible Compressed Underwater Breathing Apparatus",
+      "answer": "Self-Contained Underwater Breathing Apparatus",
+      "points": 10,
+      "layout": "stacked",
+      "image": "images/q75.jpg"
+    },
+    {
+      "prompt": "Misschien ken je ze nog wel, de DVD, maar waar staat dit eigenlijk voor?\n\n1. Digital Versatile Disc\n2. Digital Video Disc\n3. Dynamic Video Disc",
+      "answer": "Digital Versatile Disc",
+      "points": 10,
+      "layout": "stacked",
+      "image": "images/q76.jpg"
+    },
+    {
+      "prompt": "Zeg, heb jij nog een USB-kabeltje voor mijn gsm? Je bedoelt een ... kabel?\n\n1. Universal Serial Bus\n2. Universal Synchronization Bus\n3. Universal Support Bus",
+      "answer": "Universal Serial Bus",
+      "points": 10,
+      "layout": "stacked",
+      "image": "images/q77.jpg"
+    },
+    {
+      "prompt": "Gloeilampen dat waren nog eens tijden, nu zijn het overal van die koele led-lichten. Waar staat LED voor?\n\n1. Light Emitting Device\n2. Light Emitting Diode\n3. Luminous Emission Diode",
+      "answer": "Light Emitting Diode",
+      "points": 10,
+      "layout": "stacked",
+      "image": "images/q78.jpg"
+    },
+    {
+      "prompt": "De meeste kennen het als een album van Daft Punk, IT’ers kennen het dan weer van iets anders. Wat is R.A.M?\n\n1. Rapid Access Memory\n2. Remote Access Module\n3. Random Access Memory",
+      "answer": "Random Access Memory",
+      "points": 10,
+      "layout": "stacked",
+      "image": "images/q79.jpg"
+    }
+  ]
+}

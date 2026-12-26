@@ -20,6 +20,7 @@ Geen eindige testsuite kan letterlijk iedere mogelijke invoer, browser, netwerks
 - quiz-export/import: versieformaat, strikte validatie, import met afbeelding-remapping, dubbele titels en rollback;
 - tweetalige vragen, taalkeuzes en automatische schema-upgrades;
 - tweetalige quizantwoorden, sessiesnapshots en het onthullen of verbergen van het antwoord op het publieke scherm;
+- validatie van de premade quiz en het seeden ervan bij iedere ruimtecreatie (een defecte premade quiz blokkeert de creatie niet);
 - afbeeldingsformaten, uploadroute en quiz-API;
 - health- en readinessroutes;
 - responsive en toegankelijke UI-elementen;

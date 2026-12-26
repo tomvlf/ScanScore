@@ -2,5 +2,6 @@
   "room creation",
   "duplicate room rejection",
   "host login",
-  "wrong host password rejection"
+  "wrong host password rejection",
+  "room creation seeds the premade quiz with its pictures and answers"
 ]

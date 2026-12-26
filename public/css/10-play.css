@@ -164,6 +164,7 @@
 }
 .question-card-copy h2 {
   font-size: clamp(19px, 2.2vw, 25px);
+  white-space: pre-line;
 }
 .question-card-copy p {
   color: var(--text-muted);
