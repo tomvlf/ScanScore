@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Opslaglimiet en uitnodigingscode (beveiligingsharding P3-2): elke ruimte heeft een limiet voor quizafbeeldingen — originelen en thumbnails samen, standaard 250 MB, instelbaar met `ROOM_IMAGE_QUOTA_MB`. Uploads, thumbnails en imports boven de limiet krijgen HTTP 413 (`quota_exceeded`) en slaan niets op; de import is alles-of-niets. De ruimte rij wordt vergrendeld (`FOR UPDATE`), zodat parallelle uploads de limiet niet samen kunnen passeren. Niet-gekoppelde afbeeldingen worden na 24 uur in plaats van 30 dagen opgeruimd. Optionele instelling `ROOM_INVITE_CODE` (of `ROOM_INVITE_CODE_FILE`): wanneer gezet, vereist het aanmaken van een ruimte een uitnodigingscode — constante-tijd vergelijking, rate-limit per client, HTTP 403 (`invite_required`) — en toont het startscherm een veld **Uitnodigingscode**. `scripts/preflight.sh` waarschuwt wanneer geen code is ingesteld.
 - Hersteld: quizafbeeldingen en het exporteren van quizzen werken weer in de browser. Deze leesroutes weigeren een vreemde `Origin`, maar vereisen de header niet langer, omdat browsers hem bij gewone GET-verzoeken weglaten.
 - Hersteld: ongeldige WebSocket-verzoeken worden netjes geweigerd.
 - Hersteld: een nieuwe installatie start weer. PostgreSQL staat opnieuw op versie 17, passend bij bestaande `pgdata_v2`-volumes, en de healthcheck wacht tot de database echt klaar is. De Docker-tests vinden hun testbestanden en de hostpoort is instelbaar met `APP_PORT`.

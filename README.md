@@ -117,7 +117,9 @@ De preflight controleert onder meer:
 - de geldigheid van `compose.yml`;
 - dat de app geen database-ownercredential ontvangt;
 - dat PostgreSQL geen poort publiceert;
-- dat het backendnetwerk intern is.
+- dat het backendnetwerk intern is;
+- een waarschuwing (geen fout) als `ROOM_INVITE_CODE` niet is ingesteld, zodat
+  ruimten niet openstaan voor iedereen.
 
 Los eventuele foutmelding eerst op voordat je verdergaat.
 
@@ -225,7 +227,7 @@ Open je publieke ScoreScan-adres en doorloop deze controle:
 1. Open **Quizzen** en kies **Nieuwe quiz**.
 2. Geef de quiz een titel en naam voor beide talen, bijvoorbeeld **Nederlands** en **English**.
 3. Voeg per vraag een tekst in de eerste taal, een puntenwaarde en optioneel een vertaling in de tweede taal en een afbeelding toe.
-4. Afbeeldingen mogen JPG, PNG of WebP zijn en maximaal 5 MB groot. De afbeelding wordt in de database bewaard en meegestuurd in back-ups.
+4. Afbeeldingen mogen JPG, PNG of WebP zijn en maximaal 5 MB groot. De afbeelding wordt in de database bewaard en meegestuurd in back-ups. Elke ruimte heeft een opslaglimiet voor afbeeldingen: originelen en thumbnails samen maximaal 250 MB standaard (instelbaar met `ROOM_IMAGE_QUOTA_MB` in `.env`). Is die limiet bereikt, dan worden uploads, thumbnails en imports geweigerd zonder iets op te slaan.
 5. Voeg vragen toe, verplaats ze met de pijlen of verwijder ze. Kies **Quiz opslaan**.
 6. Een quiz blijft bewerkbaar en is opnieuw te spelen. Een gestarte sessie houdt een snapshot van de vraagteksten, afbeelding en punten, zodat spelhistoriek nooit verandert.
 
@@ -262,6 +264,11 @@ ruimtenaam maken geen verschil; spaties aan het begin en einde worden genegeerd.
 
 Bestaat de ruimtenaam al? Kies een andere naam voor een nieuwe ruimte, of meld
 je aan met het wachtwoord van die ruimte.
+
+Vraagt de server een uitnodigingscode (instelling `ROOM_INVITE_CODE` in `.env`),
+dan verschijnt er op het startscherm een veld **Uitnodigingscode**. Vul die in;
+zonder geldige code kan geen nieuwe ruimte worden gemaakt. Staat de instelling
+leeg (standaard), dan kan iedereen een ruimte maken.
 
 De aanmelding gebruikt een intrekbare `Secure`, `HttpOnly`-cookie. Het wachtwoord
 wordt alleen via HTTPS naar de loginroute verstuurd en niet in browseropslag
