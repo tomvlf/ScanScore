@@ -19,6 +19,18 @@
     <script defer src="/scores.js"></script>
     <script defer src="/session.js"></script>
     <script defer src="/app.js"></script>
+    <!-- P4-3: empty classic-script stubs the P4-2 lanes fill, in lane order.
+         public/app.js keeps working until the lanes move code out of it;
+         boot.js loads last so every top-level name exists before boot runs. -->
+    <script defer src="/host/login.js"></script>
+    <script defer src="/host/session.js"></script>
+    <script defer src="/host/quizzes.js"></script>
+    <script defer src="/host/transfer.js"></script>
+    <script defer src="/host/game.js"></script>
+    <script defer src="/host/players.js"></script>
+    <script defer src="/host/camera.js"></script>
+    <script defer src="/host/display.js"></script>
+    <script defer src="/host/boot.js"></script>
   </head>
   <body>
     <a class="skip" href="#main">Naar inhoud</a>
