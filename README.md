@@ -215,7 +215,7 @@ Open je publieke ScoreScan-adres en doorloop deze controle:
 5. Scan twee winnaars en controleer dat zij elk 25 punten krijgen.
 6. Scan een derde winnaar en controleer dat de punten herverdelen naar circa 16,67 per speler.
 7. Open vraag 1 opnieuw, verwijder een winnaar en controleer de herverdeling.
-8. Open het publieke scorebord en wissel tussen totalen en punten per vraag.
+8. Koppel het publieke scorebord met **Scherm koppelen** en een eenmalige code, en wissel tussen totalen en punten per vraag.
 9. Stop het spel en start een nieuw spel; de spelers blijven, de nieuwe scores beginnen op nul.
 
 ---
@@ -285,7 +285,7 @@ de aanmelding eerder verwijderen.
 
 Onder **Meer** kun je het gedeelde wachtwoord wijzigen of alle actieve sessies
 intrekken. Beide acties vereisen een geldige host-sessie. Een wachtwoordwijziging
-trekt alle bestaande host- en displaysessies onmiddellijk in.
+trekt alle bestaande host- en displaysessies en open koppelcodes onmiddellijk in.
 
 ## Deelnemers registreren en beheren
 
@@ -332,7 +332,9 @@ Open op het andere apparaat:
 https://quiz.jouwdomein.be/scoreboard.html
 ```
 
-Vul dezelfde ruimtenaam en hetzelfde wachtwoord in als op het bedieningsscherm.
+Klik op het bedieningsscherm onder **Meer > Publiek scorebord** op **Scherm
+koppelen** en vul de getoonde code van 8 tekens in op het scorescherm. De code
+is 10 minuten geldig en werkt één keer; vraag desgewenst een nieuwe code aan.
 De scoreboardsessie is aan de `display`-rol gebonden en kan niet zonder een
 nieuwe aanmelding naar een host-sessie worden omgezet. Ook dit scherm blijft na
 vernieuwen of heropenen aangemeld. Het scorebord kan

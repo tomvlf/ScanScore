@@ -54,19 +54,24 @@ Gestopte spellen worden bewaard voor het scorebord en zijn alleen-lezen. Histori
 Maak een back-up met `./scripts/backup.sh`; de dump wordt versleuteld met `BACKUP_PASSPHRASE` uit `.env` en krijgt een SHA-256-controlebestand. Test herstel maandelijks in een afzonderlijke database (zie de README voor het exacte `openssl`- en `pg_restore`-commando). Bewaar back-ups en de passphrase buiten de host en definieer een passend RPO/RTO. Auditgebeurtenissen worden na 90 dagen opgeruimd via `./scripts/retention.sh` (dagelijks inplannen); een hele ruimte verwijder je met `./scripts/purge-room.sh '<ruimtenaam>'`.
 
 ## Aanmelden
-De spelbediening en het scorescherm gebruiken dezelfde ruimtenaam en hetzelfde
-wachtwoord. Een intrekbare `Secure`, `HttpOnly`-cookie bewaart de aanmelding
-maximaal 24 uur. Na de login gebruikt de WebSocket alleen een rolgebonden,
-eenmalige ticket met een geldigheid van 30 seconden; wachtwoorden gaan nooit
-via de WebSocket. In productie is de cookie uitsluitend via HTTPS beschikbaar.
-**Afmelden** trekt de browsersessie en open tickets in. Het wachtwoord wordt
-niet in browseropslag bewaard. Het scorescherm blijft alleen-lezen, maar wie
-het gedeelde wachtwoord kent kan ook de spelbediening openen.
+De spelbediening meldt je aan met de ruimtenaam en het wachtwoord van de
+ruimte. Het publieke scorescherm gebruikt daarvoor een eenmalige **koppelcode**:
+klik op het bedieningsscherm onder **Meer > Publiek scorebord** op **Scherm
+koppelen** en voer de getoonde code van 8 tekens in op het scorescherm. De code
+is 10 minuten geldig en kan maar één keer worden gebruikt; een nieuwe code vraag
+je eenvoudig opnieuw aan. Een intrekbare `Secure`, `HttpOnly`-cookie bewaart de
+aanmelding maximaal 24 uur. Na de login gebruikt de WebSocket alleen een
+rolgebonden, eenmalige ticket met een geldigheid van 30 seconden; wachtwoorden
+en koppelcodes gaan nooit via de WebSocket. In productie is de cookie
+uitsluitend via HTTPS beschikbaar. **Afmelden** trekt de browsersessie en open
+tickets in. Het wachtwoord wordt niet in browseropslag bewaard. Het scorescherm
+blijft alleen-lezen, maar wie het gedeelde wachtwoord kent kan ook de
+spelbediening openen.
 
 Wijzig een vermoed gelekt wachtwoord via **Meer > Wachtwoord wijzigen**. Alle
-host- en displaysessies worden daarbij ingetrokken. Via **Alle sessies
-afmelden** kan alleen de host alle apparaten ontkoppelen zonder het wachtwoord
-te wijzigen.
+host- en displaysessies en open koppelcodes worden daarbij ingetrokken. Via
+**Alle sessies afmelden** kan alleen de host alle apparaten ontkoppelen zonder
+het wachtwoord te wijzigen.
 
 ## Extra hardening
 - Database zit uitsluitend op een intern Docker-netwerk en publiceert geen poort.

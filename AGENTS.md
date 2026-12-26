@@ -46,7 +46,8 @@ need a generated `.env` first (`scripts/generate-secrets.sh`, then `preflight`).
   (HTTP handlers), `quizzes/` (HTTP handlers plus the pure `quizTransfer.js`
   export/import format), `players/` (player.add/player.remove run-functions),
   `games/` (game/question/scan/winner run-functions) and `display/`
-  (display.mode/display.language run-functions). Modules inside one feature
+  (display.mode/display.language run-functions plus the P3-3 pairing HTTP
+  handlers in `pairing.js`). Modules inside one feature
   directory may import each other; features never import a different
   feature.
 - `public/` — vanilla JS/CSS/HTML PWA (host screen, public scoreboard). Shared
