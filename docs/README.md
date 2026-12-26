@@ -17,6 +17,7 @@ repository? Volg dan de sectie 'Parallel work' in [AGENTS.md](../AGENTS.md).
 ## Beslissingsrecords
 
 - [2026-11-20 security-remediation](decisions/20261120230715-security-remediation/plan.md) —_plan, voortgang en samenvatting van de security-upgrade_
+- [2026-12-25 agent-ready-hardening](decisions/20261225-agent-ready-hardening/plan.md) — _plan voor veilig parallel werken met agents en de beveiligingsmaatregelen_
 
 Schemawijzigingen voor bestaande databases gaan in
 `scripts/schema-upgrades/` (zie AGENTS.md); dit is geen migratieservice.
