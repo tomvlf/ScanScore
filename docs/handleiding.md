@@ -85,6 +85,10 @@ QR-koppelingen blijven aan de ruimte verbonden.
 
 Winnaars worden per vraag bijgehouden. Hun aandeel is steeds de puntenpot van die vraag gedeeld door het aantal winnaars. Een nieuwe scan herverdeelt alle aandelen direct; breukdelen worden intern bewaard en op het scherm afgerond tot twee decimalen. De volgende vraag opent pas wanneer de quizmaster daarvoor kiest. Bij de laatste vraag rondt hij de quiz af. Een eerdere vraag kan tijdens het spel worden geopend, waarna winnaars kunnen worden verwijderd of opnieuw gescand.
 
+Je kunt op het speelscherm kiezen tussen **Normaal** en **Omgekeerd**. Die keuze blijft staan totdat je hem wijzigt en geldt voor de volgende scans in die vraag. Bij omgekeerd scannen wordt de gescande speler uitgesloten; alle andere actieve spelers of ploegen delen dezelfde puntenpot gelijk. Meerdere omgekeerde scans sluiten cumulatief spelers uit. Een scan zonder andere ontvangers wordt geweigerd zonder de scores of idempotency key te wijzigen. De eerste geslaagde scan legt de modus van de vraag vast; normaal en omgekeerd scannen kun je binnen één vraag niet mengen. Bij een volgende vraag kun je weer kiezen.
+
+**Ongedaan** verwijdert de laatste actieve omgekeerde scan als geheel. Via het menu kun je ook een afzonderlijke uitgesloten speler weer toevoegen aan de ontvangers. Als de laatste uitsluiting wordt verwijderd, blijven er geen ontvangers of punten voor die vraag over. De modus blijft daarna vergrendeld. Spelerwijzigingen worden pas bij de volgende omgekeerde scan of correctie verwerkt; eerdere vragen blijven ongewijzigd.
+
 Gestopte spellen worden bewaard onder **Scores** en zijn alleen-lezen. Historische score-events uit oudere versies worden bij de database-upgrade als onveranderbare historische spelresultaten bewaard.
 
 ## Back-up en herstel

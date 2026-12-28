@@ -80,10 +80,14 @@ async function connect(name = $('#roomName').value.trim(), password = $('#secret
         screensChanged(message.connected);
       } else if (message.type === 'scan.result') {
         if (message.ok) {
+          const reverse = message.mode === 'reverse';
+          const recipients = message.recipientCount ?? message.winnerCount;
           feedback(
             'success',
-            message.name,
-            `${formatPoints(message.points)} punten elk · ${message.winnerCount} ${message.winnerCount === 1 ? 'winnaar' : 'winnaars'}.`
+            reverse ? `${message.name} is uitgesloten` : message.name,
+            reverse
+              ? `${recipients} ${recipients === 1 ? 'ontvanger' : 'ontvangers'} · ${formatPoints(message.points)} punten${recipients === 1 ? '' : ' elk'}.`
+              : `${formatPoints(message.points)} punten elk · ${message.winnerCount} ${message.winnerCount === 1 ? 'winnaar' : 'winnaars'}.`
           );
           navigator.vibrate?.([55, 35, 80]);
           confetti();
@@ -93,6 +97,7 @@ async function connect(name = $('#roomName').value.trim(), password = $('#secret
             'Niet toegevoegd',
             {
               duplicate: 'Deze speler is al winnaar van deze vraag.',
+              duplicate_exclusion: 'Deze speler is al uitgesloten van deze vraag.',
               unknown: 'Deze QR-code is nog niet gekoppeld aan een speler.'
             }[message.code] || 'De scan kon niet verwerkt worden.'
           );
@@ -115,6 +120,8 @@ async function connect(name = $('#roomName').value.trim(), password = $('#secret
             duplicate_quiz: 'Er bestaat al een quiz met deze titel.',
             invalid_image: 'De afbeelding kon niet worden gebruikt. Upload ze opnieuw.',
             mode: 'Kies een geldige weergave voor het grote scherm.',
+            scan_mode_locked: 'De scanmodus van deze vraag is al vastgelegd.',
+            no_recipients: 'Er is geen andere actieve speler om punten te geven.',
             request_failed: 'De actie kon niet worden verwerkt. Probeer opnieuw.',
             nothing: 'Er is geen scan om ongedaan te maken.'
           }[message.reason] || 'Actie geweigerd. Vernieuw de pagina en probeer opnieuw.';

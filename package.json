@@ -13,7 +13,7 @@
     "typecheck": "tsc --noEmit",
     "test:unit": "node --test test/*.test.js",
     "test:watch": "node --test --watch test/*.test.js",
-    "test:e2e": "docker compose --profile test run --rm functional-test",
+    "test:e2e": "docker compose --profile test run --rm functional-test && docker compose --profile test run --rm reverse-functional-test",
     "test:privileges": "docker compose --profile test run --rm privilege-test",
     "test:browser": "playwright test",
     "test:all": "npm run check && npm run test:unit && npm run test:e2e && npm run test:privileges"

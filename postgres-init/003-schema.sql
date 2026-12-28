@@ -231,9 +231,24 @@ CREATE TABLE game_scans(
  idempotency_key uuid NOT NULL,
  question_id uuid NOT NULL REFERENCES game_questions ON DELETE CASCADE,
  player_id uuid NOT NULL REFERENCES players ON DELETE RESTRICT,
+ scan_mode varchar(10) NOT NULL DEFAULT 'normal' CHECK(scan_mode IN ('normal','reverse')),
  created_at timestamptz NOT NULL DEFAULT clock_timestamp(),
  PRIMARY KEY(room_id,idempotency_key)
 );
+
+CREATE INDEX game_scans_question ON game_scans(question_id);
+
+CREATE TABLE question_exclusions(
+ id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+ room_id uuid NOT NULL REFERENCES rooms ON DELETE CASCADE,
+ question_id uuid NOT NULL REFERENCES game_questions ON DELETE CASCADE,
+ player_id uuid NOT NULL REFERENCES players ON DELETE RESTRICT,
+ idempotency_key uuid NOT NULL,
+ created_at timestamptz NOT NULL DEFAULT clock_timestamp(),
+ UNIQUE(question_id,player_id),
+ FOREIGN KEY(room_id,idempotency_key) REFERENCES game_scans(room_id,idempotency_key)
+);
+CREATE INDEX question_exclusions_question ON question_exclusions(question_id);
 
 CREATE INDEX score_events_room_time ON score_events(room_id,created_at DESC);
 CREATE INDEX quiz_questions_image ON quiz_questions(image_id);
@@ -257,4 +272,5 @@ GRANT SELECT,INSERT ON game_questions TO scanscore_runtime;
 GRANT SELECT,INSERT,DELETE ON answer_reveals TO scanscore_runtime;
 GRANT SELECT,INSERT,DELETE ON question_winners TO scanscore_runtime;
 GRANT SELECT,INSERT ON game_scans TO scanscore_runtime;
+GRANT SELECT,INSERT,DELETE ON question_exclusions TO scanscore_runtime;
 GRANT USAGE,SELECT ON SEQUENCE audit_events_id_seq TO scanscore_runtime;

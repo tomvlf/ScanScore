@@ -90,7 +90,9 @@ test('fresh schema covers final application model and public auth controls', () 
     'language_primary',
     'language_secondary',
     'prompt_alt',
-    'layout'
+    'layout',
+    'scan_mode',
+    'CREATE TABLE question_exclusions'
   ])
     assert(schema.includes(x));
   assert(!schema.includes('CREATE TABLE display_tokens'));

@@ -41,6 +41,10 @@ async function denied(sql) {
  has_table_privilege(current_user,'question_winners','UPDATE') update_winners,
  has_table_privilege(current_user,'game_scans','UPDATE') update_scans,
  has_table_privilege(current_user,'game_scans','DELETE') delete_scans,
+ has_table_privilege(current_user,'question_exclusions','SELECT') select_exclusions,
+ has_table_privilege(current_user,'question_exclusions','INSERT') insert_exclusions,
+ has_table_privilege(current_user,'question_exclusions','DELETE') delete_exclusions,
+ has_table_privilege(current_user,'question_exclusions','UPDATE') update_exclusions,
  has_table_privilege(current_user,'socket_tickets','UPDATE') update_tickets,
  has_table_privilege(current_user,'display_pairings','SELECT') select_pairings,
  has_table_privilege(current_user,'display_pairings','INSERT') insert_pairings,
@@ -75,7 +79,10 @@ async function denied(sql) {
     'approve_requests',
     'select_reveals',
     'insert_reveals',
-    'delete_reveals'
+    'delete_reveals',
+    'select_exclusions',
+    'insert_exclusions',
+    'delete_exclusions'
   ])
     assert.equal(checks[k], true, `${k} should be true`);
   for (const k of [
@@ -93,6 +100,7 @@ async function denied(sql) {
     'update_winners',
     'update_scans',
     'delete_scans',
+    'update_exclusions',
     'update_tickets',
     'update_pairings',
     'update_requests',

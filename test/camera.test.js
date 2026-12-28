@@ -277,3 +277,13 @@ test('several cards in view are each scanned once and none carries over', async 
   hold(app, ['anna', 'bram', 'zoe'], 3000);
   assert.deepEqual(awards(app), ['scan.award:anna:q1', 'scan.award:bram:q1', 'scan.award:zoe:q2']);
 });
+
+test('a scan carries the selected reverse mode', async () => {
+  const app = browser();
+  goToQuestion(app, 1);
+  vm.runInContext('scoringScanMode = "reverse"', app.context);
+  await app.$('#start').onclick();
+  hold(app, ['anna'], 100);
+  const message = app.messages.find(message => message.type === 'scan.award');
+  assert.equal(message.scanMode, 'reverse');
+});

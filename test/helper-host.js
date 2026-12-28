@@ -15,6 +15,9 @@ const question = (ordinal, extra = {}) => ({
   answer: 'Blauw',
   answerRevealed: false,
   winners: [],
+  scanMode: 'normal',
+  scanLocked: false,
+  exclusions: [],
   ...extra
 });
 

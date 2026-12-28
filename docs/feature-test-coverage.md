@@ -45,6 +45,10 @@ Voer deze extra integratietest lokaal uit met Docker/PostgreSQL:
 - precies één actief spel per ruimte;
 - spelers tijdens een spel toevoegen en na verwijderen QR opnieuw koppelen;
 - gelijke, live herverdeelde puntenpot, inclusief breukdelen;
+- omgekeerd scannen met cumulatieve uitsluitingen en gelijke aandelen voor alle andere actieve spelers;
+- modusvergrendeling, weigeren van gemengde scans en atomaire weigering zonder ontvangers;
+- omgekeerde undo, individuele uitsluitingscorrectie en het wissen van de laatste uitsluiting;
+- spelerwijzigingen pas bij de volgende omgekeerde scan of correctie verwerken;
 - dubbele winnaarscan blokkeren;
 - kaart die in beeld blijft niet meetellen voor de volgende vraag;
 - gedeelde plaatsen bij gelijke punten en geen koploper zonder punten;
