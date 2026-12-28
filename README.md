@@ -2,7 +2,7 @@
 
 **Scan fysieke QR-kaarten, ken automatisch punten toe en toon de stand live op een tweede scherm.**
 
-ScoreScan is een selfhosted webapp voor quizzen, spellen en activiteiten waarbij spelers een persoonlijke QR-code gebruiken. De quizmaster scant de winnaars van iedere vraag; de server verdeelt de puntenpot gelijk en werkt het grote scherm onmiddellijk bij.
+ScoreScan is een selfhosted webapp voor quizzen, spellen en activiteiten waarbij spelers een persoonlijke QR-code gebruiken. De quizmaster scant de winnaars van iedere vraag, of kiest omgekeerd scannen zodat alle andere spelers punten krijgen; de server verdeelt de puntenpot gelijk en werkt het grote scherm onmiddellijk bij.
 
 ## Wat kun je ermee?
 
@@ -11,6 +11,7 @@ ScoreScan is een selfhosted webapp voor quizzen, spellen en activiteiten waarbij
 - dezelfde quiz hergebruiken voor meerdere spelsessies;
 - spelers of ploegen aan een fysieke QR-kaart koppelen;
 - winnaars scannen met de camera van een smartphone;
+- omgekeerd scannen, waarbij alle andere actieve spelers of ploegen punten krijgen;
 - één sessie tegelijk in een ruimte spelen;
 - spelers en hun QR-koppelingen tussen spellen behouden;
 - de puntenpot per vraag gelijk verdelen over alle gescande winnaars;
@@ -25,7 +26,7 @@ ScoreScan is een selfhosted webapp voor quizzen, spellen en activiteiten waarbij
 
 1. De quizmaster maakt een beveiligde ruimte, een quiz met vragen en afbeeldingen, en koppelt de spelers aan hun QR-kaarten.
 2. Bij de start kiest de quizmaster de quiz. De punten per vraag komen uit de quiz; bij een snel spel zonder quiz stelt hij één puntenpot in.
-3. Iedere vraag toont de tekst en afbeelding op het bedieningsscherm. De winnaars worden gescand en de pot wordt live gelijk onder hen verdeeld.
+3. Iedere vraag toont de tekst en afbeelding op het bedieningsscherm. Kies **Normaal** om winnaars te scannen of **Omgekeerd** om alle andere actieve spelers punten te geven. De pot wordt live gelijk verdeeld.
 4. Eén rode knop leidt de ronde: **Toon antwoord**, **Toon stand**, **Volgende vraag**. Na de laatste vraag rondt de quizmaster de quiz af.
 5. Eerdere vragen zijn tijdens het spel opnieuw te openen om winnaars te corrigeren.
 6. Het grote scherm volgt de rode knop vanzelf, ook op een ander toestel. Het toont de vraag, het antwoord of de stand.

@@ -402,7 +402,12 @@
                 <ol id="boardStandings" class="board-standings hidden"></ol>
               </section>
 
-              <section id="camera" class="camera" aria-label="Winnaars scannen">
+              <section id="camera" class="camera" aria-label="Score scannen">
+                <div id="scanModeControl" class="segmented scan-mode" role="group" aria-label="Scanmodus">
+                  <button type="button" data-scan-mode="normal" class="active" aria-pressed="true">Normaal</button>
+                  <button type="button" data-scan-mode="reverse" aria-pressed="false">Omgekeerd</button>
+                </div>
+                <p id="scanModeHint" class="muted"></p>
                 <div class="camera-view">
                   <div id="reader" class="reader"></div>
                   <button id="start" class="camera-start" type="button" disabled>
@@ -425,6 +430,13 @@
                 <button id="undo" class="ghost" type="button" aria-label="Laatste scan ongedaan maken" disabled>
                   <svg class="icon" aria-hidden="true"><use href="#i-undo" /></svg>Ongedaan
                 </button>
+              </div>
+
+              <div id="reversePlayers" class="console-winners hidden">
+                <p><strong>Uitgesloten spelers</strong></p>
+                <ol id="excludedPlayers" class="winners"></ol>
+                <p><strong>Ontvangers</strong></p>
+                <ol id="recipientPlayers" class="winners"></ol>
               </div>
 
               <div class="console-actions">
@@ -695,7 +707,7 @@
       </div>
 
       <section>
-        <h3>Winnaars van deze vraag (<span id="winnerCount">0</span>)</h3>
+        <h3><span id="winnerHeading">Winnaars</span> van deze vraag (<span id="winnerCount">0</span>)</h3>
         <ol id="winners" class="winners"></ol>
       </section>
 

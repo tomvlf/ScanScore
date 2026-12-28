@@ -9,5 +9,10 @@
   "remove winner and redistribute",
   "next question",
   "correct previous question",
-  "reject stale question scans"
+  "reject stale question scans",
+  "reverse scan mode with cumulative exclusions",
+  "equal shares for all non-excluded active players",
+  "zero-recipient reverse scans are rejected atomically",
+  "mode locking and mixed-mode rejection",
+  "reverse undo and individual exclusion removal"
 ]

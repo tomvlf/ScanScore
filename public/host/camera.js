@@ -133,7 +133,7 @@ $('#start').onclick = async () => {
           if (stillInView) return;
           const screen = screenCodeIn(code);
           if (screen) return approveScreen(screen);
-          gameAction('scan.award', { code, idempotencyKey: crypto.randomUUID() });
+          gameAction('scan.award', { code, idempotencyKey: crypto.randomUUID(), scanMode: scoringScanMode });
         },
         () => {}
       );

@@ -10,5 +10,6 @@
   "quiz answers are snapshotted into the game session",
   "the host reveals or hides the current question's answer with answer.reveal",
   "a round opens with its theme on the big screen, in the same commit as its first question",
-  "the last question of a round leads to the standings, then the podium, then the next round; both can be skipped"
+  "the last question of a round leads to the standings, then the podium, then the next round; both can be skipped",
+  "per-question normal/reverse mode locking and historical scan state"
 ]

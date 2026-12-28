@@ -30,6 +30,7 @@ function gameAction(type, extra = {}) {
 /* The first quiz is chosen in advance: that is the usual game. Picking a quick
    game by hand stays picked. */
 let quickGame = false;
+let scoringScanMode = 'normal';
 
 function renderQuizPicker() {
   const select = $('#quizSelect');
@@ -64,6 +65,29 @@ function updateGameFormMode() {
     ? `${formatPoints(quiz.questions.reduce((sum, question) => sum + question.points, 0))} punten te verdienen`
     : 'Je stelt de vragen zelf. De winnaars van een vraag delen de punten.';
 }
+
+function renderScanModeControl(question = currentQuestion()) {
+  if (question?.scanLocked) scoringScanMode = question.scanMode === 'reverse' ? 'reverse' : 'normal';
+  $$('[data-scan-mode]').forEach(button => {
+    const active = button.dataset.scanMode === scoringScanMode;
+    button.classList.toggle('active', active);
+    button.setAttribute('aria-pressed', active ? 'true' : 'false');
+    button.disabled = !!question?.scanLocked || !canScore();
+  });
+  $('#scanModeHint').textContent =
+    scoringScanMode === 'reverse'
+      ? 'Iedereen behalve de gescande speler krijgt punten.'
+      : 'De gescande speler krijgt punten.';
+}
+
+$$('[data-scan-mode]').forEach(button => {
+  button.onclick = () => {
+    if (currentQuestion()?.scanLocked || !canScore()) return;
+    if (!['normal', 'reverse'].includes(button.dataset.scanMode)) return;
+    scoringScanMode = button.dataset.scanMode;
+    renderScanModeControl();
+  };
+});
 
 /* ---------- The round ---------- */
 
@@ -147,6 +171,7 @@ function renderPlay(game, question) {
   const editable = canScore();
 
   if (lastQuestionId !== question?.id) {
+    scoringScanMode = 'normal';
     if (editable)
       feedback(
         'ready',
@@ -175,6 +200,7 @@ function renderPlay(game, question) {
   showTimer($('#consoleTimer'), state);
   renderRoundButton(game, question);
   renderWinners(question, winners, editable);
+  renderScanModeControl(question);
   renderDisplayMenu(game, question);
 
   const round = roundInfo(game);
@@ -301,34 +327,84 @@ function renderConsoleRound(round) {
 
 $('#boardRoundImage').onerror = () => $('#boardRoundImage').classList.add('hidden');
 
+function scanPlayerName(playerId) {
+  return state.players.find(player => player.id === playerId)?.name || 'Onbekende speler';
+}
+
+function scanExclusionRows(exclusions, editable) {
+  if (!exclusions.length) return '<li class="empty">Niemand uitgesloten</li>';
+  return exclusions
+    .map(exclusion => {
+      const name = exclusion.name || scanPlayerName(exclusion.playerId);
+      return `<li>
+          <span class="winner-name">${scoreEscape(name)}</span>
+          ${editable ? `<button class="remove-winner" type="button" data-remove-exclusion="${scoreEscape(exclusion.playerId)}" aria-label="${scoreEscape(name)} niet meer uitsluiten" title="Uitsluiting verwijderen">${icon('trash')}</button>` : ''}
+        </li>`;
+    })
+    .join('');
+}
+
 function renderWinners(question, winners, editable) {
-  const names = winners.map(
-    winner => state.players.find(player => player.id === winner.playerId)?.name || 'Onbekende speler'
-  );
-  $('#poolInfo').textContent = !question?.points
-    ? ''
-    : winners.length
-      ? `${winners.length} ${winners.length === 1 ? 'winnaar' : 'winnaars'} · ${formatPoints(question.points / winners.length)} punten${winners.length === 1 ? '' : ' elk'}`
-      : 'Nog geen winnaars';
-  // The latest scan first: that is the one "Ongedaan" removes.
-  $('#winnerNames').textContent = winners.length
-    ? [...names].reverse().join(', ')
-    : question?.points
-      ? `${formatPoints(question.points)} punten te verdelen`
-      : '';
-  $('#undo').disabled = !editable || !winners.length;
-  $('#winnerCount').textContent = winners.length;
-  $('#winners').innerHTML = winners.length
-    ? winners
-        .map(
-          (winner, index) => `<li>
+  if (question?.scanMode !== 'reverse') {
+    const names = winners.map(winner => scanPlayerName(winner.playerId));
+    $('#poolInfo').textContent = !question?.points
+      ? ''
+      : winners.length
+        ? `${winners.length} ${winners.length === 1 ? 'winnaar' : 'winnaars'} · ${formatPoints(question.points / winners.length)} punten${winners.length === 1 ? '' : ' elk'}`
+        : 'Nog geen winnaars';
+    // The latest scan first: that is the one "Ongedaan" removes.
+    $('#winnerNames').textContent = winners.length
+      ? [...names].reverse().join(', ')
+      : question?.points
+        ? `${formatPoints(question.points)} punten te verdelen`
+        : '';
+    $('#undo').disabled = !editable || !winners.length;
+    $('#winnerHeading').textContent = 'Winnaars';
+    $('#winnerCount').textContent = winners.length;
+    $('#winners').innerHTML = winners.length
+      ? winners
+          .map(
+            (winner, index) => `<li>
           <span class="winner-name">${scoreEscape(names[index])}</span>
           <b class="winner-points">${formatPoints(winner.points)}</b>
           ${editable ? `<button class="remove-winner" type="button" data-remove-winner="${winner.playerId}" aria-label="${scoreEscape(names[index])} uit deze vraag verwijderen" title="Verwijder uit deze vraag">${icon('trash')}</button>` : ''}
         </li>`
+          )
+          .join('')
+      : '<li class="empty">Nog geen winnaars</li>';
+    $('#reversePlayers').classList.add('hidden');
+    $('#excludedPlayers').innerHTML = '';
+    $('#recipientPlayers').innerHTML = '';
+    return;
+  }
+
+  const exclusions = question.exclusions || [];
+  const excludedNames = exclusions.map(exclusion => exclusion.name || scanPlayerName(exclusion.playerId));
+  const count = winners.length;
+  $('#poolInfo').textContent = !question?.points
+    ? ''
+    : count
+      ? `${count} ${count === 1 ? 'ontvanger' : 'ontvangers'} · ${formatPoints(question.points / count)} punten${count === 1 ? '' : ' elk'}`
+      : 'Nog geen ontvangers';
+  $('#winnerNames').textContent = exclusions.length
+    ? `Uitgesloten: ${excludedNames.join(', ')}`
+    : 'Nog niemand uitgesloten';
+  $('#undo').disabled = !editable || !exclusions.length;
+  $('#winnerHeading').textContent = 'Uitgesloten';
+  $('#winnerCount').textContent = exclusions.length;
+  $('#reversePlayers').classList.remove('hidden');
+  $('#winners').innerHTML = scanExclusionRows(exclusions, editable);
+  $('#excludedPlayers').innerHTML = scanExclusionRows(exclusions, editable);
+  $('#recipientPlayers').innerHTML = winners.length
+    ? winners
+        .map(
+          winner => `<li>
+          <span class="winner-name">${scoreEscape(scanPlayerName(winner.playerId))}</span>
+          <b class="winner-points">${formatPoints(winner.points)}</b>
+        </li>`
         )
         .join('')
-    : '<li class="empty">Nog geen winnaars</li>';
+    : '<li class="empty">Nog geen ontvangers</li>';
 }
 
 /* Menu: what the big screen shows, its language and the answer. */
@@ -454,9 +530,17 @@ $('#revealAnswer').onclick = () => {
     send({ type: 'display.mode', mode: 'question' });
 };
 
-$('#winners').onclick = event => {
-  const button = event.target.closest('[data-remove-winner]');
-  if (button) gameAction('winner.remove', { playerId: button.dataset.removeWinner });
-};
+function handleScanRemoval(event) {
+  const winnerButton = event.target.closest('[data-remove-winner]');
+  if (winnerButton) {
+    gameAction('winner.remove', { playerId: winnerButton.dataset.removeWinner });
+    return;
+  }
+  const exclusionButton = event.target.closest('[data-remove-exclusion]');
+  if (exclusionButton) gameAction('exclusion.remove', { playerId: exclusionButton.dataset.removeExclusion });
+}
+
+$('#winners').onclick = handleScanRemoval;
+$('#excludedPlayers').onclick = handleScanRemoval;
 
 $('#returnToGame').onclick = () => send({ type: 'game.select', gameId: null });
